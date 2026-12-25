@@ -52,30 +52,31 @@ export const PrintMatchPassPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3 text-white">
           <div className="w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-bold tracking-wide">Rendering Official Match Pass Ticket...</p>
+          <h1 className="text-sm font-bold tracking-wide">Rendering Official Match Pass Ticket...</h1>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error || !passData) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-3xl border border-slate-200 text-center max-w-md space-y-4 shadow-xl">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
-          <h2 className="text-xl font-bold text-slate-900">Pass Not Available</h2>
-          <p className="text-xs text-slate-500">{error || "Match pass record not found."}</p>
+          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" aria-hidden="true" />
+          <h1 className="text-xl font-bold text-slate-900">Pass Not Available</h1>
+          <p className="text-xs text-slate-600">{error || "Match pass record not found."}</p>
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
           >
             Go Back
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -83,23 +84,25 @@ export const PrintMatchPassPage: React.FC = () => {
   const balanceDue = Number(passData.balance_due || 0);
 
   return (
-    <div className="min-h-screen bg-slate-900 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0 flex flex-col items-center justify-center">
+    <main className="min-h-screen bg-slate-900 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0 flex flex-col items-center justify-center">
       {/* ── Top Bar Controls (Hidden in PDF/Print) ── */}
       <div className="w-full max-w-3xl mb-4 flex flex-wrap items-center justify-between gap-3 bg-slate-800/90 backdrop-blur-md border border-slate-700 rounded-2xl p-3.5 shadow-xl print:hidden text-white">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="flex items-center space-x-2 text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-700/60 transition cursor-pointer"
+          className="min-h-[44px] md:min-h-0 flex items-center space-x-2 text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-700/60 transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to App</span>
         </button>
 
         <div className="flex items-center space-x-2.5">
           <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-black shadow-emerald-glow transition cursor-pointer"
+            className="min-h-[44px] md:min-h-0 flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-black shadow-emerald-glow transition cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print / Save as PDF (1 Page)</span>
           </button>
         </div>
@@ -281,12 +284,12 @@ export const PrintMatchPassPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="text-right font-mono tracking-widest text-slate-400 uppercase text-[9px]">
+            <div className="text-right font-mono tracking-widest text-slate-600 uppercase text-[9px]">
               *FT-PASS-{passData.booking_id}*
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

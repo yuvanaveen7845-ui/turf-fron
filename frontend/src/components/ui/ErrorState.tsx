@@ -17,7 +17,10 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 }) => {
   return (
     <div className="py-12 sm:py-16 px-4 text-center max-w-md mx-auto space-y-4 animate-in fade-in duration-200">
-      <div className="w-14 h-14 rounded-3xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mx-auto shadow-sm">
+      <div
+        className="w-14 h-14 rounded-3xl bg-rose-50 border border-rose-100 text-rose-700 flex items-center justify-center mx-auto shadow-sm"
+        aria-hidden="true"
+      >
         <AlertCircle className="w-7 h-7" />
       </div>
 
@@ -25,7 +28,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
           {title}
         </h3>
-        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {message}
         </p>
       </div>

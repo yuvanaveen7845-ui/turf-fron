@@ -10,7 +10,6 @@ import {
   Users,
   Sparkles,
   Command,
-  X,
   ScanLine,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -21,6 +20,7 @@ import { QuickBlockSlotModal } from "../admin/QuickBlockSlotModal";
 import { QuickCustomerModal } from "../admin/QuickCustomerModal";
 import { QuickScannerModal } from "../admin/QuickScannerModal";
 import { AdminPaymentQRModal } from "../admin/AdminPaymentQRModal";
+import { Modal } from "../ui/Modal";
 
 export const QuickActionAnywhere: React.FC = () => {
   const navigate = useNavigate();
@@ -60,13 +60,10 @@ export const QuickActionAnywhere: React.FC = () => {
         e.preventDefault();
         setIsOpen((prev) => !prev);
       }
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, []);
 
   // Only authorized staff/manager/admin users should see the persistent FAB
   if (!user || user.role === "CUSTOMER" || user.status !== "ACTIVE") {
@@ -180,7 +177,10 @@ export const QuickActionAnywhere: React.FC = () => {
   return (
     <>
       {/* Floating Action Buttons — Vertical Stack (Right Edge) */}
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-center gap-2.5">
+      <aside
+        aria-label="Staff quick actions"
+        className="fixed bottom-24 right-3 sm:bottom-6 sm:right-6 z-40 flex flex-col items-center gap-2.5"
+      >
         {/* Scanner FAB — Small, white surface, emerald accent */}
         {canAccess("CHECKIN_SCAN", "QR_CHECKIN") && !isScannerPage && (
           <button
@@ -188,11 +188,11 @@ export const QuickActionAnywhere: React.FC = () => {
             onClick={() => setIsScannerOpen(true)}
             aria-label="Quick QR Scanner Popup"
             title="Quick QR Scanner Popup"
-            className="group relative flex items-center justify-center w-10 h-10 bg-white hover:bg-emerald-50 text-[#059669] rounded-full shadow-md shadow-slate-900/8 hover:shadow-lg hover:shadow-emerald-600/15 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer border border-emerald-200 hover:border-emerald-300"
+            className="group relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-[#047857] rounded-full shadow-md shadow-slate-900/8 hover:shadow-lg hover:shadow-emerald-600/15 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer border border-emerald-200 hover:border-emerald-300"
           >
-            <ScanLine className="w-[18px] h-[18px] stroke-[2.2] transition-transform duration-200 group-hover:scale-110" />
+            <ScanLine className="w-[18px] h-[18px] stroke-[2.2] transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
             {/* Live pulse dot */}
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#10B981] rounded-full ring-2 ring-white animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#10B981] rounded-full ring-2 ring-white animate-pulse" aria-hidden="true" />
           </button>
         )}
 
@@ -201,93 +201,79 @@ export const QuickActionAnywhere: React.FC = () => {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Quick Actions (⌘J)"
+          aria-expanded={isOpen}
           title="Quick Actions (⌘J)"
-          className="group flex items-center justify-center w-12 h-12 bg-[#059669] hover:bg-[#047857] text-white rounded-full shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer border-2 border-emerald-400/30 hover:border-emerald-300/50"
+          className="group flex items-center justify-center w-12 h-12 bg-[#047857] hover:bg-[#065F46] text-white rounded-full shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer border-2 border-emerald-400/30 hover:border-emerald-300/50"
         >
-          <Plus className="w-6 h-6 stroke-[2.5] transition-transform duration-200 group-hover:rotate-90" />
+          <Plus className="w-6 h-6 stroke-[2.5] transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
         </button>
-      </div>
+      </aside>
 
       {/* Quick Action Modal Launcher */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsOpen(false)}
-          />
-
-          {/* Dialog Container */}
-          <div className="relative w-full max-w-xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-150 flex flex-col">
-            {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#059669]">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900 leading-tight">
-                    What do you want to do?
-                  </h2>
-                  <p className="text-[11px] text-slate-500">
-                    Instant operations launcher • Friends Turf
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <span className="hidden sm:inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-slate-200/80 text-[10px] font-mono text-slate-600 font-bold">
-                  <Command className="w-3 h-3" />
-                  <span>J</span>
-                </span>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        maxWidth="xl"
+        title={
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#047857] shrink-0">
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
             </div>
-
-            {/* Actions Grid */}
-            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto">
-              {permittedActions.map((action) => {
-                const Icon = action.icon;
-                return (
-                  <button
-                    key={action.id}
-                    onClick={action.onClick}
-                    className={`flex items-start text-left p-3.5 rounded-2xl border transition-all hover:scale-[1.02] active:scale-[0.99] cursor-pointer shadow-2xs group ${action.color}`}
-                  >
-                    <div className="p-2.5 rounded-xl bg-white/80 border border-current/10 shrink-0 mr-3 shadow-2xs">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-xs text-slate-900 group-hover:text-current transition">
-                          {action.title}
-                        </span>
-                        <span className="text-[10px] font-mono font-bold opacity-40">
-                          {action.keyNum}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
-                        {action.desc}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Footer Tip */}
-            <div className="px-6 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
-              <span>Press <strong>Esc</strong> to cancel</span>
-              <span>Available anywhere in operations desk</span>
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 leading-tight">
+                What do you want to do?
+              </h2>
+              <p className="text-[11px] text-slate-600 font-medium">
+                Instant operations launcher • Friends Turf
+              </p>
             </div>
           </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {permittedActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <button
+                  key={action.id}
+                  type="button"
+                  onClick={action.onClick}
+                  className={`flex items-start text-left p-3.5 min-h-[44px] rounded-2xl border transition-all hover:scale-[1.02] active:scale-[0.99] cursor-pointer shadow-2xs group ${action.color}`}
+                >
+                  <div className="p-2.5 rounded-xl bg-white/80 border border-current/10 shrink-0 mr-3 shadow-2xs">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-xs text-slate-900 group-hover:text-current transition">
+                        {action.title}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-slate-600">
+                        {action.keyNum}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-700 line-clamp-2 mt-0.5 leading-snug">
+                      {action.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 font-semibold">
+            <span className="inline-flex items-center gap-1.5">
+              <span>Press <strong>Esc</strong> to cancel</span>
+              <span className="hidden sm:inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-700 font-bold">
+                <Command className="w-3 h-3" aria-hidden="true" />
+                <span>J</span>
+              </span>
+            </span>
+            <span>Available anywhere in operations desk</span>
+          </div>
         </div>
-      )}
+      </Modal>
 
       {/* Sub-Modals Mounted at Root */}
       <NewBookingWizardModal

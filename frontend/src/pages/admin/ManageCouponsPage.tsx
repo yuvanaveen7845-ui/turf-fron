@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Tag,
   Plus,
@@ -22,6 +22,7 @@ export const ManageCouponsPage: React.FC = () => {
   const [deletingCouponId, setDeletingCouponId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const descId = useId();
 
   const [formData, setFormData] = useState({
     code: "",
@@ -215,17 +216,18 @@ export const ManageCouponsPage: React.FC = () => {
       header: "Status",
       render: (coupon: Coupon) => (
         <button
+          type="button"
           onClick={() => handleToggleActive(coupon)}
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition cursor-pointer ${
+          className={`min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition cursor-pointer ${
             coupon.is_active
-              ? "bg-emerald-50 text-[#059669] border-emerald-200 hover:bg-emerald-100"
-              : "bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100"
+              ? "bg-emerald-50 text-[#047857] border-emerald-200 hover:bg-emerald-100"
+              : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
           }`}
         >
           {coupon.is_active ? (
-            <CheckCircle className="w-3 h-3" />
+            <CheckCircle className="w-3 h-3" aria-hidden="true" />
           ) : (
-            <XCircle className="w-3 h-3" />
+            <XCircle className="w-3 h-3" aria-hidden="true" />
           )}
           <span>{coupon.is_active ? "ACTIVE" : "INACTIVE"}</span>
         </button>
@@ -238,12 +240,13 @@ export const ManageCouponsPage: React.FC = () => {
       render: (coupon: Coupon) => (
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={() => setDeletingCouponId(coupon.id)}
-          className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 p-1.5"
+          className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
           title="Delete Coupon"
+          aria-label={`Delete coupon ${coupon.code}`}
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-4 h-4" aria-hidden="true" />
         </Button>
       ),
     },
@@ -333,17 +336,18 @@ export const ManageCouponsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label htmlFor={descId} className="block text-xs font-bold text-slate-700 mb-1">
               Description
             </label>
             <textarea
+              id={descId}
               rows={2}
               placeholder="Get instant flat discount on prime turf bookings"
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 

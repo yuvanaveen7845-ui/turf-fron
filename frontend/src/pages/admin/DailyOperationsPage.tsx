@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useId } from "react";
 import {
   Activity,
   AlertOctagon,
@@ -59,6 +59,7 @@ export const DailyOperationsPage: React.FC = () => {
   const [closeNotes, setCloseNotes] = useState("");
   const [submittingClose, setSubmittingClose] = useState(false);
   const [closeSummary, setCloseSummary] = useState<any>(null);
+  const baseId = useId();
 
   const fetchOperations = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -302,8 +303,8 @@ export const DailyOperationsPage: React.FC = () => {
 
         <div className="flex items-center flex-wrap gap-2.5">
           {/* Stale data pill */}
-          <div className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${secondsAgo > 45 ? "bg-amber-500 animate-ping" : "bg-[#10B981]"}`} />
+          <div className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-1.5">
+            <span className={`w-2 h-2 rounded-full ${secondsAgo > 45 ? "bg-amber-600 animate-ping" : "bg-[#047857]"}`} aria-hidden="true" />
             <span>{secondsAgo === 0 ? "Just updated" : `Updated ${secondsAgo}s ago`}</span>
           </div>
 
@@ -312,20 +313,22 @@ export const DailyOperationsPage: React.FC = () => {
             size="sm"
             onClick={() => fetchOperations(false)}
             isLoading={loading}
-            leftIcon={<RefreshCw className={`w-3.5 h-3.5 text-[#059669] ${loading ? "animate-spin" : ""}`} />}
+            leftIcon={<RefreshCw className={`w-3.5 h-3.5 text-[#047857] ${loading ? "animate-spin" : ""}`} />}
           >
             Refresh
           </Button>
 
           <button
+            type="button"
+            aria-pressed={autoRefresh}
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+            className={`min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
               autoRefresh
-                ? "bg-[#ECFDF5] text-[#059669] border-emerald-200"
-                : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+                ? "bg-[#ECFDF5] text-[#047857] border-emerald-200"
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
             }`}
           >
-            <Clock className={`w-3.5 h-3.5 ${autoRefresh ? "text-[#059669]" : "text-slate-400"}`} />
+            <Clock className={`w-3.5 h-3.5 ${autoRefresh ? "text-[#047857]" : "text-slate-500"}`} aria-hidden="true" />
             <span>Auto-refresh: {autoRefresh ? "ON (25s)" : "OFF"}</span>
           </button>
 
@@ -344,8 +347,9 @@ export const DailyOperationsPage: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3.5">
         {/* Critical Card */}
         <button
+          type="button"
           onClick={() => setActiveTab("CRITICAL")}
-          className={`p-4 rounded-2xl border text-left transition-all ${
+          className={`min-h-[44px] p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "CRITICAL"
               ? "bg-rose-50 border-rose-400 ring-2 ring-rose-200 shadow-sm"
               : summary.critical_count > 0
@@ -353,27 +357,28 @@ export const DailyOperationsPage: React.FC = () => {
               : "bg-white border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
-              <AlertOctagon className="w-3.5 h-3.5 text-rose-600" />
+              <AlertOctagon className="w-3.5 h-3.5 text-rose-600" aria-hidden="true" />
               🔴 Critical
             </span>
             {summary.critical_count > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-700 text-white animate-pulse">
                 ACTION REQUIRED
               </span>
             )}
           </div>
           <p className="text-2xl sm:text-3xl font-black text-rose-900 mt-2">{summary.critical_count}</p>
-          <span className="text-[11px] text-rose-600 font-semibold block mt-0.5">
+          <span className="text-[11px] text-rose-700 font-semibold block mt-0.5">
             {summary.critical_count === 0 ? "All critical systems healthy" : "Mismatches & conflicts"}
           </span>
         </button>
 
         {/* Attention Card */}
         <button
+          type="button"
           onClick={() => setActiveTab("ATTENTION")}
-          className={`p-4 rounded-2xl border text-left transition-all ${
+          className={`min-h-[44px] p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "ATTENTION"
               ? "bg-amber-50 border-amber-400 ring-2 ring-amber-200 shadow-sm"
               : summary.attention_count > 0
@@ -382,21 +387,22 @@ export const DailyOperationsPage: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
               🟠 Attention
             </span>
           </div>
           <p className="text-2xl sm:text-3xl font-black text-amber-900 mt-2">{summary.attention_count}</p>
-          <span className="text-[11px] text-amber-600 font-semibold block mt-0.5">
+          <span className="text-[11px] text-amber-800 font-semibold block mt-0.5">
             {summary.attention_count === 0 ? "No pending investigations" : "Holds, balances, scans"}
           </span>
         </button>
 
         {/* Upcoming Card */}
         <button
+          type="button"
           onClick={() => setActiveTab("UPCOMING")}
-          className={`p-4 rounded-2xl border text-left transition-all ${
+          className={`min-h-[44px] p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "UPCOMING"
               ? "bg-yellow-50 border-yellow-400 ring-2 ring-yellow-200 shadow-sm"
               : "bg-white border-slate-200 hover:border-slate-300"
@@ -404,55 +410,57 @@ export const DailyOperationsPage: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-yellow-600" />
+              <Calendar className="w-3.5 h-3.5 text-yellow-700" aria-hidden="true" />
               🟡 Upcoming
             </span>
           </div>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">{summary.upcoming_count}</p>
-          <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">
-            Maintenance & no-shows
+          <span className="text-[11px] text-slate-600 font-semibold block mt-0.5">
+            Maintenance &amp; no-shows
           </span>
         </button>
 
         {/* Today's Net Revenue */}
         <button
+          type="button"
           onClick={() => setActiveTab("TODAY")}
-          className={`p-4 rounded-2xl border text-left transition-all ${
+          className={`min-h-[44px] p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "TODAY"
               ? "bg-[#ECFDF5] border-emerald-400 ring-2 ring-emerald-200 shadow-sm"
               : "bg-white border-slate-200 hover:border-slate-300"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[#059669]" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               🟢 Net Revenue
             </span>
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-[#059669] mt-2">
+          <p className="text-2xl sm:text-3xl font-black text-[#047857] mt-2">
             ₹{Number(summary.today_revenue_net || 0).toLocaleString()}
           </p>
-          <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">
+          <span className="text-[11px] text-slate-600 font-semibold block mt-0.5">
             ₹{Number(summary.today_gross_revenue || 0).toLocaleString()} Gross collected
           </span>
         </button>
 
         {/* Live Occupancy */}
         <button
+          type="button"
           onClick={() => setActiveTab("TODAY")}
-          className="col-span-2 sm:col-span-4 lg:col-span-1 p-4 rounded-2xl bg-white border border-slate-200 text-left hover:border-slate-300 transition-all"
+          className="col-span-2 sm:col-span-4 lg:col-span-1 min-h-[44px] p-4 rounded-2xl bg-white border border-slate-200 text-left hover:border-slate-300 transition-all cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-blue-600" />
+              <Layers className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
               Live Occupancy
             </span>
-            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#047857] animate-pulse" aria-hidden="true" />
           </div>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
             {summary.active_pitches_now} / {summary.total_pitches}
           </p>
-          <span className="text-[11px] text-slate-500 font-semibold block mt-0.5">
+          <span className="text-[11px] text-slate-600 font-semibold block mt-0.5">
             {summary.occupancy_rate}% Day slots booked
           </span>
         </button>
@@ -461,15 +469,17 @@ export const DailyOperationsPage: React.FC = () => {
       {/* 3. Search & Category Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
           {(["ALL", "CRITICAL", "ATTENTION", "UPCOMING", "TODAY"] as TabType[]).map((tab) => (
             <button
               key={tab}
+              type="button"
+              aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all whitespace-nowrap ${
+              className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === tab
-                  ? "bg-[#059669] text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#047857] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               {tab === "ALL" && "All Feeds"}
@@ -482,21 +492,24 @@ export const DailyOperationsPage: React.FC = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative w-full sm:w-auto sm:min-w-[240px]">
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
+            aria-label="Search booking, customer, or payment ID"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search booking, customer, payment ID..."
-            className="w-full pl-9 pr-3 py-1.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#059669] focus:bg-white"
+            className="w-full min-h-[44px] md:min-h-0 pl-9 pr-10 py-1.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#047857] focus:bg-white"
           />
           {searchQuery && (
             <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -607,17 +620,18 @@ export const DailyOperationsPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Payment Mismatches */}
               {filteredCritical.mismatches.map((m: any) => (
-                <div
+                <button
                   key={m.id}
-                  className="p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 cursor-pointer transition-all"
+                  type="button"
+                  className="w-full p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 text-left cursor-pointer transition-all"
                   onClick={() => setSelectedIssue({ ...m, category: "MISMATCH" })}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200">
-                      <AlertOctagon className="w-3 h-3" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 border border-rose-200">
+                      <AlertOctagon className="w-3 h-3" aria-hidden="true" />
                       <span>Payment Mismatch</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">{m.booking_id}</span>
+                    <span className="text-xs font-mono font-bold text-slate-600">{m.booking_id}</span>
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">{m.title}</h3>
@@ -625,26 +639,27 @@ export const DailyOperationsPage: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     <span className="font-extrabold text-rose-700">₹{m.amount}</span>
-                    <Button size="sm" variant="outline" className="text-xs py-1 h-7">
-                      Investigate <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs">
+                      Investigate <ChevronRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
 
               {/* Failed Refunds */}
               {filteredCritical.refunds.map((r: any) => (
-                <div
+                <button
                   key={r.id}
-                  className="p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 cursor-pointer transition-all"
+                  type="button"
+                  className="w-full p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 text-left cursor-pointer transition-all"
                   onClick={() => setSelectedIssue({ ...r, category: "REFUND_ERROR" })}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200">
-                      <CreditCard className="w-3 h-3" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 border border-rose-200">
+                      <CreditCard className="w-3 h-3" aria-hidden="true" />
                       <span>Failed Refund</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">{r.refund_id}</span>
+                    <span className="text-xs font-mono font-bold text-slate-600">{r.refund_id}</span>
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">
@@ -653,66 +668,68 @@ export const DailyOperationsPage: React.FC = () => {
                     <p className="text-xs text-slate-600 mt-0.5">Reason: {r.reason}</p>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500 font-mono">Booking: {r.booking_id}</span>
-                    <Button size="sm" variant="outline" className="text-xs py-1 h-7">
-                      Review <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
+                    <span className="text-slate-600 font-mono">Booking: {r.booking_id}</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs">
+                      Review <ChevronRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
 
               {/* Booking Conflicts */}
               {filteredCritical.conflicts.map((c: any) => (
-                <div
+                <button
                   key={c.id}
-                  className="p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 cursor-pointer transition-all"
+                  type="button"
+                  className="w-full p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 text-left cursor-pointer transition-all"
                   onClick={() => setSelectedIssue({ ...c, category: "CONFLICT" })}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200">
-                      <Layers className="w-3 h-3" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 border border-rose-200">
+                      <Layers className="w-3 h-3" aria-hidden="true" />
                       <span>Slot Conflict</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">{c.booking_id}</span>
+                    <span className="text-xs font-mono font-bold text-slate-600">{c.booking_id}</span>
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">{c.turf_name} ({c.time})</h3>
                     <p className="text-xs text-slate-600 mt-0.5">{c.description}</p>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-rose-600 font-bold">{c.conflict_type}</span>
-                    <Button size="sm" variant="outline" className="text-xs py-1 h-7">
-                      Resolve <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
+                    <span className="text-rose-700 font-bold">{c.conflict_type}</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs">
+                      Resolve <ChevronRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
 
               {/* Failed Background Jobs */}
               {filteredCritical.jobs.map((j: any) => (
-                <div
+                <button
                   key={j.id}
-                  className="p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 cursor-pointer transition-all"
+                  type="button"
+                  className="w-full p-4 rounded-2xl bg-white border border-rose-200 hover:border-rose-400 shadow-sm space-y-3 text-left cursor-pointer transition-all"
                   onClick={() => setSelectedIssue({ ...j, category: "JOB_ERROR" })}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                      <Activity className="w-3 h-3" />
+                      <Activity className="w-3 h-3" aria-hidden="true" />
                       <span>Audit Alert</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">{j.resource_type}</span>
+                    <span className="text-xs font-mono font-bold text-slate-600">{j.resource_type}</span>
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">{j.action}</h3>
                     <p className="text-xs text-slate-600 mt-0.5 truncate">{JSON.stringify(j.details)}</p>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500">{j.actor}</span>
-                    <Button size="sm" variant="outline" className="text-xs py-1 h-7">
-                      Inspect <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
+                    <span className="text-slate-600">{j.actor}</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 text-xs">
+                      Inspect <ChevronRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -760,29 +777,31 @@ export const DailyOperationsPage: React.FC = () => {
               {filteredAttention.holds.map((h: any) => (
                 <div
                   key={h.id}
-                  className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-400 shadow-sm space-y-3 cursor-pointer transition-all"
-                  onClick={() => setSelectedIssue({ ...h, category: "EXPIRED_HOLD" })}
+                  className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-400 shadow-sm space-y-3 transition-all"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-200">
-                      Expired Slot Hold
-                    </span>
-                    <span className="text-xs font-mono text-slate-500">{h.start_time} - {h.end_time}</span>
-                  </div>
-                  <div>
-                    <h3 className="font-black text-sm text-slate-900">{h.turf_name}</h3>
-                    <p className="text-xs text-slate-600 mt-0.5">Held by: {h.locked_by}</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIssue({ ...h, category: "EXPIRED_HOLD" })}
+                    className="w-full text-left space-y-3 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-200">
+                        Expired Slot Hold
+                      </span>
+                      <span className="text-xs font-mono text-slate-600">{h.start_time} - {h.end_time}</span>
+                    </div>
+                    <div>
+                      <h3 className="font-black text-sm text-slate-900">{h.turf_name}</h3>
+                      <p className="text-xs text-slate-600 mt-0.5">Held by: {h.locked_by}</p>
+                    </div>
+                  </button>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500 font-semibold">₹{h.price}</span>
+                    <span className="text-slate-600 font-semibold">₹{h.price}</span>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs py-1 h-7 text-amber-800 border-amber-200"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleReleaseHold(h.slot_id);
-                      }}
+                      className="text-xs text-amber-900 border-amber-200"
+                      onClick={() => handleReleaseHold(h.slot_id)}
                     >
                       Release Lock
                     </Button>
@@ -794,45 +813,46 @@ export const DailyOperationsPage: React.FC = () => {
               {filteredAttention.partials.map((p: any) => (
                 <div
                   key={p.id}
-                  className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-400 shadow-sm space-y-3 cursor-pointer transition-all"
-                  onClick={() => setSelectedIssue({ ...p, category: "PARTIAL_BALANCE" })}
+                  className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-400 shadow-sm space-y-3 transition-all"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                      Balance Due Today
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">{p.booking_id}</span>
-                  </div>
-                  <div>
-                    <h3 className="font-black text-sm text-slate-900">{p.customer_name}</h3>
-                    {p.customer_phone && p.customer_phone !== "N/A" && (
-                      <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                        <Phone className="w-3 h-3 text-[#059669]" />
-                        <a
-                          href={`tel:${p.customer_phone.replace(/[^0-9+]/g, "")}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-[#059669] hover:underline hover:text-[#047857] font-bold"
-                          title="Click to dial customer"
-                        >
-                          {p.customer_phone}
-                        </a>
-                      </div>
-                    )}
-                    <p className="text-xs text-slate-600 mt-0.5">{p.turf_name} ({p.match_time})</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIssue({ ...p, category: "PARTIAL_BALANCE" })}
+                    className="w-full text-left space-y-3 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-800 border border-blue-200">
+                        Balance Due Today
+                      </span>
+                      <span className="text-xs font-mono font-bold text-slate-600">{p.booking_id}</span>
+                    </div>
+                    <div>
+                      <h3 className="font-black text-sm text-slate-900">{p.customer_name}</h3>
+                      <p className="text-xs text-slate-600 mt-0.5">{p.turf_name} ({p.match_time})</p>
+                    </div>
+                  </button>
+                  {p.customer_phone && p.customer_phone !== "N/A" && (
+                    <div className="text-[11px] text-slate-600 flex items-center gap-1">
+                      <Phone className="w-3 h-3 text-[#047857]" aria-hidden="true" />
+                      <a
+                        href={`tel:${p.customer_phone.replace(/[^0-9+]/g, "")}`}
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center text-[#047857] hover:underline hover:text-[#065F46] font-bold"
+                        title="Click to dial customer"
+                      >
+                        {p.customer_phone}
+                      </a>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     <div>
-                      <span className="text-slate-400 text-[10px] block">Balance Due</span>
-                      <span className="font-extrabold text-amber-600">₹{p.balance_due}</span>
+                      <span className="text-slate-600 text-[10px] block">Balance Due</span>
+                      <span className="font-extrabold text-amber-700">₹{p.balance_due}</span>
                     </div>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs py-1 h-7"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate("/admin/payments");
-                      }}
+                      className="text-xs"
+                      onClick={() => navigate("/admin/payments")}
                     >
                       Collect Balance
                     </Button>
@@ -842,27 +862,28 @@ export const DailyOperationsPage: React.FC = () => {
 
               {/* Failed QR / Gate Check-ins */}
               {filteredAttention.checkins.map((c: any) => (
-                <div
+                <button
                   key={c.id}
-                  className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 shadow-sm space-y-3 cursor-pointer transition-all"
+                  type="button"
+                  className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 shadow-sm space-y-3 text-left cursor-pointer transition-all"
                   onClick={() => setSelectedIssue({ ...c, category: "CHECKIN_DENIED" })}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1">
-                      <QrCode className="w-3 h-3" />
+                      <QrCode className="w-3 h-3" aria-hidden="true" />
                       <span>Gate Scan Denied</span>
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">{c.check_in_time}</span>
+                    <span className="text-[11px] font-mono text-slate-600">{c.check_in_time}</span>
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">{c.customer_name}</h3>
-                    <p className="text-xs text-rose-600 font-semibold mt-0.5">{c.message}</p>
+                    <p className="text-xs text-rose-700 font-semibold mt-0.5">{c.message}</p>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500 font-mono text-[11px]">{c.turf_name}</span>
-                    <span className="text-slate-400 text-[10px] font-mono">{c.reason_code}</span>
+                    <span className="text-slate-600 font-mono text-[11px]">{c.turf_name}</span>
+                    <span className="text-slate-600 text-[10px] font-mono">{c.reason_code}</span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -1171,30 +1192,32 @@ export const DailyOperationsPage: React.FC = () => {
           </p>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">
+            <label htmlFor={`${baseId}-cash`} className="block font-bold text-slate-700 mb-1">
               Physical Cash Counted in Drawer (₹)
             </label>
             <input
+              id={`${baseId}-cash`}
               type="number"
               min="0"
               step="0.01"
               value={countedCash}
               onChange={(e) => setCountedCash(e.target.value)}
               placeholder="e.g. 4800 (Leave empty to match system total)"
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-bold text-slate-900 outline-none focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-bold text-slate-900 focus:border-[#047857]"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">
+            <label htmlFor={`${baseId}-notes`} className="block font-bold text-slate-700 mb-1">
               Shift / Admin Closing Notes
             </label>
             <textarea
+              id={`${baseId}-notes`}
               rows={3}
               value={closeNotes}
               onChange={(e) => setCloseNotes(e.target.value)}
               placeholder="e.g. All pitches inspected, floodlights secured, net repairs needed on Turf B..."
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-slate-900 outline-none focus:border-[#059669]"
+              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-slate-900 focus:border-[#047857]"
             />
           </div>
 

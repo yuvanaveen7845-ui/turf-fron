@@ -48,30 +48,31 @@ export const PrintReceiptPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3 text-white">
           <div className="w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-bold">Generating Official Booking Receipt...</p>
+          <h1 className="text-sm font-bold">Generating Official Booking Receipt...</h1>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error || !receipt) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-3xl border border-slate-200 text-center max-w-md space-y-4 shadow-xl">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
-          <h2 className="text-xl font-bold text-slate-900">Receipt Not Found</h2>
-          <p className="text-xs text-slate-500">{error || "No booking receipt record matches this reference."}</p>
+          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" aria-hidden="true" />
+          <h1 className="text-xl font-bold text-slate-900">Receipt Not Found</h1>
+          <p className="text-xs text-slate-600">{error || "No booking receipt record matches this reference."}</p>
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
           >
             Go Back
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -101,26 +102,28 @@ export const PrintReceiptPage: React.FC = () => {
     "Valued Sports Player";
 
   return (
-    <div className="min-h-screen bg-slate-900 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0 flex flex-col items-center justify-center">
+    <main className="min-h-screen bg-slate-900 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0 flex flex-col items-center justify-center">
       {/* ── Top Bar Controls (Hidden in PDF/Print) ── */}
       <div className="w-full max-w-3xl mb-4 flex flex-wrap items-center justify-between gap-3 bg-slate-800/90 backdrop-blur-md border border-slate-700 rounded-2xl p-3.5 shadow-xl print:hidden text-white">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="flex items-center space-x-2 text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-700/60 transition cursor-pointer"
+          className="min-h-[44px] md:min-h-0 flex items-center space-x-2 text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-700/60 transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to App</span>
         </button>
 
         <div className="flex items-center space-x-3">
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+          <span className="text-xs text-slate-300 font-medium hidden sm:inline">
             Official Booking Receipt (1 Page Strict Fit)
           </span>
           <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-black shadow-emerald-glow transition cursor-pointer"
+            className="min-h-[44px] md:min-h-0 flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-black shadow-emerald-glow transition cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print Receipt / Save as PDF</span>
           </button>
         </div>
@@ -273,10 +276,10 @@ export const PrintReceiptPage: React.FC = () => {
 
           <div className="text-right">
             <p className="font-bold text-slate-700 text-[11px]">For FRIENDS TURF SPORTS ARENA</p>
-            <p className="text-[9px] text-slate-400">Authorized Billing & Finance Department</p>
+            <p className="text-[9px] text-slate-600">Authorized Billing & Finance Department</p>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

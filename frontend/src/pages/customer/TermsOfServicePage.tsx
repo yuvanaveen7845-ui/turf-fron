@@ -46,12 +46,12 @@ export const TermsOfServicePage: React.FC = () => {
     <div className="min-h-screen bg-[#F8FAFC] py-8 sm:py-12 animate-in fade-in duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Navigation Breadcrumb / Back Link */}
-        <div className="flex items-center justify-between print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-[#059669] transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-[#047857] transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
 
@@ -66,7 +66,7 @@ export const TermsOfServicePage: React.FC = () => {
             </Button>
             <Link
               to="/privacy"
-              className="text-xs font-extrabold text-[#059669] hover:underline"
+              className="min-h-[44px] md:min-h-0 inline-flex items-center text-xs font-extrabold text-[#047857] hover:underline"
             >
               View Privacy Policy →
             </Link>
@@ -101,41 +101,41 @@ export const TermsOfServicePage: React.FC = () => {
         {/* Key Takeaways Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold">
-              <Lock className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold">
+              <Lock className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">5-Min Slot Lock</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">5-Min Slot Lock</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Selected slots are locked exclusively for 5 minutes during checkout to prevent double-booking.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-              <Clock className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+              <Clock className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Gate Check-In</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">Gate Check-In</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Optical turnstiles open 30 minutes prior to kickoff. Single scan per booking pass.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Footwear Protocol</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              Rubber studs & turf flats only. Metal cleats are strictly prohibited on all pitches.
+            <h2 className="text-xs font-black text-slate-900">Footwear Protocol</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
+              Rubber studs &amp; turf flats only. Metal cleats are strictly prohibited on all pitches.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-              <RotateCcw className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Instant Refunds</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">Instant Refunds</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Cancellations &gt;6h prior receive 100% instant refund credited to Turf Cash wallet.
             </p>
           </div>
@@ -146,10 +146,10 @@ export const TermsOfServicePage: React.FC = () => {
           {/* Sticky Sidebar Navigation */}
           <div className="hidden lg:block lg:col-span-4 sticky top-24 space-y-4 print:hidden">
             <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 px-3 py-2">
+              <h2 className="text-xs font-black uppercase tracking-wider text-slate-600 px-3 py-2">
                 Table of Contents
-              </h3>
-              <nav className="space-y-0.5">
+              </h2>
+              <nav aria-label="Terms table of contents" className="space-y-0.5">
                 {sections.map((sec) => (
                   <a
                     key={sec.id}
@@ -157,12 +157,12 @@ export const TermsOfServicePage: React.FC = () => {
                     onClick={() => setActiveSection(sec.id)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                       activeSection === sec.id
-                        ? "bg-[#ECFDF5] text-[#059669]"
+                        ? "bg-[#ECFDF5] text-[#047857]"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
                     <span>{sec.label}</span>
-                    <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+                    <ChevronRight className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />
                   </a>
                 ))}
               </nav>
@@ -171,10 +171,10 @@ export const TermsOfServicePage: React.FC = () => {
             {/* Quick Contact Card */}
             <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 text-white space-y-3 shadow-sm border border-slate-800">
               <div className="flex items-center space-x-2">
-                <HelpCircle className="w-4 h-4 text-emerald-400" />
-                <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                <HelpCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <h3 className="text-xs font-black text-white uppercase tracking-wider">
                   Questions or Disputes?
-                </h4>
+                </h3>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Our campus managers are on-site daily from 05:00 AM to 12:00 AM.
@@ -367,18 +367,18 @@ export const TermsOfServicePage: React.FC = () => {
                   <tbody className="divide-y divide-slate-200 text-slate-700">
                     <tr>
                       <td className="p-3 font-bold">&gt; 6 Hours Prior</td>
-                      <td className="p-3 font-bold text-[#059669]">100% Instant Refund (Zero fee)</td>
+                      <td className="p-3 font-bold text-[#047857]">100% Instant Refund (Zero fee)</td>
                       <td className="p-3">95% (5% gateway processing fee)</td>
                     </tr>
                     <tr>
                       <td className="p-3 font-bold">2 to 6 Hours Prior</td>
-                      <td className="p-3 font-bold text-amber-600">50% Credit Refund</td>
-                      <td className="p-3 text-slate-400">Not Eligible</td>
+                      <td className="p-3 font-bold text-amber-800">50% Credit Refund</td>
+                      <td className="p-3 text-slate-600">Not Eligible</td>
                     </tr>
                     <tr>
                       <td className="p-3 font-bold">&lt; 2 Hours / No-Show</td>
-                      <td className="p-3 text-slate-400">0% (Slot was held exclusively)</td>
-                      <td className="p-3 text-slate-400">0%</td>
+                      <td className="p-3 text-slate-600">0% (Slot was held exclusively)</td>
+                      <td className="p-3 text-slate-600">0%</td>
                     </tr>
                   </tbody>
                 </table>

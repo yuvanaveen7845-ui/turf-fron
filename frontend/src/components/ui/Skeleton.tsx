@@ -41,7 +41,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 
   if (count > 1) {
     return (
-      <div className="space-y-2 w-full">
+      <div className="space-y-2 w-full" aria-hidden="true">
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
@@ -56,6 +56,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 
   return (
     <div
+      aria-hidden="true"
       className={`${baseShimmer} ${getVariantStyles()} ${className}`}
       style={customStyle}
       {...props}
@@ -70,7 +71,7 @@ export const TableSkeleton: React.FC<{ rows?: number; columns?: number; cols?: n
 }) => {
   const colCount = columns || cols;
   return (
-    <div className="w-full space-y-3 p-4">
+    <div className="w-full space-y-3 p-4" aria-hidden="true">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="flex gap-4 items-center">
           {Array.from({ length: colCount }).map((_, c) => (

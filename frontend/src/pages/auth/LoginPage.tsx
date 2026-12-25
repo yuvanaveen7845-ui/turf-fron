@@ -54,6 +54,9 @@ export const LoginPage: React.FC = () => {
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
 
   const googleBtnRef = useRef<HTMLDivElement>(null);
+  const phoneInputId = React.useId();
+  const emailInputId = React.useId();
+  const passwordInputId = React.useId();
 
   // Phone input formatting & validation
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,12 +170,14 @@ export const LoginPage: React.FC = () => {
           cancel_on_tap_outside: true,
         });
 
+        const responsiveWidth = Math.min(320, Math.max(240, window.innerWidth - 64));
+        googleBtnRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(googleBtnRef.current, {
           theme: "outline",
           size: "large",
           shape: "pill",
           text: "continue_with",
-          width: 320,
+          width: responsiveWidth,
         });
       } catch (e) {
         console.warn("Google GIS initialization notice:", e);
@@ -289,7 +294,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
       <div className="w-full max-w-6xl min-h-screen lg:min-h-[720px] bg-white lg:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Hero Showcase Panel (Desktop only / 50%) */}
         <div className="hidden lg:flex lg:col-span-6 xl:col-span-6 relative overflow-hidden bg-slate-950 flex-col justify-between p-10 xl:p-12 text-white">
@@ -339,12 +344,12 @@ export const LoginPage: React.FC = () => {
             <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-emerald-300">
               <span>● Fast 60-Second Arena Booking</span>
             </div>
-            <h1 className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
+            <p className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
               Play Under The Floodlights. <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-green-300">
                 Book in 3 Simple Taps.
               </span>
-            </h1>
+            </p>
             <p className="text-slate-300 text-sm max-w-md leading-relaxed font-normal">
               Sign in with your mobile number or email to reserve slots, manage team passes, and access verified floodlit pitches.
             </p>
@@ -383,20 +388,22 @@ export const LoginPage: React.FC = () => {
                       <div className="flex items-center space-x-1">
                         <button
                           type="button"
+                          aria-label="Previous review"
                           onClick={() => setActiveReviewIdx((prev) => (prev > 0 ? prev - 1 : reviews.length - 1))}
-                          className="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+                          className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
                         >
-                          <ChevronLeft className="w-3 h-3" />
+                          <ChevronLeft className="w-3 h-3" aria-hidden="true" />
                         </button>
                         <span className="text-[9px] text-slate-300 font-mono">
                           {(activeReviewIdx % reviews.length) + 1}/{reviews.length}
                         </span>
                         <button
                           type="button"
+                          aria-label="Next review"
                           onClick={() => setActiveReviewIdx((prev) => (prev + 1) % reviews.length)}
-                          className="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+                          className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
                         >
-                          <ChevronRight className="w-3 h-3" />
+                          <ChevronRight className="w-3 h-3" aria-hidden="true" />
                         </button>
                       </div>
                     )}
@@ -460,19 +467,19 @@ export const LoginPage: React.FC = () => {
               <img src="/logo.png" alt="Friends Turf" className="w-10 h-10 object-contain" />
               <div>
                 <span className="text-lg font-black tracking-tight text-slate-900 block leading-none">
-                  FRIENDS<span className="text-[#059669]">TURF</span>
+                  FRIENDS<span className="text-[#047857]">TURF</span>
                 </span>
-                <span className="text-[9px] tracking-widest text-slate-400 font-bold uppercase">
+                <span className="text-[9px] tracking-widest text-slate-600 font-bold uppercase">
                   Arena & Sports Club
                 </span>
               </div>
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200/80 active:scale-95 shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200/80 active:scale-95 shadow-xs"
               aria-label="Return to Home"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />
+              <ArrowLeft className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
               <span>Return</span>
             </Link>
           </div>
@@ -481,22 +488,22 @@ export const LoginPage: React.FC = () => {
           <div className="hidden lg:flex items-center justify-between pb-4 mb-2">
             <Link
               to="/"
-              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#059669] transition-colors group"
+              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#047857] transition-colors group"
               aria-label="Return to Home"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#059669] group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-[#047857] group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
               <span>Return to Home</span>
             </Link>
-            <span className="text-[11px] font-semibold text-slate-400">Player Portal</span>
+            <span className="text-[11px] font-semibold text-slate-500">Player Portal</span>
           </div>
 
           <div className="max-w-md w-full mx-auto space-y-6 my-auto">
             {/* Form Title & Context */}
             <div className="space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Welcome back, player
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600">
                 Sign in to book pitches, manage squad passes, and continue matches.
               </p>
             </div>
@@ -521,32 +528,34 @@ export const LoginPage: React.FC = () => {
             <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/80 text-xs font-bold text-slate-600">
               <button
                 type="button"
+                aria-pressed={authMethod === "PHONE"}
                 onClick={() => {
                   setAuthMethod("PHONE");
                   setError("");
                 }}
-                className={`flex items-center justify-center space-x-2 py-2.5 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center justify-center space-x-2 py-2.5 min-h-[44px] md:min-h-0 rounded-xl transition-all cursor-pointer ${
                   authMethod === "PHONE"
-                    ? "bg-white text-[#059669] shadow-sm font-extrabold"
+                    ? "bg-white text-[#047857] shadow-sm font-extrabold"
                     : "hover:text-slate-900"
                 }`}
               >
-                <Phone className="w-4 h-4" />
+                <Phone className="w-4 h-4" aria-hidden="true" />
                 <span>Mobile Number</span>
               </button>
               <button
                 type="button"
+                aria-pressed={authMethod === "EMAIL"}
                 onClick={() => {
                   setAuthMethod("EMAIL");
                   setError("");
                 }}
-                className={`flex items-center justify-center space-x-2 py-2.5 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center justify-center space-x-2 py-2.5 min-h-[44px] md:min-h-0 rounded-xl transition-all cursor-pointer ${
                   authMethod === "EMAIL"
-                    ? "bg-white text-[#059669] shadow-sm font-extrabold"
+                    ? "bg-white text-[#047857] shadow-sm font-extrabold"
                     : "hover:text-slate-900"
                 }`}
               >
-                <Mail className="w-4 h-4" />
+                <Mail className="w-4 h-4" aria-hidden="true" />
                 <span>Email Address</span>
               </button>
             </div>
@@ -555,30 +564,31 @@ export const LoginPage: React.FC = () => {
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               {authMethod === "PHONE" ? (
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label htmlFor={phoneInputId} className="block text-xs font-bold text-slate-700">
                     Mobile Phone Number
                   </label>
-                  <div className="relative flex rounded-xl border border-slate-200 bg-[#F8FAFC] focus-within:bg-white focus-within:border-[#059669] transition-colors overflow-hidden">
+                  <div className="relative flex min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-[#F8FAFC] focus-within:bg-white focus-within:border-[#047857] focus-within:ring-2 focus-within:ring-[#047857]/20 transition-colors overflow-hidden">
                     <div className="flex items-center space-x-1.5 px-3 bg-slate-100/90 border-r border-slate-200 text-xs font-bold text-slate-700 select-none">
-                      <span className="text-base leading-none">🇮🇳</span>
+                      <span className="text-base leading-none" aria-hidden="true">🇮🇳</span>
                       <span>+91</span>
                     </div>
                     <input
+                      id={phoneInputId}
                       type="tel"
                       required
                       value={phone}
                       onChange={handlePhoneChange}
                       placeholder="98765 43210"
                       maxLength={10}
-                      className="w-full px-3.5 py-2.5 bg-transparent text-sm text-slate-900 font-semibold placeholder-slate-400 focus:outline-none tracking-wide"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] md:min-h-0 bg-transparent text-sm text-slate-900 font-semibold placeholder-slate-500 focus:outline-none tracking-wide"
                     />
                   </div>
                   <div className="flex items-center justify-between pt-0.5 text-[11px]">
-                    <span className="text-slate-500">
+                    <span className="text-slate-600">
                       10-digit Indian mobile number
                     </span>
                     {phone.length === 10 && (
-                      <span className={isIndianMobileValid(phone) ? "text-emerald-600 font-bold" : "text-red-500 font-bold"}>
+                      <span className={isIndianMobileValid(phone) ? "text-[#047857] font-bold" : "text-red-700 font-bold"}>
                         {isIndianMobileValid(phone) ? "✓ Valid Number" : "Invalid Prefix (6-9 required)"}
                       </span>
                     )}
@@ -586,18 +596,19 @@ export const LoginPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label htmlFor={emailInputId} className="block text-xs font-bold text-slate-700">
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id={emailInputId}
                       type="email"
                       required
                       value={email}
                       onChange={handleEmailChange}
                       placeholder="player@example.com"
-                      className="w-full pl-10 pr-10 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors"
+                      className="w-full pl-10 pr-10 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors"
                     />
                   </div>
                 </div>
@@ -606,44 +617,47 @@ export const LoginPage: React.FC = () => {
               {/* Password Field */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label htmlFor={passwordInputId} className="block text-xs font-bold text-slate-700">
                     Password
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-bold text-[#059669] hover:underline transition-colors"
+                    className="text-xs font-bold text-[#047857] hover:underline transition-colors py-1"
                   >
                     Forgot Password?
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
+                    id={passwordInputId}
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors"
+                    className="w-full pl-10 pr-12 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
               {/* Keep me signed in */}
               <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center space-x-2 text-xs text-slate-600 cursor-pointer">
+                <label className="min-h-[44px] md:min-h-0 flex items-center space-x-2 text-xs text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 text-[#059669] focus:ring-[#059669]"
+                    className="w-4 h-4 rounded border-slate-300 text-[#047857] focus:ring-[#047857]"
                   />
                   <span>Keep me signed in</span>
                 </label>
@@ -657,14 +671,14 @@ export const LoginPage: React.FC = () => {
                   (authMethod === "PHONE" ? !isIndianMobileValid(phone) : !email) ||
                   !password
                 }
-                className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+                className="w-full py-3.5 px-4 min-h-[44px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 {loading ? (
                   <span>Signing In...</span>
                 ) : (
                   <>
                     <span>Sign In to Friends Turf</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -675,14 +689,14 @@ export const LoginPage: React.FC = () => {
               <div className="space-y-3 pt-2">
                 <div className="relative flex py-1 items-center">
                   <div className="flex-grow border-t border-slate-200"></div>
-                  <span className="flex-shrink mx-4 text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                  <span className="flex-shrink mx-4 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                     or continue with
                   </span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
 
-                <div className="flex justify-center">
-                  <div ref={googleBtnRef} id="googleBtnContainer" className="w-full flex justify-center" />
+                <div className="flex justify-center max-w-full overflow-hidden">
+                  <div ref={googleBtnRef} id="googleBtnContainer" className="w-full max-w-full overflow-hidden flex justify-center" />
                 </div>
               </div>
             ) : null}
@@ -693,7 +707,7 @@ export const LoginPage: React.FC = () => {
               <Link
                 to={`/register${location.search}`}
                 state={location.state}
-                className="text-[#059669] font-bold hover:underline"
+                className="text-[#047857] font-bold hover:underline"
               >
                 Create Player Account
               </Link>
@@ -702,13 +716,13 @@ export const LoginPage: React.FC = () => {
 
           {/* Security & Compliance Footer */}
           <div className="pt-6 mt-6 border-t border-slate-100 text-center">
-            <div className="flex items-center justify-center space-x-2 text-[11px] text-slate-400 font-semibold">
-              <Shield className="w-3.5 h-3.5 text-[#059669]" />
+            <div className="flex items-center justify-center space-x-2 text-[11px] text-slate-500 font-semibold">
+              <Shield className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>256-Bit SSL Encrypted • Official Friends Turf Platform</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

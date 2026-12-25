@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Star,
   MessageSquare,
@@ -26,6 +26,7 @@ export const ManageReviewsPage: React.FC = () => {
   const [replyingReview, setReplyingReview] = useState<Review | null>(null);
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
+  const replyInputId = useId();
 
   const fetchData = () => {
     setLoading(true);
@@ -179,16 +180,17 @@ export const ManageReviewsPage: React.FC = () => {
       {/* Search Bar */}
       <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
+            aria-label="Search reviews by player, pitch, or text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reviews by player, pitch, text..."
-            className="w-full pl-9 pr-4 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#059669]"
+            className="w-full min-h-[44px] md:min-h-0 pl-9 pr-4 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-[#047857]"
           />
         </div>
-        <div className="text-xs text-slate-500 self-end sm:self-auto font-medium">
+        <div className="text-xs text-slate-600 self-end sm:self-auto font-medium">
           Showing <strong>{filteredReviews.length}</strong> player reviews
         </div>
       </div>
@@ -254,30 +256,36 @@ export const ManageReviewsPage: React.FC = () => {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => handleToggleFlag(rev)}
-                    className={`p-2 rounded-xl border transition cursor-pointer ${
+                    aria-pressed={rev.is_flagged}
+                    aria-label={rev.is_flagged ? `Unflag review by ${rev.customer_name}` : `Flag review by ${rev.customer_name}`}
+                    className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-2 rounded-xl border transition cursor-pointer ${
                       rev.is_flagged
-                        ? "bg-rose-50 border-rose-200 text-rose-600"
-                        : "text-slate-400 border-slate-200 hover:bg-slate-50"
+                        ? "bg-rose-50 border-rose-200 text-rose-700"
+                        : "text-slate-600 border-slate-200 hover:bg-slate-50"
                     }`}
                     title={rev.is_flagged ? "Unflag Review" : "Flag Review"}
                   >
-                    <ShieldAlert className="w-4 h-4" />
+                    <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => handleToggleHide(rev)}
-                    className={`p-2 rounded-xl border transition cursor-pointer ${
+                    aria-pressed={rev.is_hidden}
+                    aria-label={rev.is_hidden ? `Make review by ${rev.customer_name} visible` : `Hide review by ${rev.customer_name} from public`}
+                    className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-2 rounded-xl border transition cursor-pointer ${
                       rev.is_hidden
-                        ? "bg-rose-50 border-rose-200 text-rose-600"
-                        : "text-slate-400 border-slate-200 hover:bg-slate-50"
+                        ? "bg-rose-50 border-rose-200 text-rose-700"
+                        : "text-slate-600 border-slate-200 hover:bg-slate-50"
                     }`}
                     title={rev.is_hidden ? "Make Visible" : "Hide from Public"}
                   >
                     {rev.is_hidden ? (
-                      <EyeOff className="w-4 h-4" />
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -322,13 +330,14 @@ export const ManageReviewsPage: React.FC = () => {
               {!(rev.admin_response || (rev as any).staff_reply) && (
                 <div className="mt-3 flex justify-end">
                   <button
+                    type="button"
                     onClick={() => {
                       setReplyingReview(rev);
                       setReplyText("");
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669] hover:underline cursor-pointer"
+                    className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 text-xs font-bold text-[#047857] hover:underline cursor-pointer"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
+                    <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Reply as Turf Admin</span>
                   </button>
                 </div>
@@ -349,7 +358,7 @@ export const ManageReviewsPage: React.FC = () => {
         >
           <form onSubmit={handleSendReply} className="space-y-4 text-xs">
             <div className="bg-[#F8FAFC] p-3.5 rounded-2xl border border-slate-200 text-slate-700">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">
+              <span className="text-[10px] text-slate-600 uppercase font-bold block">
                 Player Feedback
               </span>
               <p className="italic mt-0.5 text-slate-800">
@@ -358,16 +367,17 @@ export const ManageReviewsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor={replyInputId} className="block text-xs font-bold text-slate-700 mb-1">
                 Your Public Response
               </label>
               <textarea
+                id={replyInputId}
                 rows={4}
                 required
                 placeholder="Thank you for playing at Friends Turf! We've noted your feedback regarding..."
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 

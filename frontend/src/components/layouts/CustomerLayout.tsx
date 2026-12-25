@@ -10,7 +10,7 @@ export const CustomerLayout: React.FC = () => {
       <div className="print:hidden">
         <Navbar />
       </div>
-      <main className="flex-1 min-h-[calc(100vh-5rem)] pt-24 sm:pt-28 md:pt-32 pb-20 md:pb-0 print:pt-0 print:p-0 print:m-0">
+      <main className="flex-1 min-w-0 min-h-[calc(100vh-5rem)] pt-24 sm:pt-28 md:pt-32 pb-20 md:pb-0 print:pt-0 print:p-0 print:m-0">
         <Suspense
           fallback={
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 animate-pulse min-h-[80vh]">

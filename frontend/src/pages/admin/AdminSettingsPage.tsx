@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useId } from "react";
 import {
   Building2,
   Calendar,
@@ -74,6 +74,7 @@ export const AdminSettingsPage: React.FC = () => {
   const [availableTurfs, setAvailableTurfs] = useState<any[]>([]);
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingBanner, setUploadingBanner] = useState(false);
+  const baseId = useId();
 
   const handleBannerFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -236,7 +237,7 @@ export const AdminSettingsPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div role="tablist" aria-label="Platform settings sections" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
           { id: "features", label: "Business Features", icon: Sliders },
           { id: "company", label: "Company & Branding", icon: Building2 },
@@ -251,14 +252,17 @@ export const AdminSettingsPage: React.FC = () => {
           return (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                 active
-                  ? "bg-[#059669] text-white shadow-sm"
-                  : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                  ? "bg-[#047857] text-white shadow-sm"
+                  : "bg-white text-slate-700 hover:text-slate-900 border border-slate-200"
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4" aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           );
@@ -266,15 +270,15 @@ export const AdminSettingsPage: React.FC = () => {
       </div>
 
       {/* Settings Forms */}
-      <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-pitch-card space-y-6">
+      <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-8 shadow-pitch-card space-y-6">
         {/* Tab 0: Business Feature Flags */}
         {activeTab === "features" && (
           <div className="space-y-4">
             <div className="border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
-                Business Capability & Feature Toggles
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-base font-bold text-slate-900">
+                Business Capability &amp; Feature Toggles
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Turn key platform capabilities on or off for Friends Turf. Changes take effect across client views immediately upon save.
               </p>
             </div>
@@ -381,67 +385,70 @@ export const AdminSettingsPage: React.FC = () => {
         {activeTab === "company" && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900">
                 Company Identity &amp; Contact
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Manage official venue branding, public contact channels, physical address, and statutory registration numbers.
               </p>
             </div>
 
             {/* Core Brand Identity */}
             <div className="space-y-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 1. Core Brand Identity
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-name`} className="text-xs font-bold text-slate-700 block mb-1">
                     Company / Venue Name
                   </label>
                   <input
+                    id={`${baseId}-comp-name`}
                     type="text"
                     value={companySettings.name}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, name: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Displayed on navbar, tickets, receipts, and emails
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-tagline`} className="text-xs font-bold text-slate-700 block mb-1">
                     Brand Tagline
                   </label>
                   <input
+                    id={`${baseId}-comp-tagline`}
                     type="text"
                     value={companySettings.tagline}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, tagline: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Official motto shown across landing banners and invoices
                   </span>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-addr`} className="text-xs font-bold text-slate-700 block mb-1">
                     Official Ground Address
                   </label>
                   <input
+                    id={`${baseId}-comp-addr`}
                     type="text"
                     value={companySettings.address}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, address: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Physical GPS address for player navigation and invoice compliance
                   </span>
                 </div>
@@ -450,76 +457,80 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Direct Communication Channels */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 2. Direct Player Contact &amp; Support Channels
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-phone`} className="text-xs font-bold text-slate-700 block mb-1">
                     Primary Contact Phone
                   </label>
                   <input
+                    id={`${baseId}-comp-phone`}
                     type="text"
                     value={companySettings.phone}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, phone: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Direct phone line for ground bookings and customer reception
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-wa`} className="text-xs font-bold text-slate-700 block mb-1">
                     WhatsApp Booking &amp; Alert Line
                   </label>
                   <input
+                    id={`${baseId}-comp-wa`}
                     type="text"
                     value={companySettings.whatsapp || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, whatsapp: e.target.value })
                     }
                     placeholder="+91 93639 89494"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Used for automated squad match pass invitations and WhatsApp alerts
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-email`} className="text-xs font-bold text-slate-700 block mb-1">
                     Official Email
                   </label>
                   <input
+                    id={`${baseId}-comp-email`}
                     type="email"
                     value={companySettings.email}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, email: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Primary inbox for booking receipts, inquiries, and staff correspondence
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-support`} className="text-xs font-bold text-slate-700 block mb-1">
                     Dedicated Support Email
                   </label>
                   <input
+                    id={`${baseId}-comp-support`}
                     type="email"
                     value={companySettings.support_email || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, support_email: e.target.value })
                     }
                     placeholder="support@friendsturf.com"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Printed on tax receipts for refunds and escalation inquiries
                   </span>
                 </div>
@@ -528,52 +539,55 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Online Presence & Social */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 3. Online Presence &amp; Social Media
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-web`} className="text-xs font-bold text-slate-700 block mb-1">
                     Official Website URL
                   </label>
                   <input
+                    id={`${baseId}-comp-web`}
                     type="text"
                     value={companySettings.website || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, website: e.target.value })
                     }
                     placeholder="https://friendsturf.com"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-ig`} className="text-xs font-bold text-slate-700 block mb-1">
                     Instagram Handle
                   </label>
                   <input
+                    id={`${baseId}-comp-ig`}
                     type="text"
                     value={companySettings.instagram || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, instagram: e.target.value })
                     }
                     placeholder="@friendsturf_tiruppur"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-comp-fb`} className="text-xs font-bold text-slate-700 block mb-1">
                     Facebook Handle / Page URL
                   </label>
                   <input
+                    id={`${baseId}-comp-fb`}
                     type="text"
                     value={companySettings.facebook || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, facebook: e.target.value })
                     }
                     placeholder="@friendsturf_tiruppur or https://facebook.com/friendsturf"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
                 </div>
               </div>
@@ -584,20 +598,20 @@ export const AdminSettingsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
+                    <span className="w-2 h-2 rounded-full bg-[#047857] animate-pulse" aria-hidden="true" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857]">
                       4. Customer Hero Banner Studio &amp; Live Preview
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-slate-900 mt-0.5">
+                  <h3 className="text-sm font-bold text-slate-900 mt-0.5">
                     Public Hero Landing Banner
-                  </h4>
-                  <p className="text-xs text-slate-500">
+                  </h3>
+                  <p className="text-xs text-slate-600">
                     Customize the hero photo, headline, and landmark badge with instant real-time visual preview.
                   </p>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-50 text-[#059669] border border-emerald-200/80 self-start sm:self-auto flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-50 text-[#047857] border border-emerald-200/80 self-start sm:self-auto flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#047857] animate-pulse" aria-hidden="true" />
                   Live Preview
                 </span>
               </div>
@@ -618,19 +632,19 @@ export const AdminSettingsPage: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/40 via-transparent to-transparent" />
 
                 {/* Live Preview Watermark Badge */}
-                <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/20 text-[10px] font-bold text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/20 text-[10px] font-bold text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
                   <span>Customer View Preview</span>
                 </div>
 
                 {/* Banner Content Preview */}
                 <div className="relative z-10 space-y-2">
-                  <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight drop-shadow-md">
+                  <p className="text-xl sm:text-3xl font-black text-white tracking-tight drop-shadow-md">
                     {companySettings.banner_title || companySettings.name || "Friends Turf Sports Complex"}
-                  </h2>
+                  </p>
                   <div className="flex items-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/60 border border-white/15 text-xs text-slate-200 backdrop-blur-md shadow-sm">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0" aria-hidden="true">
                         <MapPin className="w-3 h-3" />
                       </span>
                       <span className="font-medium text-slate-200">
@@ -641,7 +655,7 @@ export const AdminSettingsPage: React.FC = () => {
                           {companySettings.banner_landmark}
                         </span>
                       )}
-                      <Navigation className="w-3 h-3 text-slate-400 shrink-0 ml-0.5" />
+                      <Navigation className="w-3 h-3 text-slate-300 shrink-0 ml-0.5" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
@@ -650,48 +664,50 @@ export const AdminSettingsPage: React.FC = () => {
               {/* Banner Input Controls */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/90">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-banner-title`} className="text-xs font-bold text-slate-700 block mb-1">
                     Banner Headline
                   </label>
                   <input
+                    id={`${baseId}-banner-title`}
                     type="text"
                     value={companySettings.banner_title || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, banner_title: e.target.value })
                     }
                     placeholder="Friends Turf Sports Complex"
-                    className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Large headline displayed directly on the hero banner
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-banner-landmark`} className="text-xs font-bold text-slate-700 block mb-1">
                     Landmark Tag (Pill Badge)
                   </label>
                   <input
+                    id={`${baseId}-banner-landmark`}
                     type="text"
                     value={companySettings.banner_landmark || ""}
                     onChange={(e) =>
                       setCompanySettings({ ...companySettings, banner_landmark: e.target.value })
                     }
                     placeholder="RTO Backside"
-                    className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Highlighted landmark pill shown inside the location badge
                   </span>
                 </div>
 
                 <div className="sm:col-span-2 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-700 block">
+                    <span className="text-xs font-bold text-slate-700 block">
                       Hero Banner Background Photo
-                    </label>
+                    </span>
                     {companySettings.banner_image_url && (
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="text-[10px] font-bold text-[#047857] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                         Custom Image Active
                       </span>
                     )}
@@ -703,20 +719,20 @@ export const AdminSettingsPage: React.FC = () => {
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/jpg"
                     className="hidden"
+                    aria-label="Upload hero banner image"
                     onChange={handleBannerFileUpload}
                   />
 
-                  {/* Interactive Upload Dropzone */}
+                  {/* Interactive Upload Dropzone (non-nested interactive structure) */}
                   <div
-                    onClick={() => !uploadingBanner && bannerFileInputRef.current?.click()}
-                    className={`border-2 border-dashed rounded-2xl p-4 sm:p-5 text-center transition-all cursor-pointer ${
+                    className={`border-2 border-dashed rounded-2xl p-4 sm:p-5 text-center transition-all ${
                       uploadingBanner
-                        ? "border-emerald-400 bg-emerald-50/50 pointer-events-none"
-                        : "border-slate-300 hover:border-[#059669] bg-white hover:bg-slate-50/60"
+                        ? "border-emerald-400 bg-emerald-50/50"
+                        : "border-slate-300 bg-white"
                     }`}
                   >
                     <div className="flex flex-col items-center justify-center space-y-2">
-                      <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#059669] flex items-center justify-center shadow-xs">
+                      <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#047857] flex items-center justify-center shadow-xs" aria-hidden="true">
                         {uploadingBanner ? (
                           <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
@@ -727,9 +743,9 @@ export const AdminSettingsPage: React.FC = () => {
                         <div className="text-xs font-bold text-slate-800">
                           {uploadingBanner
                             ? "Uploading banner photo to server..."
-                            : "Click to upload banner photo from your device"}
+                            : "Upload banner photo from your device"}
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-600 mt-0.5">
                           Supports PNG, JPG, or WebP up to 10MB (recommended 1600x900)
                         </p>
                       </div>
@@ -737,20 +753,17 @@ export const AdminSettingsPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={uploadingBanner}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          bannerFileInputRef.current?.click();
-                        }}
-                        className="mt-1 px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                        onClick={() => bannerFileInputRef.current?.click()}
+                        className="mt-1 min-h-[44px] md:min-h-0 px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-white rounded-xl text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         {uploadingBanner ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                             <span>Processing...</span>
                           </>
                         ) : (
                           <>
-                            <Upload className="w-3.5 h-3.5" />
+                            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Select Image File</span>
                           </>
                         )}
@@ -760,24 +773,25 @@ export const AdminSettingsPage: React.FC = () => {
 
                   {/* Or Manual URL Input */}
                   <div className="pt-1">
-                    <span className="text-[11px] font-semibold text-slate-500 block mb-1">
+                    <label htmlFor={`${baseId}-banner-url`} className="text-[11px] font-semibold text-slate-600 block mb-1">
                       Or paste an image URL directly:
-                    </span>
+                    </label>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
+                        id={`${baseId}-banner-url`}
                         type="text"
                         value={companySettings.banner_image_url || ""}
                         onChange={(e) =>
                           setCompanySettings({ ...companySettings, banner_image_url: e.target.value })
                         }
                         placeholder="https://... or leave blank to use primary pitch photo"
-                        className="flex-1 p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                        className="flex-1 min-h-[44px] md:min-h-0 p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                       />
                       {companySettings.banner_image_url && (
                         <button
                           type="button"
                           onClick={() => setCompanySettings({ ...companySettings, banner_image_url: "" })}
-                          className="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer shrink-0 transition"
+                          className="min-h-[44px] md:min-h-0 px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-semibold cursor-pointer shrink-0 transition"
                         >
                           Reset to Pitch Photo
                         </button>
@@ -833,15 +847,16 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 2: Booking Rules */}
         {activeTab === "booking" && (
           <div className="space-y-4">
-            <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
-              Booking Engine & Refund Policy Rules
-            </h3>
+            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+              Booking Engine &amp; Refund Policy Rules
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-bk-adv`} className="text-xs font-bold text-slate-700 block mb-1">
                   Advance Booking Window (Days)
                 </label>
                 <input
+                  id={`${baseId}-bk-adv`}
                   type="number"
                   value={bookingRules.advanceBookingDays}
                   onChange={(e) =>
@@ -850,18 +865,19 @@ export const AdminSettingsPage: React.FC = () => {
                       advanceBookingDays: Number(e.target.value),
                     })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-600">
                   Customers can book up to {bookingRules.advanceBookingDays} days in advance
                 </span>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-bk-hold`} className="text-xs font-bold text-slate-700 block mb-1">
                   Checkout Slot Hold Duration (Minutes)
                 </label>
                 <input
+                  id={`${baseId}-bk-hold`}
                   type="number"
                   value={bookingRules.slotHoldMinutes}
                   onChange={(e) =>
@@ -870,18 +886,19 @@ export const AdminSettingsPage: React.FC = () => {
                       slotHoldMinutes: Number(e.target.value),
                     })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-600">
                   Temporary lock expires automatically after {bookingRules.slotHoldMinutes} mins
                 </span>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-bk-fullref`} className="text-xs font-bold text-slate-700 block mb-1">
                   Full Refund Threshold (Hours before match)
                 </label>
                 <input
+                  id={`${baseId}-bk-fullref`}
                   type="number"
                   value={bookingRules.cancellationFullRefundHours}
                   onChange={(e) =>
@@ -890,18 +907,19 @@ export const AdminSettingsPage: React.FC = () => {
                       cancellationFullRefundHours: Number(e.target.value),
                     })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-600">
                   100% wallet credit if cancelled &gt; {bookingRules.cancellationFullRefundHours} hours before match
                 </span>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-bk-partref`} className="text-xs font-bold text-slate-700 block mb-1">
                   Partial Refund Threshold (Hours before match)
                 </label>
                 <input
+                  id={`${baseId}-bk-partref`}
                   type="number"
                   value={bookingRules.cancellationPartialRefundHours}
                   onChange={(e) =>
@@ -910,9 +928,9 @@ export const AdminSettingsPage: React.FC = () => {
                       cancellationPartialRefundHours: Number(e.target.value),
                     })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-600">
                   {bookingRules.partialRefundPercent}% refund between {bookingRules.cancellationPartialRefundHours} and {bookingRules.cancellationFullRefundHours} hours
                 </span>
               </div>
@@ -923,43 +941,46 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 3: Operating Hours */}
         {activeTab === "hours" && (
           <div className="space-y-4">
-            <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
               Facility Operating Schedule
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-hr-open`} className="text-xs font-bold text-slate-700 block mb-1">
                   Daily Opening Time
                 </label>
                 <input
+                  id={`${baseId}-hr-open`}
                   type="time"
                   value={operatingHours.openTime}
                   onChange={(e) =>
                     setOperatingHours({ ...operatingHours, openTime: e.target.value })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-hr-close`} className="text-xs font-bold text-slate-700 block mb-1">
                   Daily Closing Time
                 </label>
                 <input
+                  id={`${baseId}-hr-close`}
                   type="time"
                   value={operatingHours.closeTime}
                   onChange={(e) =>
                     setOperatingHours({ ...operatingHours, closeTime: e.target.value })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor={`${baseId}-hr-dur`} className="text-xs font-bold text-slate-700 block mb-1">
                   Default Match Slot Duration
                 </label>
                 <select
+                  id={`${baseId}-hr-dur`}
                   value={operatingHours.slotDurationMinutes}
                   onChange={(e) =>
                     setOperatingHours({
@@ -967,7 +988,7 @@ export const AdminSettingsPage: React.FC = () => {
                       slotDurationMinutes: Number(e.target.value),
                     })
                   }
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                 >
                   <option value={60}>60 Minutes (Standard 1 Hour)</option>
                   <option value={90}>90 Minutes (1.5 Hours)</option>
@@ -982,31 +1003,32 @@ export const AdminSettingsPage: React.FC = () => {
         {activeTab === "payments" && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900">
                 Payment Gateway &amp; Tax Configuration
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Manage online gateway providers, credentials, on-spot venue UPI, partial advance deposits, and statutory GST taxation.
               </p>
             </div>
 
             {/* Gateway & Environment */}
             <div className="space-y-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 1. Gateway Provider &amp; Credentials
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-gw`} className="text-xs font-bold text-slate-700 block mb-1">
                     Primary Payment Gateway
                   </label>
                   <select
+                    id={`${baseId}-pay-gw`}
                     value={paymentSettings.gateway}
                     onChange={(e) =>
                       setPaymentSettings({ ...paymentSettings, gateway: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   >
                     <option value="RAZORPAY">Razorpay (Cards, UPI, Netbanking)</option>
                     <option value="CASHFREE">Cashfree Payments</option>
@@ -1015,15 +1037,16 @@ export const AdminSettingsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-mode`} className="text-xs font-bold text-slate-700 block mb-1">
                     Gateway Environment
                   </label>
                   <select
+                    id={`${baseId}-pay-mode`}
                     value={paymentSettings.mode}
                     onChange={(e) =>
                       setPaymentSettings({ ...paymentSettings, mode: e.target.value })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   >
                     <option value="TEST">Test / Sandbox (Simulation)</option>
                     <option value="LIVE">Live Production Mode</option>
@@ -1031,37 +1054,39 @@ export const AdminSettingsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-key`} className="text-xs font-bold text-slate-700 block mb-1">
                     Razorpay Key ID
                   </label>
                   <input
+                    id={`${baseId}-pay-key`}
                     type="text"
                     value={paymentSettings.keyId || ""}
                     onChange={(e) =>
                       setPaymentSettings({ ...paymentSettings, keyId: e.target.value.trim() })
                     }
                     placeholder="rzp_test_... or rzp_live_..."
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-mono text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Public Key ID delivered to official checkout SDK
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-secret`} className="text-xs font-bold text-slate-700 block mb-1">
                     Razorpay Key Secret
                   </label>
                   <input
+                    id={`${baseId}-pay-secret`}
                     type="password"
                     value={paymentSettings.keySecret || ""}
                     onChange={(e) =>
                       setPaymentSettings({ ...paymentSettings, keySecret: e.target.value.trim() })
                     }
                     placeholder="••••••••••••••••"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-mono text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Used server-side for HMAC-SHA256 signature verification &amp; webhook authorization
                   </span>
                 </div>
@@ -1076,8 +1101,9 @@ export const AdminSettingsPage: React.FC = () => {
                 }`}
               >
                 <div
+                  aria-hidden="true"
                   className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                    paymentSettings.mode === "LIVE" ? "bg-amber-500" : "bg-[#10B981] animate-pulse"
+                    paymentSettings.mode === "LIVE" ? "bg-amber-600" : "bg-[#047857] animate-pulse"
                   }`}
                 />
                 <div>
@@ -1097,34 +1123,36 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Split Deposits & On-Spot UPI */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 2. On-Spot Venue UPI &amp; Partial Advance Deposits
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-upi`} className="text-xs font-bold text-slate-700 block mb-1">
                     Venue UPI ID (For on-spot QR payments)
                   </label>
                   <input
+                    id={`${baseId}-pay-upi`}
                     type="text"
                     value={paymentSettings.upiId || ""}
                     onChange={(e) =>
                       setPaymentSettings({ ...paymentSettings, upiId: e.target.value.trim() })
                     }
                     placeholder="e.g. friendsturf@okhdfcbank"
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Used to generate live counter QR codes and digital UPI payment requests
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-adv`} className="text-xs font-bold text-slate-700 block mb-1">
                     Advance Deposit Ratio (%)
                   </label>
                   <input
+                    id={`${baseId}-pay-adv`}
                     type="number"
                     min={10}
                     max={100}
@@ -1135,15 +1163,15 @@ export const AdminSettingsPage: React.FC = () => {
                         advanceDepositPercent: Number(e.target.value),
                       })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Allow customers to pay {paymentSettings.advanceDepositPercent ?? 50}% now and rest at ground
                   </span>
                 </div>
               </div>
 
-              <label className="flex items-center space-x-3 p-3.5 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
+              <label className="min-h-[44px] flex items-center space-x-3 p-3.5 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={paymentSettings.enableSplitDeposit ?? true}
@@ -1153,26 +1181,27 @@ export const AdminSettingsPage: React.FC = () => {
                       enableSplitDeposit: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-[#059669] rounded"
+                  className="w-4 h-4 accent-[#047857] rounded"
                 />
                 <div>
                   <div className="text-xs font-bold text-slate-900">
                     Enable Minimum Advance Booking (Hourly Rate)
                   </div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-slate-600">
                     When enabled, customers can pay a duration-based advance (e.g. ₹{paymentSettings.hourlyAdvanceRate ?? 100}/hr) and settle the remaining balance at the venue reception
                   </div>
                 </div>
               </label>
 
               {paymentSettings.enableSplitDeposit && (
-                <div className="mt-3 pl-7 space-y-1">
-                  <label className="text-xs font-bold text-slate-700 block">
+                <div className="mt-3 pl-0 sm:pl-7 space-y-1">
+                  <label htmlFor={`${baseId}-pay-hadv`} className="text-xs font-bold text-slate-700 block">
                     Minimum Advance Rate per Hour (₹/hour)
                   </label>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm font-black text-slate-500">₹</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-black text-slate-600">₹</span>
                     <input
+                      id={`${baseId}-pay-hadv`}
                       type="number"
                       min={10}
                       step={10}
@@ -1183,11 +1212,11 @@ export const AdminSettingsPage: React.FC = () => {
                           hourlyAdvanceRate: Number(e.target.value),
                         })
                       }
-                      className="w-48 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#059669]"
+                      className="w-40 sm:w-48 min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:border-[#047857]"
                     />
-                    <span className="text-xs font-semibold text-slate-500">/ booked hour</span>
+                    <span className="text-xs font-semibold text-slate-600">/ booked hour</span>
                   </div>
-                  <span className="text-[10px] text-slate-500 block">
+                  <span className="text-[10px] text-slate-600 block">
                     Formula: Minimum Advance = Duration (hours) × ₹{paymentSettings.hourlyAdvanceRate ?? 100}/hr. (1h = ₹{paymentSettings.hourlyAdvanceRate ?? 100}, 2h = ₹{(paymentSettings.hourlyAdvanceRate ?? 100) * 2}, etc.)
                   </span>
                 </div>
@@ -1196,17 +1225,18 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Operational Pricing Limits */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] block">
                 3. Operational Pricing Limits
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-floor`} className="text-xs font-bold text-slate-700 block mb-1">
                     Minimum Slot Floor Price (₹)
                   </label>
                   <input
+                    id={`${baseId}-pay-floor`}
                     type="number"
                     min={1}
                     value={paymentSettings.minSlotPrice ?? 1}
@@ -1216,18 +1246,19 @@ export const AdminSettingsPage: React.FC = () => {
                         minSlotPrice: Number(e.target.value),
                       })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Guaranteed minimum floor rate enforced even after heavy coupon discounts
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label htmlFor={`${baseId}-pay-topup`} className="text-xs font-bold text-slate-700 block mb-1">
                     Minimum Wallet Top-up (₹)
                   </label>
                   <input
+                    id={`${baseId}-pay-topup`}
                     type="number"
                     min={1}
                     value={paymentSettings.minTopUpAmount ?? 10}
@@ -1237,15 +1268,15 @@ export const AdminSettingsPage: React.FC = () => {
                         minTopUpAmount: Number(e.target.value),
                       })
                     }
-                    className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:border-[#047857]"
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-600">
                     Minimum amount customers can add to their Friends Turf digital cash wallet
                   </span>
                 </div>
 
-                <div className="flex items-center pt-5">
-                  <label className="flex items-center space-x-3 cursor-pointer">
+                <div className="flex items-center pt-2 sm:pt-5">
+                  <label className="min-h-[44px] flex items-center space-x-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={paymentSettings.isTaxIncluded ?? true}
@@ -1255,13 +1286,13 @@ export const AdminSettingsPage: React.FC = () => {
                           isTaxIncluded: e.target.checked,
                         })
                       }
-                      className="w-4 h-4 accent-[#059669] rounded"
+                      className="w-4 h-4 accent-[#047857] rounded"
                     />
                     <div>
                       <div className="text-xs font-bold text-slate-900">
                         Display Prices as Tax-Inclusive
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-slate-600">
                         Show all pitch hourly rates inclusive of statutory taxes on catalog cards
                       </div>
                     </div>
@@ -1275,11 +1306,11 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 5: Automated Reminders */}
         {activeTab === "notifications" && (
           <div className="space-y-4">
-            <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
-              Automated Reminders & Dispatch Channels
-            </h3>
+            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+              Automated Reminders &amp; Dispatch Channels
+            </h2>
             <div className="space-y-3">
-              <label className="flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
+              <label className="min-h-[44px] flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={notificationSettings.sendConfirmationImmediately}
@@ -1289,19 +1320,19 @@ export const AdminSettingsPage: React.FC = () => {
                       sendConfirmationImmediately: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-[#059669] rounded"
+                  className="w-4 h-4 accent-[#047857] rounded"
                 />
                 <div>
                   <div className="text-xs font-bold text-slate-900">
                     Instant Booking Confirmation Pass
                   </div>
-                  <div className="text-[10px] text-slate-500">
-                    Send QR pass & digital receipt immediately upon payment capture
+                  <div className="text-[10px] text-slate-600">
+                    Send QR pass &amp; digital receipt immediately upon payment capture
                   </div>
                 </div>
               </label>
 
-              <label className="flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
+              <label className="min-h-[44px] flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={notificationSettings.reminder24h}
@@ -1311,19 +1342,19 @@ export const AdminSettingsPage: React.FC = () => {
                       reminder24h: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-[#059669] rounded"
+                  className="w-4 h-4 accent-[#047857] rounded"
                 />
                 <div>
                   <div className="text-xs font-bold text-slate-900">
                     24-Hour Match Eve Reminder
                   </div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-slate-600">
                     Alert team captain 24 hours prior to match kick-off
                   </div>
                 </div>
               </label>
 
-              <label className="flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
+              <label className="min-h-[44px] flex items-center space-x-3 p-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={notificationSettings.reminder2h}
@@ -1333,13 +1364,13 @@ export const AdminSettingsPage: React.FC = () => {
                       reminder2h: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-[#059669] rounded"
+                  className="w-4 h-4 accent-[#047857] rounded"
                 />
                 <div>
                   <div className="text-xs font-bold text-slate-900">
                     2-Hour Match Day Readiness Alert
                   </div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-slate-600">
                     Send directions, parking instructions, and QR quick-pass link
                   </div>
                 </div>
@@ -1352,48 +1383,49 @@ export const AdminSettingsPage: React.FC = () => {
         {activeTab === "auth" && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900">
                 Authentication &amp; OAuth Integrations
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Configure dynamic single sign-on providers and client IDs for customer and staff authentication.
               </p>
             </div>
 
             <div className="max-w-2xl space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700">
+                <label htmlFor={`${baseId}-oauth-id`} className="block text-xs font-bold text-slate-700">
                   Google OAuth 2.0 Client ID
                 </label>
                 <div className="relative">
                   <input
+                    id={`${baseId}-oauth-id`}
                     type="text"
                     value={authSettings.google_client_id}
                     onChange={(e) =>
                       setAuthSettings({ ...authSettings, google_client_id: e.target.value.trim() })
                     }
                     placeholder="e.g. 724983441526-...apps.googleusercontent.com"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:border-[#059669] focus:bg-white transition"
+                    className="w-full min-h-[44px] md:min-h-0 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:border-[#047857] focus:bg-white transition"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-600">
                   When updated and saved here, this Client ID is delivered dynamically to customer login forms without requiring a rebuild or code commit.
                 </p>
               </div>
 
               <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-2">
-                <div className="flex items-center space-x-2 text-xs font-bold text-[#059669]">
-                  <Shield className="w-4 h-4" />
+                <div className="flex items-center space-x-2 text-xs font-bold text-[#047857]">
+                  <Shield className="w-4 h-4" aria-hidden="true" />
                   <span>Google Cloud Console Origin Whitelist Reminder</span>
                 </div>
                 <p className="text-[11px] text-emerald-900 leading-relaxed">
                   Make sure you have added your production domains under <strong>Authorized JavaScript origins</strong> in your Google Cloud Console project:
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1 font-mono text-[10px]">
-                  <span className="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg text-emerald-800">
+                  <span className="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg text-emerald-900">
                     https://friendsturf.in
                   </span>
-                  <span className="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg text-emerald-800">
+                  <span className="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg text-emerald-900">
                     https://www.friendsturf.in
                   </span>
                 </div>
@@ -1406,10 +1438,11 @@ export const AdminSettingsPage: React.FC = () => {
         <div className="pt-4 border-t border-slate-100 flex justify-end">
           <button
             type="submit"
-            className="flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-emerald-glow transition cursor-pointer"
+            disabled={saving}
+            className="min-h-[44px] md:min-h-0 flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-emerald-glow transition cursor-pointer disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
-            <span>Save Configuration Changes</span>
+            <Save className="w-4 h-4" aria-hidden="true" />
+            <span>{saving ? "Saving..." : "Save Configuration Changes"}</span>
           </button>
         </div>
       </form>

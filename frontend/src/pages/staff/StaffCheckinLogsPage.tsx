@@ -52,8 +52,8 @@ export const StaffCheckinLogsPage: React.FC = () => {
       header: "Scan Timestamp",
       sortable: true,
       render: (log: any) => (
-        <div className="flex items-center gap-1 text-slate-500 font-mono text-xs whitespace-nowrap">
-          <Clock className="w-3 h-3 text-slate-400" />
+        <div className="flex items-center gap-1 text-slate-600 font-mono text-xs whitespace-nowrap">
+          <Clock className="w-3 h-3 text-slate-500" aria-hidden="true" />
           <span>{log.scanned_at}</span>
         </div>
       ),
@@ -62,7 +62,7 @@ export const StaffCheckinLogsPage: React.FC = () => {
       key: "booking_id",
       header: "Booking ID",
       render: (log: any) => (
-        <span className="font-mono font-bold text-[#059669]">
+        <span className="font-mono font-bold text-[#047857]">
           {log.booking_id}
         </span>
       ),
@@ -98,7 +98,7 @@ export const StaffCheckinLogsPage: React.FC = () => {
           <span
             className={`inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
               isValid
-                ? "bg-emerald-50 text-[#059669] border-emerald-200"
+                ? "bg-emerald-50 text-[#047857] border-emerald-200"
                 : isDuplicate
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : "bg-rose-50 text-rose-700 border-rose-200"
@@ -128,14 +128,14 @@ export const StaffCheckinLogsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200 text-xs font-bold uppercase tracking-wider text-[#047857]">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Gate Security & Admission Logs</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2">
             Gate Entry & Check-In Logs
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Audit history of all cryptographic QR scans, manual code entries, and gate decisions
           </p>
         </div>
@@ -145,7 +145,7 @@ export const StaffCheckinLogsPage: React.FC = () => {
           size="sm"
           onClick={fetchLogs}
           isLoading={loading}
-          leftIcon={<RefreshCw className="w-3.5 h-3.5 text-[#059669]" />}
+          leftIcon={<RefreshCw className="w-3.5 h-3.5 text-[#047857]" />}
         >
           Refresh Logs
         </Button>

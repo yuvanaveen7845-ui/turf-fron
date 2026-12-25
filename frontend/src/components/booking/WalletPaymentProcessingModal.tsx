@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import {
   Wallet,
   Sparkles,
@@ -90,8 +90,20 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
     return () => clearInterval(triviaTimer);
   }, []);
 
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
   // Interactive Tap handler
-  const handleInteractiveTap = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleInteractiveTap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -123,8 +135,17 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 select-none">
-      <div className="bg-slate-900 border border-emerald-500/30 max-w-lg w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl text-white relative overflow-hidden animate-in fade-in zoom-in-95">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-slate-900 border border-emerald-500/30 max-w-lg w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl text-white relative overflow-hidden animate-in fade-in zoom-in-95 outline-none"
+      >
         {/* Background dynamic ambient glow */}
         <div className="absolute -top-24 -right-24 w-56 h-56 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
         <div className="absolute -bottom-24 -left-24 w-56 h-56 bg-teal-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -140,16 +161,17 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
               1-Click Instant Vault Checkout
             </span>
           </div>
-          <div className="flex items-center space-x-1.5 text-xs text-slate-400 font-mono">
-            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+          <div className="flex items-center space-x-1.5 text-xs text-slate-300 font-mono">
+            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-spin" aria-hidden="true" />
             <span>{progressPercent}% Complete</span>
           </div>
         </div>
 
         {/* 2. Interactive Animated Stadium Pitch Card */}
-        <div
+        <button
+          type="button"
           onClick={handleInteractiveTap}
-          className="relative bg-gradient-to-b from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/40 rounded-2xl p-6 overflow-hidden cursor-pointer group active:scale-[0.99] transition-transform"
+          className="w-full text-left relative bg-gradient-to-b from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/40 rounded-2xl p-6 overflow-hidden cursor-pointer group active:scale-[0.99] transition-transform"
         >
           {/* Pitch lines & grass simulation */}
           <div className="absolute inset-0 opacity-20 pointer-events-none">
@@ -179,15 +201,15 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
               {/* Main Badge */}
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-emerald-glow flex items-center justify-center">
                 <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                  <activeStage.icon className="w-10 h-10 text-emerald-400 animate-pulse transition-all duration-300" />
+                  <activeStage.icon className="w-10 h-10 text-emerald-400 animate-pulse transition-all duration-300" aria-hidden="true" />
                 </div>
               </div>
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-xl font-black text-white tracking-tight flex items-center justify-center space-x-2">
+              <h2 id={titleId} className="text-xl font-black text-white tracking-tight flex items-center justify-center space-x-2">
                 <span>{activeStage.title}</span>
-              </h3>
+              </h2>
               <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
                 {activeStage.subtitle}
               </p>
@@ -196,7 +218,7 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
             {/* Interactive cheer hint */}
             <div className="pt-2">
               <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[10px] font-extrabold text-emerald-300 group-hover:border-emerald-400 transition-colors shadow-sm">
-                <Flame className="w-3 h-3 text-amber-400 fill-amber-400 animate-pulse" />
+                <Flame className="w-3 h-3 text-amber-400 fill-amber-400 animate-pulse" aria-hidden="true" />
                 <span>Tap pitch to boost stadium power! ({taps} taps)</span>
               </span>
             </div>
@@ -204,8 +226,8 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
 
           {/* Stadium Power Meter */}
           <div className="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400 font-semibold flex items-center space-x-1">
-              <Zap className="w-3 h-3 text-emerald-400" />
+            <span className="text-slate-300 font-semibold flex items-center space-x-1">
+              <Zap className="w-3 h-3 text-emerald-400" aria-hidden="true" />
               <span>Stadium Energy:</span>
             </span>
             <div className="w-32 bg-slate-800 rounded-full h-2 overflow-hidden p-0.5 border border-slate-700">
@@ -215,7 +237,7 @@ export const WalletPaymentProcessingModal: React.FC<WalletPaymentProcessingModal
               />
             </div>
           </div>
-        </div>
+        </button>
 
         {/* 3. Transaction Metadata Live Cards */}
         <div className="grid grid-cols-2 gap-3">

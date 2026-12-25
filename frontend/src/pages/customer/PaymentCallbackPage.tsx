@@ -166,18 +166,18 @@ export const PaymentCallbackPage: React.FC = () => {
           <div className="space-y-5">
             <div className="relative mx-auto w-20 h-20 flex items-center justify-center">
               <div className="absolute inset-0 rounded-full border-4 border-emerald-100 animate-pulse" />
-              <div className="absolute inset-0 rounded-full border-4 border-[#059669] border-t-transparent animate-spin" />
-              <ShieldCheck className="w-9 h-9 text-[#059669]" />
+              <div className="absolute inset-0 rounded-full border-4 border-[#047857] border-t-transparent animate-spin" />
+              <ShieldCheck className="w-9 h-9 text-[#047857]" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-200">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-200">
                 Payment Received
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                 Finalizing Your Match Pass
-              </h2>
-              <p className="text-xs text-slate-500">{message}</p>
+              </h1>
+              <p className="text-xs text-slate-600">{message}</p>
             </div>
           </div>
         )}
@@ -185,17 +185,17 @@ export const PaymentCallbackPage: React.FC = () => {
         {status === "SUCCESS" && (
           <div className="space-y-5 animate-in fade-in zoom-in-95">
             <div className="mx-auto w-20 h-20 rounded-full bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center shadow-emerald-glow">
-              <CheckCircle2 className="w-10 h-10 text-[#059669]" />
+              <CheckCircle2 className="w-10 h-10 text-[#047857]" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-200">
-                Verified & Confirmed
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-200">
+                Verified &amp; Confirmed
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                 Booking Confirmed!
-              </h2>
-              <p className="text-xs text-slate-500">{message}</p>
+              </h1>
+              <p className="text-xs text-slate-600">{message}</p>
             </div>
           </div>
         )}
@@ -203,17 +203,17 @@ export const PaymentCallbackPage: React.FC = () => {
         {status === "FAILED" && (
           <div className="space-y-5 animate-in fade-in zoom-in-95">
             <div className="mx-auto w-20 h-20 rounded-full bg-red-50 border border-red-200 flex items-center justify-center">
-              <AlertCircle className="w-10 h-10 text-red-600" />
+              <AlertCircle className="w-10 h-10 text-red-600" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-200">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
                 Verification Issue
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                 Payment Verification Notice
-              </h2>
-              <p className="text-xs text-red-600 font-medium bg-red-50/50 p-3 rounded-xl border border-red-100">
+              </h1>
+              <p className="text-xs text-red-700 font-medium bg-red-50/50 p-3 rounded-xl border border-red-100">
                 {errorDetails}
               </p>
             </div>
@@ -221,14 +221,14 @@ export const PaymentCallbackPage: React.FC = () => {
             <div className="space-y-2 pt-2">
               <Link
                 to="/my-bookings"
-                className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 cursor-pointer"
               >
                 <span>Check My Bookings</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/"
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer"
+                className="min-h-[44px] md:min-h-0 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer"
               >
                 Return to Pitches
               </Link>

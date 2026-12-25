@@ -45,22 +45,22 @@ export const AmenityGrid: React.FC<AmenityGridProps> = ({ items }) => {
   const renderIcon = (iconName: string) => {
     switch (iconName) {
       case "sun":
-        return <Sun className="w-5 h-5 text-[#059669]" />;
+        return <Sun className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "home":
-        return <Home className="w-5 h-5 text-[#059669]" />;
+        return <Home className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "car":
-        return <Car className="w-5 h-5 text-[#059669]" />;
+        return <Car className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "droplets":
-        return <Droplets className="w-5 h-5 text-[#059669]" />;
+        return <Droplets className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "target":
-        return <Target className="w-5 h-5 text-[#059669]" />;
+        return <Target className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "sparkles":
-        return <Sparkles className="w-5 h-5 text-[#059669]" />;
+        return <Sparkles className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "users":
-        return <Users className="w-5 h-5 text-[#059669]" />;
+        return <Users className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
       case "shield-check":
       default:
-        return <ShieldCheck className="w-5 h-5 text-[#059669]" />;
+        return <ShieldCheck className="w-5 h-5 text-[#047857]" aria-hidden="true" />;
     }
   };
 
@@ -78,9 +78,9 @@ export const AmenityGrid: React.FC<AmenityGridProps> = ({ items }) => {
 
           {/* Title & Subtext */}
           <div className="space-y-1">
-            <h4 className="text-[15px] sm:text-[16px] font-bold text-slate-900 group-hover:text-[#059669] transition-colors">
+            <h3 className="text-[15px] sm:text-[16px] font-bold text-slate-900 group-hover:text-[#047857] transition-colors">
               {item.title}
-            </h4>
+            </h3>
             <p className="text-[13px] text-slate-600 leading-relaxed">
               {item.subtext}
             </p>

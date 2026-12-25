@@ -27,6 +27,7 @@ import { useToast } from "../../context/ToastContext";
 import { normalizeList } from "../../utils/helpers";
 import { FriendsTurfMatchPass } from "../../components/booking/FriendsTurfMatchPass";
 import { ReceiptModal } from "../../components/payment/ReceiptModal";
+import { Modal } from "../../components/ui";
 import { useBusinessSettings } from "../../hooks/useBusinessSettings";
 
 export const MyBookingsPage: React.FC = () => {
@@ -308,30 +309,31 @@ export const MyBookingsPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 animate-in fade-in">
         {/* Hero Header */}
         <div className="text-center space-y-2 max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center mx-auto shadow-sm">
-            <Ticket className="w-7 h-7" />
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center mx-auto shadow-sm">
+            <Ticket className="w-7 h-7" aria-hidden="true" />
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full inline-block">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#047857] bg-[#ECFDF5] px-3 py-1 rounded-full inline-block">
             Express Player Access
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Find Your Match Pass
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Booked without signing in? Enter your <strong className="text-slate-900">Booking Reference</strong> (e.g. <span className="font-mono text-[#059669]">FT-26-...</span>) or your <strong className="text-slate-900">10-digit Mobile Number</strong> to view your digital ticket, entry QR, and invoice.
+            Booked without signing in? Enter your <strong className="text-slate-900">Booking Reference</strong> (e.g. <span className="font-mono text-[#047857]">FT-26-...</span>) or your <strong className="text-slate-900">10-digit Mobile Number</strong> to view your digital ticket, entry QR, and invoice.
           </p>
         </div>
 
         {/* Quick Search Card */}
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-pitch-card p-5 sm:p-7 max-w-2xl mx-auto space-y-4">
           <form onSubmit={handleLookupGuestPass} className="space-y-3">
-            <label className="block text-xs font-bold text-slate-700">
+            <label htmlFor="guest-pass-lookup" className="block text-xs font-bold text-slate-700">
               Booking Reference or 10-Digit Mobile Number
             </label>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="guest-pass-lookup"
                   type="text"
                   required
                   placeholder="e.g. FT-26-824629 or 98422 12345"
@@ -340,23 +342,23 @@ export const MyBookingsPage: React.FC = () => {
                     setLookupQuery(e.target.value);
                     if (lookupError) setLookupError("");
                   }}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-[#059669] focus:outline-none transition"
+                  className="min-h-[44px] md:min-h-0 w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-[#047857] transition"
                 />
               </div>
               <button
                 type="submit"
                 disabled={lookupLoading || !lookupQuery.trim()}
-                className="px-6 py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition active:scale-95 disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-2 shrink-0"
+                className="min-h-[44px] md:min-h-0 px-6 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition active:scale-95 disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-2 shrink-0"
               >
                 {lookupLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                     <span>Searching...</span>
                   </>
                 ) : (
                   <>
                     <span>Find My Pass</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -365,7 +367,7 @@ export const MyBookingsPage: React.FC = () => {
 
           {lookupError && (
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
               <span>{lookupError}</span>
             </div>
           )}
@@ -373,7 +375,7 @@ export const MyBookingsPage: React.FC = () => {
           {/* Search Results */}
           {lookupResults && lookupResults.length > 0 && (
             <div className="space-y-3 pt-3 border-t border-slate-100">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-black uppercase tracking-wider text-slate-600">
                 Found {lookupResults.length} Match {lookupResults.length === 1 ? "Pass" : "Passes"}:
               </p>
               <div className="space-y-3">
@@ -384,7 +386,7 @@ export const MyBookingsPage: React.FC = () => {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center space-x-2">
-                        <span className="font-mono font-black text-xs text-[#059669]">
+                        <span className="font-mono font-black text-xs text-[#047857]">
                           {result.booking_id}
                         </span>
                         <span
@@ -399,15 +401,15 @@ export const MyBookingsPage: React.FC = () => {
                           {result.status}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-slate-900">{result.turf_name}</h4>
+                      <h2 className="text-sm font-bold text-slate-900">{result.turf_name}</h2>
                       <p className="text-xs text-slate-600 flex items-center space-x-2">
                         <span>📅 {result.date}</span>
                         <span>⏰ {result.start_time} - {result.end_time}</span>
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-600">
                         Paid: <strong className="text-slate-800">₹{result.amount_paid}</strong>
                         {result.balance_due > 0 && (
-                          <span className="text-amber-700 ml-2 font-bold">
+                          <span className="text-amber-800 ml-2 font-bold">
                             (₹{result.balance_due} Due at Desk)
                           </span>
                         )}
@@ -417,14 +419,14 @@ export const MyBookingsPage: React.FC = () => {
                     <div className="flex items-center space-x-2 shrink-0 self-end sm:self-center">
                       <Link
                         to={result.pass_url}
-                        className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center space-x-1"
+                        className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center space-x-1"
                       >
-                        <Ticket className="w-3.5 h-3.5" />
+                        <Ticket className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>View Pass</span>
                       </Link>
                       <Link
                         to={`/print/pass/${result.booking_id}?autoprint=true`}
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center"
                         title="Print Match Pass"
                       >
                         Print
@@ -440,10 +442,10 @@ export const MyBookingsPage: React.FC = () => {
         {/* Recent Passes from this Device (Guest LocalStorage) */}
         {deviceGuestBookings.length > 0 && (
           <div className="max-w-2xl mx-auto space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-2">
-              <Clock className="w-4 h-4 text-[#059669]" />
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center space-x-2">
+              <Clock className="w-4 h-4 text-[#047857]" aria-hidden="true" />
               <span>Recent Passes Booked on this Device</span>
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {deviceGuestBookings.map((b: any) => (
                 <div
@@ -452,26 +454,26 @@ export const MyBookingsPage: React.FC = () => {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-black text-[#059669]">
+                      <span className="font-mono text-xs font-black text-[#047857]">
                         {b.booking_id}
                       </span>
-                      <span className="text-[10px] font-bold text-slate-400">
+                      <span className="text-[10px] font-bold text-slate-600">
                         {b.date}
                       </span>
                     </div>
                     <p className="text-xs font-bold text-slate-900 truncate">{b.turf_name}</p>
                     {b.start_time && (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-600">
                         ⏰ {b.start_time.slice(0, 5)} - {b.end_time?.slice(0, 5)}
                       </p>
                     )}
                   </div>
                   <Link
                     to={`/confirmation/${b.booking_id}`}
-                    className="w-full text-center py-2 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#059669] text-xs font-bold transition flex items-center justify-center space-x-1"
+                    className="min-h-[44px] md:min-h-0 w-full text-center py-2 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#047857] text-xs font-bold transition flex items-center justify-center space-x-1"
                   >
                     <span>Open Match Pass</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               ))}
@@ -481,22 +483,22 @@ export const MyBookingsPage: React.FC = () => {
 
         {/* Member Account Benefits Card */}
         <div className="max-w-2xl mx-auto p-5 sm:p-6 rounded-3xl bg-slate-100/80 border border-slate-200 text-center space-y-3">
-          <h3 className="text-sm font-bold text-slate-800">
+          <h2 className="text-sm font-bold text-slate-800">
             Want to keep all your match passes and Turf Cash in one place?
-          </h3>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          </h2>
+          <p className="text-xs text-slate-600 max-w-md mx-auto">
             Signing in unlocks the Turf Cash Wallet, promotional coupon discounts, match rescheduling, and your complete booking history.
           </p>
-          <div className="flex items-center justify-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               to="/login"
-              className="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs transition"
+              className="min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs transition inline-flex items-center"
             >
               Sign In to Existing Account
             </Link>
             <Link
               to="/register"
-              className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs transition"
+              className="min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-xs transition inline-flex items-center"
             >
               Create Account
             </Link>
@@ -511,11 +513,11 @@ export const MyBookingsPage: React.FC = () => {
       {/* 1. Page Header & Filter Tabs */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857]">
             Player Dashboard
           </span>
           <h1 className="text-[24px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight">
-            My Match Passes & Bookings
+            My Match Passes &amp; Bookings
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Manage scheduled pitch reservations, match QR tickets, reschedule slots, and submit ground reviews.
@@ -525,20 +527,24 @@ export const MyBookingsPage: React.FC = () => {
         {/* Tab Switcher */}
         <div className="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200">
           <button
+            type="button"
+            aria-pressed={activeTab === "upcoming"}
             onClick={() => setActiveTab("upcoming")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === "upcoming"
-                ? "bg-[#059669] text-white shadow-sm"
+                ? "bg-[#047857] text-white shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Upcoming Matches
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === "past"}
             onClick={() => setActiveTab("past")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === "past"
-                ? "bg-[#059669] text-white shadow-sm"
+                ? "bg-[#047857] text-white shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -548,11 +554,13 @@ export const MyBookingsPage: React.FC = () => {
       </div>
 
       {feedbackSuccess && (
-        <div className="p-4 bg-[#ECFDF5] border border-emerald-200 rounded-2xl flex items-center justify-between text-xs font-bold text-[#059669]">
+        <div className="p-4 bg-[#ECFDF5] border border-emerald-200 rounded-2xl flex items-center justify-between text-xs font-bold text-[#047857]">
           <span>{feedbackSuccess}</span>
           <button
+            type="button"
+            aria-label="Dismiss message"
             onClick={() => setFeedbackSuccess("")}
-            className="text-emerald-700 font-black ml-2 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 text-emerald-800 font-black ml-2 cursor-pointer flex items-center justify-center"
           >
             ✕
           </button>
@@ -571,16 +579,16 @@ export const MyBookingsPage: React.FC = () => {
         </div>
       ) : bookings.length === 0 ? (
         <div className="text-center py-12 sm:py-16 px-4 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-6">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#059669] flex items-center justify-center mx-auto border border-emerald-100">
-            <Calendar className="w-7 h-7" />
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#047857] flex items-center justify-center mx-auto border border-emerald-100">
+            <Calendar className="w-7 h-7" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900">
+            <h2 className="text-base sm:text-lg font-black text-slate-900">
               {activeTab === "upcoming"
                 ? "No upcoming matches scheduled under your phone."
                 : "No past match history found."}
-            </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            </h2>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
               {activeTab === "upcoming"
                 ? "If you have already played this session, check your Past Matches tab or look up your pass below."
                 : "Your completed, cancelled, or past match bookings will be archived here for easy receipt & review access."}
@@ -590,7 +598,7 @@ export const MyBookingsPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Link
               to="/"
-              className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-emerald-glow transition-all active:scale-95"
+              className="min-h-[44px] md:min-h-0 inline-flex items-center px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-emerald-glow transition-all active:scale-95"
             >
               Book a Ground Now
             </Link>
@@ -598,7 +606,7 @@ export const MyBookingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab("past")}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
               >
                 View Past Matches
               </button>
@@ -608,33 +616,34 @@ export const MyBookingsPage: React.FC = () => {
           {/* Quick Match Pass Lookup by Phone / Booking ID */}
           <div className="max-w-md mx-auto pt-5 border-t border-slate-100">
             <p className="text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-center gap-1.5">
-              <Search className="w-3.5 h-3.5 text-[#059669]" />
+              <Search className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Booked as guest or used another mobile number?</span>
             </p>
-            <p className="text-[11px] text-slate-400 mb-3">
+            <p className="text-[11px] text-slate-600 mb-3">
               Enter the 10-digit phone number or booking reference to pull up your match pass instantly.
             </p>
 
-            <form onSubmit={handleLookupGuestPass} className="flex gap-2">
+            <form onSubmit={handleLookupGuestPass} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
+                aria-label="Enter 10-digit phone or booking reference"
                 placeholder="Enter 10-digit phone or BK-... ID"
                 value={lookupQuery}
                 onChange={(e) => setLookupQuery(e.target.value)}
-                className="flex-1 px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669] bg-slate-50 focus:bg-white transition"
+                className="min-h-[44px] md:min-h-0 flex-1 px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#047857] bg-slate-50 focus:bg-white transition"
               />
               <button
                 type="submit"
                 disabled={lookupLoading || !lookupQuery.trim()}
-                className="px-4 py-2 bg-[#059669] hover:bg-[#047857] disabled:bg-slate-300 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer shrink-0"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 bg-[#047857] hover:bg-[#065F46] disabled:bg-slate-300 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer shrink-0"
               >
                 {lookupLoading ? "Searching..." : "Find Pass"}
               </button>
             </form>
 
             {lookupError && (
-              <p className="text-[11px] text-rose-500 font-semibold mt-2 text-left flex items-center gap-1">
-                <AlertCircle className="w-3 h-3 shrink-0" />
+              <p className="text-[11px] text-rose-700 font-semibold mt-2 text-left flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>{lookupError}</span>
               </p>
             )}
@@ -646,15 +655,15 @@ export const MyBookingsPage: React.FC = () => {
                   <div key={res.booking_id} className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2 shadow-2xs">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-black text-[#059669]">{res.booking_id}</span>
-                        <span className="text-[10px] font-bold text-slate-400">• {res.status}</span>
+                        <span className="font-mono text-[11px] font-black text-[#047857]">{res.booking_id}</span>
+                        <span className="text-[10px] font-bold text-slate-600">• {res.status}</span>
                       </div>
                       <p className="text-xs font-bold text-slate-900">{res.turf_name}</p>
-                      <p className="text-[11px] text-slate-500">📅 {res.date} • ⏰ {res.start_time} - {res.end_time}</p>
+                      <p className="text-[11px] text-slate-600">📅 {res.date} • ⏰ {res.start_time} - {res.end_time}</p>
                     </div>
                     <Link
                       to={res.pass_url || `/confirmation/${res.booking_id}`}
-                      className="px-3 py-1.5 rounded-lg bg-[#059669] text-white text-[11px] font-bold hover:bg-[#047857] shrink-0"
+                      className="min-h-[44px] md:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#047857] text-white text-[11px] font-bold hover:bg-[#065F46] shrink-0"
                     >
                       View Pass
                     </Link>
@@ -679,11 +688,11 @@ export const MyBookingsPage: React.FC = () => {
                 className="bg-white border border-slate-200 hover:border-slate-300 rounded-2xl p-5 sm:p-6 shadow-pitch-card transition-all space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div className="flex items-center space-x-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono font-black text-sm text-slate-900 tracking-wide">
                       {booking.booking_id}
                     </span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-600">
                       Booked {new Date(booking.created_at).toLocaleDateString()}
                     </span>
                   </div>
@@ -693,7 +702,7 @@ export const MyBookingsPage: React.FC = () => {
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                         isConfirmed
-                          ? "bg-[#ECFDF5] text-[#059669] border border-emerald-200"
+                          ? "bg-[#ECFDF5] text-[#047857] border border-emerald-200"
                           : isCheckedIn
                             ? "bg-blue-50 text-blue-700 border border-blue-200"
                             : isCompleted
@@ -711,14 +720,14 @@ export const MyBookingsPage: React.FC = () => {
                 {/* Details Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold">
+                    <span className="text-[10px] text-slate-600 uppercase font-bold">
                       Turf / Ground
                     </span>
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-slate-900">
                       {booking.turf_details?.name}
-                    </h3>
-                    <p className="text-xs text-slate-500 flex items-center space-x-1 mt-0.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                    </h2>
+                    <p className="text-xs text-slate-600 flex items-center space-x-1 mt-0.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#047857] shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {booking.turf_details?.location}
                       </span>
@@ -726,11 +735,11 @@ export const MyBookingsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold">
-                      Date & Timings
+                    <span className="text-[10px] text-slate-600 uppercase font-bold">
+                      Date &amp; Timings
                     </span>
                     <p className="text-xs font-bold text-slate-900 flex items-center space-x-1 mt-0.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#059669]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                       <span>
                         {new Date(booking.date).toLocaleDateString("en-US", {
                           day: "numeric",
@@ -740,7 +749,7 @@ export const MyBookingsPage: React.FC = () => {
                       </span>
                     </p>
                     <p className="text-xs text-slate-600 flex items-center space-x-1 mt-0.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                       <span>
                         {booking.start_time.slice(0, 5)} - {booking.end_time.slice(0, 5)}
                       </span>
@@ -748,18 +757,18 @@ export const MyBookingsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold">
-                      Pricing & Payment
+                    <span className="text-[10px] text-slate-600 uppercase font-bold">
+                      Pricing &amp; Payment
                     </span>
                     <p className="text-sm font-extrabold text-slate-900">
                       Total: ₹{Number(booking.final_amount).toLocaleString("en-IN")}
                     </p>
                     {Number(booking.balance_due) > 0 ? (
-                      <p className="text-xs text-[#F59E0B] font-bold">
+                      <p className="text-xs text-amber-800 font-bold">
                         ₹{Number(booking.balance_due).toLocaleString("en-IN")} due at venue
                       </p>
                     ) : (
-                      <p className="text-xs text-[#059669] font-semibold">
+                      <p className="text-xs text-[#047857] font-semibold">
                         Paid Full (₹{Number(booking.amount_paid).toLocaleString("en-IN")})
                       </p>
                     )}
@@ -770,11 +779,12 @@ export const MyBookingsPage: React.FC = () => {
                     {/* Pay Remaining Balance via Razorpay */}
                     {isConfirmed && Number(booking.balance_due) > 0 && (
                       <button
+                        type="button"
                         onClick={() => handlePayRemainingBalance(booking)}
                         disabled={balancePayingId === booking.booking_id}
-                        className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                        className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
                       >
-                        <CreditCard className="w-3.5 h-3.5" />
+                        <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>
                           {balancePayingId === booking.booking_id
                             ? "Processing..."
@@ -786,10 +796,11 @@ export const MyBookingsPage: React.FC = () => {
                     {/* View QR Pass */}
                     {(isConfirmed || isCheckedIn) && (
                       <button
+                        type="button"
                         onClick={() => setSelectedBookingForQR(booking)}
-                        className="px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#047857] border border-emerald-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
                       >
-                        <QrCode className="w-3.5 h-3.5" />
+                        <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>QR Pass</span>
                       </button>
                     )}
@@ -797,10 +808,11 @@ export const MyBookingsPage: React.FC = () => {
                     {/* View Receipt */}
                     {Number(booking.amount_paid) > 0 && (
                       <button
+                        type="button"
                         onClick={() => setSelectedBookingForReceipt(booking)}
-                        className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
                       >
-                        <Receipt className="w-3.5 h-3.5 text-[#059669]" />
+                        <Receipt className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                         <span>Receipt</span>
                       </button>
                     )}
@@ -808,10 +820,11 @@ export const MyBookingsPage: React.FC = () => {
                     {/* Reschedule Button */}
                     {isConfirmed && (
                       <button
+                        type="button"
                         onClick={() => handleOpenReschedule(booking)}
-                        className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
                       >
-                        <RefreshCw className="w-3.5 h-3.5 text-[#059669]" />
+                        <RefreshCw className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                         <span>Reschedule</span>
                       </button>
                     )}
@@ -819,10 +832,11 @@ export const MyBookingsPage: React.FC = () => {
                     {/* Review Completed Match */}
                     {isCompleted && (
                       <button
+                        type="button"
                         onClick={() => setSelectedBookingForReview(booking)}
-                        className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
                       >
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
                         <span>Rate Ground</span>
                       </button>
                     )}
@@ -830,10 +844,11 @@ export const MyBookingsPage: React.FC = () => {
                     {/* Cancel Booking */}
                     {isConfirmed && (
                       <button
+                        type="button"
                         onClick={() => setSelectedBookingForCancel(booking)}
-                        className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
                       >
-                        <XCircle className="w-3.5 h-3.5" />
+                        <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Cancel</span>
                       </button>
                     )}
@@ -846,31 +861,20 @@ export const MyBookingsPage: React.FC = () => {
       )}
 
       {/* Reschedule Modal */}
-      {selectedBookingForReschedule && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 max-w-lg w-full rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-                  Reschedule Match
-                </span>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Select New Date & Slot
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedBookingForReschedule(null)}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(selectedBookingForReschedule)}
+        onClose={() => setSelectedBookingForReschedule(null)}
+        maxWidth="lg"
+        title="Select New Date & Slot"
+        description="Reschedule Match"
+      >
+        {selectedBookingForReschedule && (
+          <div className="space-y-5">
             <div className="p-3.5 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-xs space-y-1">
               <p className="font-bold text-slate-900">
                 Current Booking: {selectedBookingForReschedule.turf_details?.name}
               </p>
-              <p className="text-slate-500">
+              <p className="text-slate-600">
                 Scheduled on {new Date(selectedBookingForReschedule.date).toLocaleDateString()} at{" "}
                 {selectedBookingForReschedule.start_time.slice(0, 5)} - {selectedBookingForReschedule.end_time.slice(0, 5)}
               </p>
@@ -878,10 +882,11 @@ export const MyBookingsPage: React.FC = () => {
 
             {/* Date Input */}
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label htmlFor="reschedule-date" className="text-xs font-bold text-slate-700 block mb-1">
                 Choose New Match Date:
               </label>
               <input
+                id="reschedule-date"
                 type="date"
                 min={new Date().toISOString().split("T")[0]}
                 value={rescheduleDate}
@@ -889,25 +894,25 @@ export const MyBookingsPage: React.FC = () => {
                   setRescheduleDate(e.target.value);
                   loadRescheduleSlots(selectedBookingForReschedule.turf, e.target.value);
                 }}
-                className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#059669] cursor-pointer"
+                className="min-h-[44px] md:min-h-0 w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:border-[#047857] cursor-pointer"
               />
             </div>
 
             {/* Slot Selector */}
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <p className="text-xs font-bold text-slate-700 block mb-1">
                 Available Slots on {rescheduleDate}:
-              </label>
+              </p>
               {loadingSlots ? (
-                <div className="py-8 text-center text-xs text-slate-400 animate-pulse">
+                <div className="py-8 text-center text-xs text-slate-600 animate-pulse">
                   Checking real-time slot availability...
                 </div>
               ) : availableRescheduleSlots.filter((s) => s.status === "AVAILABLE").length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="py-6 text-center text-xs text-slate-600 bg-slate-50 rounded-xl border border-slate-200">
                   No slots available on this date. Please choose another date.
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1">
                   {availableRescheduleSlots
                     .filter((s) => s.status === "AVAILABLE")
                     .map((slot) => {
@@ -916,15 +921,16 @@ export const MyBookingsPage: React.FC = () => {
                         <button
                           key={slot.id}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => setSelectedRescheduleSlotId(slot.id)}
-                          className={`p-2.5 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
+                          className={`min-h-[44px] p-2.5 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
                             isSelected
-                              ? "bg-[#059669] text-white border-[#059669] shadow-sm"
+                              ? "bg-[#047857] text-white border-[#047857] shadow-sm"
                               : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300"
                           }`}
                         >
                           <div>{slot.start_time.slice(0, 5)} - {slot.end_time.slice(0, 5)}</div>
-                          <div className={`text-[10px] mt-0.5 ${isSelected ? "text-emerald-100" : "text-[#059669]"}`}>
+                          <div className={`text-[10px] mt-0.5 ${isSelected ? "text-emerald-100" : "text-[#047857]"}`}>
                             ₹{slot.price}
                           </div>
                         </button>
@@ -939,7 +945,7 @@ export const MyBookingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedBookingForReschedule(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -947,57 +953,62 @@ export const MyBookingsPage: React.FC = () => {
                 type="button"
                 disabled={!selectedRescheduleSlotId || rescheduleLoading}
                 onClick={handleConfirmReschedule}
-                className="flex-1 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white font-bold text-xs shadow-emerald-glow cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white font-bold text-xs shadow-emerald-glow cursor-pointer"
               >
                 {rescheduleLoading ? "Rescheduling..." : "Confirm New Slot"}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* QR Digital Match Pass Modal */}
-      {selectedBookingForQR && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md overflow-y-auto flex min-h-full items-start sm:items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-          <div className="relative max-w-2xl w-full my-auto py-6">
-            <FriendsTurfMatchPass
-              passData={{
-                booking_id: selectedBookingForQR.booking_id,
-                turf_name: selectedBookingForQR.turf_details?.name || "Friends Turf Arena",
-                turf_location: selectedBookingForQR.turf_details?.location || "Tiruppur",
-                surface_spec: selectedBookingForQR.turf_details?.surface_spec || "50mm Pro Turf",
-                lighting_spec: selectedBookingForQR.turf_details?.lighting_spec || "500 Lux Anti-Glare LED",
-                date: selectedBookingForQR.date,
-                start_time: selectedBookingForQR.start_time,
-                end_time: selectedBookingForQR.end_time,
-                customer_name: user?.full_name || "Player",
-                customer_phone: user?.phone || "",
-                total_amount: Number(selectedBookingForQR.final_amount || selectedBookingForQR.total_amount || 0),
-                amount_paid: Number(selectedBookingForQR.amount_paid || 0),
-                balance_due: Number(selectedBookingForQR.balance_due || 0),
-                status: selectedBookingForQR.status,
-                booking_status: selectedBookingForQR.status,
-                is_used: selectedBookingForQR.status === "CHECKED_IN",
-                checked_in_at: selectedBookingForQR.checked_in_at,
-                qr_base64: selectedBookingForQR.qr_ticket_data?.qr_base64,
-              }}
-              onClose={() => setSelectedBookingForQR(null)}
-              showActions={true}
-              onBalancePaid={() => {
-                fetchBookings();
-              }}
-            />
-          </div>
-        </div>
-      )}
+      <Modal
+        isOpen={Boolean(selectedBookingForQR)}
+        onClose={() => setSelectedBookingForQR(null)}
+        maxWidth="2xl"
+        ariaLabel="Digital Match Pass"
+        title={selectedBookingForQR ? `Match Pass #${selectedBookingForQR.booking_id}` : "Match Pass"}
+      >
+        {selectedBookingForQR && (
+          <FriendsTurfMatchPass
+            passData={{
+              booking_id: selectedBookingForQR.booking_id,
+              turf_name: selectedBookingForQR.turf_details?.name || "Friends Turf Arena",
+              turf_location: selectedBookingForQR.turf_details?.location || "Tiruppur",
+              surface_spec: selectedBookingForQR.turf_details?.surface_spec || "50mm Pro Turf",
+              lighting_spec: selectedBookingForQR.turf_details?.lighting_spec || "500 Lux Anti-Glare LED",
+              date: selectedBookingForQR.date,
+              start_time: selectedBookingForQR.start_time,
+              end_time: selectedBookingForQR.end_time,
+              customer_name: user?.full_name || "Player",
+              customer_phone: user?.phone || "",
+              total_amount: Number(selectedBookingForQR.final_amount || selectedBookingForQR.total_amount || 0),
+              amount_paid: Number(selectedBookingForQR.amount_paid || 0),
+              balance_due: Number(selectedBookingForQR.balance_due || 0),
+              status: selectedBookingForQR.status,
+              booking_status: selectedBookingForQR.status,
+              is_used: selectedBookingForQR.status === "CHECKED_IN",
+              checked_in_at: selectedBookingForQR.checked_in_at,
+              qr_base64: selectedBookingForQR.qr_ticket_data?.qr_base64,
+            }}
+            showActions={true}
+            onBalancePaid={() => {
+              fetchBookings();
+            }}
+          />
+        )}
+      </Modal>
 
       {/* Cancel Modal */}
-      {selectedBookingForCancel && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95">
-            <h3 className="text-lg font-bold text-slate-900">
-              Cancel Match Booking?
-            </h3>
+      <Modal
+        isOpen={Boolean(selectedBookingForCancel)}
+        onClose={() => setSelectedBookingForCancel(null)}
+        maxWidth="md"
+        title="Cancel Match Booking?"
+      >
+        {selectedBookingForCancel && (
+          <div className="space-y-4">
             <p className="text-xs text-slate-600">
               Are you sure you want to cancel booking{" "}
               <strong className="text-slate-900">
@@ -1008,10 +1019,10 @@ export const MyBookingsPage: React.FC = () => {
 
             <div className="p-3.5 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-1.5 text-[11px] text-amber-900">
               <span className="font-bold flex items-center space-x-1.5 text-amber-950">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
                 <span>Automated Cancellation &amp; Refund Policy</span>
               </span>
-              <ul className="list-disc pl-4 space-y-1 text-amber-800">
+              <ul className="list-disc pl-4 space-y-1 text-amber-900">
                 <li>
                   <strong>100% Refund:</strong> Cancellations &gt; {bookingRules?.cancellationFullRefundHours ?? 24} hours before kickoff
                 </li>
@@ -1025,63 +1036,72 @@ export const MyBookingsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label htmlFor="cancel-booking-reason" className="text-xs font-bold text-slate-700 block mb-1">
                 Reason for cancellation:
               </label>
               <textarea
+                id="cancel-booking-reason"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Team unavailable, weather, schedule conflict..."
-                className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-[#059669]"
+                className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 focus:border-[#047857]"
                 rows={3}
               />
             </div>
 
             <div className="flex items-center space-x-3 pt-2">
               <button
+                type="button"
                 onClick={() => setSelectedBookingForCancel(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
               >
                 Keep Booking
               </button>
               <button
+                type="button"
                 onClick={handleCancelBooking}
                 disabled={cancelLoading}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer"
               >
                 {cancelLoading ? "Processing..." : "Confirm Cancellation"}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Review Modal */}
-      {selectedBookingForReview && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <form
-            onSubmit={handleSubmitReview}
-            className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95"
-          >
-            <h3 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
-              <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-              <span>Rate Your Match Experience</span>
-            </h3>
-
+      <Modal
+        isOpen={Boolean(selectedBookingForReview)}
+        onClose={() => setSelectedBookingForReview(null)}
+        maxWidth="md"
+        title={
+          <div className="flex items-center space-x-2">
+            <Star className="w-5 h-5 text-amber-500 fill-amber-500" aria-hidden="true" />
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Rate Your Match Experience
+            </h2>
+          </div>
+        }
+      >
+        {selectedBookingForReview && (
+          <form onSubmit={handleSubmitReview} className="space-y-4">
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <p className="font-bold text-slate-700 block mb-1">
                   Overall Ground Rating (1 - 5 Stars):
-                </label>
-                <div className="flex space-x-2">
+                </p>
+                <div className="flex space-x-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={star <= reviewForm.rating}
                       onClick={() =>
                         setReviewForm({ ...reviewForm, rating: star })
                       }
-                      className="p-1 cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center p-1 cursor-pointer rounded-xl hover:bg-amber-50"
                     >
                       <Star
                         className={`w-6 h-6 ${
@@ -1089,6 +1109,7 @@ export const MyBookingsPage: React.FC = () => {
                             ? "text-amber-500 fill-amber-500"
                             : "text-slate-300"
                         }`}
+                        aria-hidden="true"
                       />
                     </button>
                   ))}
@@ -1096,10 +1117,11 @@ export const MyBookingsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
-                  Turf Surface & Lighting Quality:
+                <label htmlFor="review-facility-rating" className="font-bold text-slate-700 block mb-1">
+                  Turf Surface &amp; Lighting Quality:
                 </label>
                 <input
+                  id="review-facility-rating"
                   type="range"
                   min="1"
                   max="5"
@@ -1110,18 +1132,19 @@ export const MyBookingsPage: React.FC = () => {
                       facility_rating: Number(e.target.value),
                     })
                   }
-                  className="w-full accent-[#059669]"
+                  className="w-full accent-[#047857] min-h-[44px] md:min-h-0"
                 />
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-slate-600">
                   Rating: {reviewForm.facility_rating} / 5
                 </span>
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="review-comments" className="font-bold text-slate-700 block mb-1">
                   Your Review / Comments:
                 </label>
                 <textarea
+                  id="review-comments"
                   required
                   value={reviewForm.review_text}
                   onChange={(e) =>
@@ -1131,7 +1154,7 @@ export const MyBookingsPage: React.FC = () => {
                     })
                   }
                   placeholder="How was the turf bounce, floodlights, and changing rooms?"
-                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-[#059669]"
+                  className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 focus:border-[#047857]"
                   rows={3}
                 />
               </div>
@@ -1141,21 +1164,21 @@ export const MyBookingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedBookingForReview(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={reviewLoading}
-                className="flex-1 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-emerald-glow cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-emerald-glow cursor-pointer"
               >
                 {reviewLoading ? "Submitting..." : "Post Review"}
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Official Tax Receipt Modal */}
       {selectedBookingForReceipt && (

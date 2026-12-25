@@ -64,14 +64,14 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
       onClose={onClose}
       title={
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center">
-            <MapPin className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
+            <MapPin className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
               Friends Turf Arena Location
-            </h3>
-            <p className="text-[11px] text-slate-500 font-medium">
+            </h2>
+            <p className="text-[11px] text-slate-600 font-medium">
               Tiruppur Sports Corridor • Easy Highway & City Access
             </p>
           </div>
@@ -106,26 +106,26 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-md shadow-emerald-900/30 cursor-pointer"
+                className="inline-flex items-center space-x-2 px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold transition shadow-md shadow-emerald-900/30 cursor-pointer"
               >
-                <Navigation className="w-3.5 h-3.5" />
+                <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open in Google Maps</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
+                <ExternalLink className="w-3 h-3 opacity-80" aria-hidden="true" />
               </a>
 
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                     <span className="text-emerald-400 font-bold">Address Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-slate-400" />
+                    <Copy className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
                     <span>Copy Full Address</span>
                   </>
                 )}
@@ -138,7 +138,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           {/* Operating Hours */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start space-x-3">
-            <Clock className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+            <Clock className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
                 Operating Hours
@@ -146,24 +146,24 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
               <div className="font-semibold text-slate-900 mt-0.5">
                 06:00 AM – 11:00 PM Daily
               </div>
-              <div className="text-[11px] text-slate-500">7 Days a week including holidays</div>
+              <div className="text-[11px] text-slate-600">7 Days a week including holidays</div>
             </div>
           </div>
 
           {/* Direct Reception Line */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start space-x-3">
-            <Phone className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+            <Phone className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
                 Arena Helpdesk
               </div>
               <a
                 href={`tel:${phone}`}
-                className="font-semibold text-[#059669] hover:underline block mt-0.5"
+                className="font-semibold text-[#047857] hover:underline inline-flex items-center min-h-[44px] sm:min-h-0 mt-0.5"
               >
                 {phone}
               </a>
-              <div className="text-[11px] text-slate-500">Call desk for route assistance</div>
+              <div className="text-[11px] text-slate-600">Call desk for route assistance</div>
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
         {/* Venue Amenities & Parking */}
         <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 space-y-2">
           <div className="flex items-center space-x-2 text-xs font-bold text-slate-800">
-            <ShieldCheck className="w-4 h-4 text-[#059669]" />
+            <ShieldCheck className="w-4 h-4 text-[#047857]" aria-hidden="true" />
             <span>Player Convenience & Arrival Perks</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-700">

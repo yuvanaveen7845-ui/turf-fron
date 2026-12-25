@@ -78,7 +78,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const label = LABEL_MAP[norm] ?? status;
 
   let styles = "bg-slate-100 text-slate-700 border-slate-200";
-  let icon = <HelpCircle className="w-3 h-3" />;
+  let icon = <HelpCircle className="w-3 h-3" aria-hidden="true" />;
 
   switch (norm) {
     case "CONFIRMED":
@@ -87,14 +87,14 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     case "SUCCESSFUL":
     case "ACTIVE":
     case "AVAILABLE":
-      styles = "bg-emerald-50 text-[#059669] border-emerald-200";
-      icon = <CheckCircle2 className="w-3 h-3 text-[#059669]" />;
+      styles = "bg-emerald-50 text-[#047857] border-emerald-200";
+      icon = <CheckCircle2 className="w-3 h-3 text-[#047857]" aria-hidden="true" />;
       break;
 
     case "CHECKED_IN":
     case "COMPLETED":
       styles = "bg-blue-50 text-blue-700 border-blue-200";
-      icon = <ShieldCheck className="w-3 h-3 text-blue-600" />;
+      icon = <ShieldCheck className="w-3 h-3 text-blue-700" aria-hidden="true" />;
       break;
 
     case "IN_PROGRESS":
@@ -102,8 +102,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     case "LOCKED":
     case "INVITED":
     case "PAYMENT_PENDING":
-      styles = "bg-amber-50 text-amber-800 border-amber-200";
-      icon = <Clock className="w-3 h-3 text-amber-600" />;
+      styles = "bg-amber-50 text-amber-900 border-amber-200";
+      icon = <Clock className="w-3 h-3 text-amber-700" aria-hidden="true" />;
       break;
 
     case "CANCELLED":
@@ -113,19 +113,19 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     case "DISABLED":
     case "NO_SHOW":
       styles = "bg-rose-50 text-rose-700 border-rose-200";
-      icon = <XCircle className="w-3 h-3 text-rose-600" />;
+      icon = <XCircle className="w-3 h-3 text-rose-700" aria-hidden="true" />;
       break;
 
     case "REFUNDED":
     case "PARTIALLY_REFUNDED":
     case "MAINTENANCE":
       styles = "bg-purple-50 text-purple-700 border-purple-200";
-      icon = <Ban className="w-3 h-3 text-purple-600" />;
+      icon = <Ban className="w-3 h-3 text-purple-700" aria-hidden="true" />;
       break;
 
     case "BOOKED":
       styles = "bg-rose-50 text-rose-800 border-rose-200";
-      icon = <AlertCircle className="w-3 h-3 text-rose-600" />;
+      icon = <AlertCircle className="w-3 h-3 text-rose-700" aria-hidden="true" />;
       break;
   }
 

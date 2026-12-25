@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useId } from "react";
 import {
   QrCode,
   CheckCircle2,
@@ -47,6 +47,7 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
   const scannerInstanceRef = useRef<Html5Qrcode | null>(null);
   const isScanningRef = useRef(false);
   const cooldownRef = useRef(false);
+  const ticketInputId = useId();
 
   const handleCollectBalanceAndAdmit = async (
     bookingId: string,
@@ -286,28 +287,30 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="p-1.5 rounded-lg bg-[#ECFDF5] text-[#059669]">
-              <QrCode className="w-5 h-5" />
+            <span className="p-1.5 rounded-lg bg-[#ECFDF5] text-[#047857]">
+              <QrCode className="w-5 h-5" aria-hidden="true" />
             </span>
-            <h3 className="text-base sm:text-lg font-black text-slate-900">
+            <h2 className="text-base sm:text-lg font-black text-slate-900">
               Rapid Gate Check-In & Scanner
-            </h3>
+            </h2>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Scan player QR code or enter booking reference / 4-digit PIN
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
+            aria-pressed={soundEnabled}
             onClick={toggleSound}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
+            className={`px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer ${
               soundEnabled
-                ? "bg-emerald-50 text-[#059669] border border-emerald-200"
-                : "bg-slate-100 text-slate-500"
+                ? "bg-emerald-50 text-[#047857] border border-emerald-200"
+                : "bg-slate-100 text-slate-600"
             }`}
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{soundEnabled ? "Audio On" : "Muted"}</span>
           </button>
 
@@ -364,16 +367,20 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
           e.preventDefault();
           handleValidate();
         }}
-        className="flex gap-2"
+        className="flex flex-col sm:flex-row gap-2"
       >
+        <label htmlFor={ticketInputId} className="sr-only">
+          Booking reference, 4-digit PIN, or QR pass code
+        </label>
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
+            id={ticketInputId}
             type="text"
             placeholder="Enter 4-digit PIN, Booking ID (e.g. FT-1042) or scan QR..."
             value={inputCode}
             onChange={(e) => setInputCode(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#059669] focus:border-[#059669]"
+            className="w-full min-h-[44px] md:min-h-0 pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono placeholder:text-slate-500 focus:ring-2 focus:ring-[#047857] focus:border-[#047857]"
           />
         </div>
         <Button type="submit" isLoading={loading} leftIcon={<Check className="w-4 h-4" />}>
@@ -408,13 +415,13 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
                 </div>
               )}
               <div>
-                <h4 className="font-black text-lg leading-tight">
+                <h3 className="font-black text-lg leading-tight">
                   {validationResult.status === "VALID" || validationResult.status === "SUCCESS" || validationResult.decision === "ALLOW"
                     ? "VALID PASS — ENTRY APPROVED"
                     : validationResult.reason_code === "BALANCE_DUE" || validationResult.can_collect_balance
                     ? `PENDING BALANCE (₹${validationResult.balance_due || validationResult.booking?.balance_due || 0})`
                     : "CHECK-IN REJECTED"}
-                </h4>
+                </h3>
                 <p className="text-xs font-semibold opacity-90 mt-0.5">
                   {validationResult.message || "Match pass processed."}
                 </p>
@@ -422,11 +429,12 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => {
                 setValidationResult(null);
                 setInputCode("");
               }}
-              className="text-xs font-bold opacity-60 hover:opacity-100 underline cursor-pointer"
+              className="text-xs font-bold min-h-[44px] md:min-h-0 px-2 text-slate-700 hover:text-slate-950 underline cursor-pointer"
             >
               Clear
             </button>
@@ -436,26 +444,26 @@ export const RapidScannerEmbed: React.FC<RapidScannerEmbedProps> = ({
           {(validationResult.booking_details || validationResult.booking) && (
             <div className="mt-4 pt-4 border-t border-slate-200/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <p className="text-slate-500 font-bold uppercase text-[10px]">Player</p>
+                <p className="text-slate-600 font-bold uppercase text-[10px]">Player</p>
                 <p className="font-extrabold text-slate-900">
                   {validationResult.booking_details?.customer_name || validationResult.booking?.customer_name || "Squad Captain"}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 font-bold uppercase text-[10px]">Pitch Arena</p>
+                <p className="text-slate-600 font-bold uppercase text-[10px]">Pitch Arena</p>
                 <p className="font-extrabold text-slate-900">
                   {validationResult.booking_details?.turf_name || validationResult.booking?.turf_name}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 font-bold uppercase text-[10px]">Match Slot</p>
+                <p className="text-slate-600 font-bold uppercase text-[10px]">Match Slot</p>
                 <p className="font-extrabold text-slate-900">
                   {validationResult.booking_details?.start_time || validationResult.booking?.start_time} - {validationResult.booking_details?.end_time || validationResult.booking?.end_time}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 font-bold uppercase text-[10px]">Balance Due</p>
-                <p className="font-extrabold text-amber-700">
+                <p className="text-slate-600 font-bold uppercase text-[10px]">Balance Due</p>
+                <p className="font-extrabold text-amber-800">
                   ₹{Number(validationResult.balance_due || validationResult.booking_details?.balance_due || validationResult.booking?.balance_due || 0).toLocaleString("en-IN")}
                 </p>
               </div>

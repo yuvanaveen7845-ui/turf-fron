@@ -29,6 +29,7 @@ import { WalletTransaction } from "../../types";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { initiateRazorpayCheckout } from "../../services/razorpay";
+import { Modal } from "../../components/ui";
 
 export const WalletPage: React.FC = () => {
   const navigate = useNavigate();
@@ -227,13 +228,13 @@ export const WalletPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center space-y-6 animate-in fade-in">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center mx-auto shadow-sm">
-          <Wallet className="w-8 h-8" />
+        <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center mx-auto shadow-sm">
+          <Wallet className="w-8 h-8" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             Turf Cash Wallet
-          </h2>
+          </h1>
           <p className="text-sm text-slate-600">
             Sign in to check your wallet balance, manage auto-refunds, top-up funds, and enjoy 1-click slot checkout.
           </p>
@@ -241,13 +242,13 @@ export const WalletPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <Link
             to="/login"
-            className="inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-95"
           >
             <span>Sign In / Register</span>
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all"
           >
             <span>Explore Grounds</span>
           </Link>
@@ -262,18 +263,18 @@ export const WalletPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-slate-200/80">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#ECFDF5] text-[#059669] border border-emerald-200">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#ECFDF5] text-[#047857] border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-ping mr-1.5" />
-              Instant 1-Click Pass & Refunds
+              Instant 1-Click Pass &amp; Refunds
             </span>
-            <span className="text-xs font-semibold text-slate-400 hidden sm:inline">•</span>
-            <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
+            <span className="text-xs font-semibold text-slate-500 hidden sm:inline">•</span>
+            <span className="text-xs font-semibold text-slate-600 hidden sm:inline">
               Tiruppur Premier Arenas
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mt-1 flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mt-1 flex flex-wrap items-center gap-3">
             Turf Cash Wallet
-            <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 font-mono">
+            <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 font-mono">
               v2.4
             </span>
           </h1>
@@ -285,21 +286,25 @@ export const WalletPage: React.FC = () => {
         {/* Header Action Controls */}
         <div className="flex items-center gap-2.5 self-start md:self-center">
           <button
+            type="button"
             onClick={() => fetchWallet(true)}
             disabled={isRefreshing || loading}
             title="Refresh balance and sync transactions"
-            className="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 font-semibold text-xs flex items-center space-x-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+            aria-label="Sync wallet balance and transactions"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 font-semibold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
           >
             <RefreshCw
-              className={`w-4 h-4 text-slate-500 ${isRefreshing ? "animate-spin text-[#059669]" : ""}`}
+              className={`w-4 h-4 text-slate-600 ${isRefreshing ? "animate-spin text-[#047857]" : ""}`}
+              aria-hidden="true"
             />
             <span className="hidden sm:inline">Sync Balance</span>
           </button>
           <button
+            type="button"
             onClick={() => setShowTopUpModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center space-x-2 shadow-emerald-glow transition-all cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs flex items-center space-x-2 shadow-emerald-glow transition-all cursor-pointer"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-4 h-4" aria-hidden="true" />
             <span>Top Up Cash</span>
           </button>
         </div>
@@ -307,14 +312,16 @@ export const WalletPage: React.FC = () => {
 
       {/* Success banner if any */}
       {successMsg && (
-        <div className="p-4 bg-[#ECFDF5] border border-emerald-200/90 rounded-2xl flex items-center justify-between text-xs font-bold text-[#059669] shadow-sm animate-in fade-in slide-in-from-top-2">
+        <div className="p-4 bg-[#ECFDF5] border border-emerald-200/90 rounded-2xl flex items-center justify-between text-xs font-bold text-[#047857] shadow-sm animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center space-x-2.5">
-            <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
           <button
+            type="button"
             onClick={() => setSuccessMsg("")}
-            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer"
+            aria-label="Dismiss message"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 text-emerald-800 hover:text-emerald-950 font-bold px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer flex items-center justify-center"
           >
             ✕
           </button>
@@ -414,18 +421,20 @@ export const WalletPage: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2">
               <button
+                type="button"
                 onClick={() => setShowTopUpModal(true)}
-                className="px-5 py-3 rounded-xl bg-white hover:bg-emerald-50 text-[#059669] font-extrabold text-sm flex items-center space-x-2 shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-5 py-3 rounded-xl bg-white hover:bg-emerald-50 text-[#047857] font-extrabold text-sm flex items-center space-x-2 shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
-                <Zap className="w-4 h-4 fill-emerald-600 text-emerald-600" />
+                <Zap className="w-4 h-4 fill-emerald-700 text-emerald-700" aria-hidden="true" />
                 <span>Add Cash to Wallet</span>
               </button>
               <button
+                type="button"
                 onClick={() => navigate("/")}
-                className="px-4 py-3 rounded-xl bg-emerald-800/60 hover:bg-emerald-800 text-emerald-100 border border-emerald-400/30 font-bold text-xs flex items-center space-x-1.5 backdrop-blur-md transition-all cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-3 rounded-xl bg-emerald-800/60 hover:bg-emerald-800 text-emerald-100 border border-emerald-400/30 font-bold text-xs flex items-center space-x-1.5 backdrop-blur-md transition-all cursor-pointer"
               >
                 <span>Book Pitch</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -437,25 +446,25 @@ export const WalletPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center">
-                  <Flame className="w-4 h-4 text-[#059669]" />
+                  <Flame className="w-4 h-4 text-[#047857]" aria-hidden="true" />
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                <h2 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
                   Why Play with Turf Cash?
-                </h3>
+                </h2>
               </div>
-              <span className="text-[10px] font-bold text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-[10px] font-bold text-[#047857] bg-[#ECFDF5] px-2 py-0.5 rounded-full border border-emerald-200">
                 Player Perks
               </span>
             </div>
 
             {/* Feature 1 */}
             <div className="flex items-start space-x-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-emerald-200 transition-colors">
-              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
-                <Zap className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0 mt-0.5">
+                <Zap className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-bold text-slate-900">1-Click Instant Checkout</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Never lose a 5-min locked slot to bank OTP delays. Bookings confirm in under 1 second.
                 </p>
               </div>
@@ -463,12 +472,12 @@ export const WalletPage: React.FC = () => {
 
             {/* Feature 2 */}
             <div className="flex items-start space-x-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-emerald-200 transition-colors">
-              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
-                <ShieldCheck className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0 mt-0.5">
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-bold text-slate-900">0.0s Auto-Refund Guarantee</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Eligible cancellations credit 100% refund immediately back to your Turf Cash balance.
                 </p>
               </div>
@@ -476,12 +485,12 @@ export const WalletPage: React.FC = () => {
 
             {/* Feature 3 / Zero Surcharge Guarantee */}
             <div className="flex items-start space-x-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-emerald-200 transition-colors">
-              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
-                <CreditCard className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0 mt-0.5">
+                <CreditCard className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-bold text-slate-900">0% Gateway Surcharges</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Pay pure venue rates with zero hidden credit card processing fees or convenience taxes.
                 </p>
               </div>
@@ -489,12 +498,12 @@ export const WalletPage: React.FC = () => {
           </div>
 
           {/* Trust strip */}
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
             <div className="flex items-center space-x-1.5">
-              <Lock className="w-3.5 h-3.5 text-emerald-600" />
+              <Lock className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span className="font-medium">256-Bit Encrypted Payments</span>
             </div>
-            <span className="text-slate-400 font-mono">Razorpay Verified</span>
+            <span className="text-slate-500 font-mono">Razorpay Verified</span>
           </div>
         </div>
       </div>
@@ -503,15 +512,15 @@ export const WalletPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-pitch-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
-              <Zap className="w-4 h-4 text-[#059669]" />
+            <h2 className="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+              <Zap className="w-4 h-4 text-[#047857]" aria-hidden="true" />
               <span>Quick Top-Up Options</span>
-            </h3>
-            <p className="text-xs text-slate-500">
+            </h2>
+            <p className="text-xs text-slate-600">
               Select a popular amount for fast 1-click Razorpay payment processing.
             </p>
           </div>
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 self-start sm:self-auto">
+          <span className="text-xs font-bold text-[#047857] bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 self-start sm:self-auto">
             0% Gateway Surcharge
           </span>
         </div>
@@ -530,26 +539,26 @@ export const WalletPage: React.FC = () => {
                 setTopUpAmount(item.amount);
                 setShowTopUpModal(true);
               }}
-              className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer ${
+              className={`min-h-[44px] p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer ${
                 item.highlight
-                  ? "border-[#059669] bg-[#ECFDF5]/60 hover:bg-[#ECFDF5] shadow-sm"
+                  ? "border-[#047857] bg-[#ECFDF5]/60 hover:bg-[#ECFDF5] shadow-sm"
                   : "border-slate-200 bg-[#F8FAFC] hover:border-emerald-300 hover:bg-white"
               }`}
             >
               {item.highlight && (
-                <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-wider bg-[#059669] text-white px-2 py-0.5 rounded-md">
+                <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-wider bg-[#047857] text-white px-2 py-0.5 rounded-md">
                   {item.tag}
                 </span>
               )}
               {!item.highlight && (
-                <span className="text-[10px] font-bold text-slate-400 block mb-0.5">
+                <span className="text-[10px] font-bold text-slate-500 block mb-0.5">
                   {item.tag}
                 </span>
               )}
-              <div className="text-lg font-black text-slate-900 group-hover:text-[#059669] transition-colors">
+              <div className="text-lg font-black text-slate-900 group-hover:text-[#047857] transition-colors">
                 ₹{Number(item.amount).toLocaleString("en-IN")}
               </div>
-              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
+              <div className="text-[11px] font-medium text-slate-600 mt-0.5">
                 {item.label}
               </div>
             </button>
@@ -560,15 +569,15 @@ export const WalletPage: React.FC = () => {
       {/* ─── 4. Quick Metrics Strip ─── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
             Total Top-Ups
           </p>
-          <p className="text-xl font-black text-[#059669]">
+          <p className="text-xl font-black text-[#047857]">
             ₹{totalCredited.toLocaleString("en-IN")}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
             Total Pitch Spend
           </p>
           <p className="text-xl font-black text-slate-900">
@@ -576,20 +585,20 @@ export const WalletPage: React.FC = () => {
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
             Total Refunds
           </p>
-          <p className="text-xl font-black text-amber-600">
+          <p className="text-xl font-black text-amber-700">
             ₹{totalRefunded.toLocaleString("en-IN")}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
             Checkout Latency
           </p>
-          <p className="text-xl font-black text-emerald-600 flex items-center space-x-1">
+          <p className="text-xl font-black text-[#047857] flex items-center space-x-1">
             <span>&lt; 1.0s</span>
-            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-[#047857] bg-emerald-50 px-1.5 py-0.5 rounded">
               Instant
             </span>
           </p>
@@ -600,11 +609,11 @@ export const WalletPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-pitch-card space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 tracking-tight flex items-center space-x-2">
-              <Receipt className="w-5 h-5 text-[#059669]" />
-              <span>Wallet Activity & History</span>
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="text-lg font-extrabold text-slate-900 tracking-tight flex items-center space-x-2">
+              <Receipt className="w-5 h-5 text-[#047857]" aria-hidden="true" />
+              <span>Wallet Activity &amp; History</span>
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
               Detailed ledger of top-ups, slot bookings, cancellation refunds, and pass redemptions.
             </p>
           </div>
@@ -619,8 +628,10 @@ export const WalletPage: React.FC = () => {
             ].map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => setFilterType(tab.key as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                type="button"
+                aria-pressed={filterType === tab.key}
+                onClick={() => setFilterType(tab.key as "ALL" | "CREDIT" | "DEBIT" | "REFUND")}
+                className={`min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   filterType === tab.key
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -635,18 +646,21 @@ export const WalletPage: React.FC = () => {
         {/* Search Bar inside transactions */}
         {transactions.length > 0 && (
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search wallet transactions"
               placeholder="Search by reference ID, description, amount..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#059669] focus:bg-white transition-all"
+              className="min-h-[44px] md:min-h-0 w-full pl-10 pr-10 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-500 focus:border-[#047857] focus:bg-white transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                aria-label="Clear transaction search"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 text-xs font-bold flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
@@ -673,39 +687,42 @@ export const WalletPage: React.FC = () => {
               return (
                 <div
                   key={tx.id}
-                  onClick={() => setSelectedTxForReceipt(tx)}
-                  className="py-4 px-3 sm:px-4 rounded-2xl hover:bg-slate-50/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer group"
+                  className="py-4 px-2 sm:px-4 rounded-2xl hover:bg-slate-50/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
-                  <div className="flex items-start sm:items-center space-x-3.5">
+                  <div className="flex items-start sm:items-center space-x-3.5 min-w-0 flex-1">
                     {/* Status / Category Icon */}
                     <div
                       className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${
                         isRefund
-                          ? "bg-blue-50 text-blue-600 border border-blue-100"
+                          ? "bg-blue-50 text-blue-700 border border-blue-100"
                           : isCredit
-                          ? "bg-[#ECFDF5] text-[#059669] border border-emerald-100"
+                          ? "bg-[#ECFDF5] text-[#047857] border border-emerald-100"
                           : "bg-slate-100 text-slate-700 border border-slate-200"
                       }`}
                     >
                       {isRefund ? (
-                        <ShieldCheck className="w-5 h-5" />
+                        <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                       ) : isCredit ? (
-                        <ArrowDownLeft className="w-5 h-5" />
+                        <ArrowDownLeft className="w-5 h-5" aria-hidden="true" />
                       ) : (
-                        <ArrowUpRight className="w-5 h-5" />
+                        <ArrowUpRight className="w-5 h-5" aria-hidden="true" />
                       )}
                     </div>
 
-                    <div className="space-y-0.5">
-                      <div className="flex items-center space-x-2">
-                        <p className="text-sm font-bold text-slate-900 group-hover:text-[#059669] transition-colors">
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTxForReceipt(tx)}
+                          className="text-left text-sm font-bold text-slate-900 hover:text-[#047857] transition-colors cursor-pointer"
+                        >
                           {tx.description ||
                             (isRefund
                               ? "Cancellation Refund Credited"
                               : isCredit
                               ? "Wallet Cash Top-Up"
                               : "Turf Slot Booking Payment")}
-                        </p>
+                        </button>
                         {isRefund && (
                           <span className="text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
                             Refund
@@ -713,23 +730,24 @@ export const WalletPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
                         <span>{new Date(tx.created_at).toLocaleString()}</span>
                         {tx.reference_id && (
                           <>
                             <span>•</span>
-                            <span className="font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 flex items-center space-x-1">
+                            <span className="font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200 inline-flex items-center space-x-1">
                               <span>Ref: {tx.reference_id.slice(0, 14)}...</span>
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyRef(tx.reference_id, e)}
                                 title="Copy Reference ID"
-                                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                aria-label={`Copy Reference ID ${tx.reference_id}`}
+                                className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
                               >
                                 {copiedTxId === tx.reference_id ? (
-                                  <Check className="w-3 h-3 text-emerald-600" />
+                                  <Check className="w-3 h-3 text-[#047857]" aria-hidden="true" />
                                 ) : (
-                                  <Copy className="w-3 h-3" />
+                                  <Copy className="w-3 h-3" aria-hidden="true" />
                                 )}
                               </button>
                             </span>
@@ -739,34 +757,32 @@ export const WalletPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end sm:text-right gap-4 pl-13 sm:pl-0">
+                  <div className="flex items-center justify-between sm:justify-end sm:text-right gap-4 pl-13 sm:pl-0 shrink-0">
                     <div>
                       <p
                         className={`text-base font-black tracking-tight ${
                           isRefund
-                            ? "text-blue-600"
+                            ? "text-blue-700"
                             : isCredit
-                            ? "text-[#059669]"
+                            ? "text-[#047857]"
                             : "text-slate-900"
                         }`}
                       >
                         {isCredit ? "+" : "-"}₹{Number(tx.amount).toLocaleString("en-IN")}
                       </p>
-                      <p className="text-[10px] font-semibold text-slate-400">
+                      <p className="text-[10px] font-semibold text-slate-600">
                         Bal: ₹{Number(tx.balance_after).toLocaleString("en-IN")}
                       </p>
                     </div>
 
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedTxForReceipt(tx);
-                      }}
+                      onClick={() => setSelectedTxForReceipt(tx)}
                       title="View Receipt Details"
-                      className="p-2 rounded-xl bg-slate-100 group-hover:bg-[#ECFDF5] text-slate-500 group-hover:text-[#059669] transition-all cursor-pointer"
+                      aria-label="View transaction receipt"
+                      className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 rounded-xl bg-slate-100 hover:bg-[#ECFDF5] text-slate-600 hover:text-[#047857] transition-all cursor-pointer flex items-center justify-center"
                     >
-                      <Receipt className="w-4 h-4" />
+                      <Receipt className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -775,16 +791,16 @@ export const WalletPage: React.FC = () => {
           </div>
         ) : (
           <div className="text-center py-12 px-4 space-y-4">
-            <div className="w-16 h-16 rounded-3xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] flex items-center justify-center mx-auto shadow-sm">
-              <Wallet className="w-8 h-8" />
+            <div className="w-16 h-16 rounded-3xl bg-[#ECFDF5] border border-emerald-200 text-[#047857] flex items-center justify-center mx-auto shadow-sm">
+              <Wallet className="w-8 h-8" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-base font-extrabold text-slate-900">
+              <h3 className="text-base font-extrabold text-slate-900">
                 {searchQuery || filterType !== "ALL"
                   ? "No matching transactions found"
                   : "No wallet activity yet"}
-              </h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              </h3>
+              <p className="text-xs text-slate-600 max-w-sm mx-auto">
                 {searchQuery || filterType !== "ALL"
                   ? "Try resetting your search query or category filter to view all history."
                   : "Top up your wallet with Turf Cash to enjoy 1-click lightning checkout, zero bank delays, and instant refunds!"}
@@ -797,7 +813,7 @@ export const WalletPage: React.FC = () => {
                   setSearchQuery("");
                   setFilterType("ALL");
                 }}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
               >
                 Clear Filters
               </button>
@@ -805,9 +821,9 @@ export const WalletPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowTopUpModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-emerald-glow transition-all cursor-pointer inline-flex items-center space-x-2"
+                className="min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-emerald-glow transition-all cursor-pointer inline-flex items-center space-x-2"
               >
-                <PlusCircle className="w-4 h-4" />
+                <PlusCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Add ₹500 to Start Playing</span>
               </button>
             )}
@@ -816,173 +832,149 @@ export const WalletPage: React.FC = () => {
       </div>
 
       {/* ─── Top-Up Modal ─── */}
-      {showTopUpModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-          <form
-            onSubmit={(e) => handleTopUp(e)}
-            className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 relative"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] flex items-center justify-center">
-                  <PlusCircle className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-slate-900">
-                    Add Cash to Wallet
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Instant 1-Click checkout ready
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowTopUpModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer transition-colors"
-              >
-                ✕
-              </button>
+      <Modal
+        isOpen={showTopUpModal}
+        onClose={() => setShowTopUpModal(false)}
+        maxWidth="md"
+        title="Add Cash to Wallet"
+        description="Instant 1-Click checkout ready"
+      >
+        <form onSubmit={(e) => handleTopUp(e)} className="space-y-5">
+          {/* Amount input & presets */}
+          <div className="space-y-3">
+            <label
+              htmlFor="wallet-topup-amount"
+              className="text-xs font-bold text-slate-700 uppercase tracking-wider block"
+            >
+              Select or Enter Top-Up Amount (₹):
+            </label>
+
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-slate-500 font-sans">
+                ₹
+              </span>
+              <input
+                id="wallet-topup-amount"
+                type="number"
+                min="10"
+                step="1"
+                required
+                value={topUpAmount}
+                onChange={(e) => setTopUpAmount(e.target.value)}
+                className="min-h-[44px] w-full pl-10 pr-4 py-3.5 bg-[#F8FAFC] border-2 border-slate-200 focus:border-[#047857] rounded-2xl text-2xl font-black text-slate-900 transition-all"
+              />
             </div>
 
-            {/* Amount input & presets */}
-            <div className="space-y-3">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                Select or Enter Top-Up Amount (₹):
-              </label>
-
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-slate-400 font-sans">
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  min="10"
-                  step="1"
-                  required
-                  autoFocus
-                  value={topUpAmount}
-                  onChange={(e) => setTopUpAmount(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3.5 bg-[#F8FAFC] border-2 border-slate-200 focus:border-[#059669] rounded-2xl text-2xl font-black text-slate-900 outline-none transition-all"
-                />
-              </div>
-
-              {/* Quick preset selector buttons */}
-              <div className="grid grid-cols-4 gap-2 pt-1">
-                {["500", "1000", "2000", "5000"].map((amt) => {
-                  const isSelected = topUpAmount === amt;
-                  return (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setTopUpAmount(amt)}
-                      className={`py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#ECFDF5] border-[#059669] text-[#059669] shadow-sm"
-                          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      ₹{amt}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Quick preset selector buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              {["500", "1000", "2000", "5000"].map((amt) => {
+                const isSelected = topUpAmount === amt;
+                return (
+                  <button
+                    key={amt}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setTopUpAmount(amt)}
+                    className={`min-h-[44px] md:min-h-0 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-[#ECFDF5] border-[#047857] text-[#047857] shadow-sm"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    ₹{amt}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            {/* Fee summary breakdown */}
-            <div className="p-3.5 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-2 text-xs">
-              <div className="flex items-center justify-between text-slate-600 font-medium">
-                <span>Top-Up Amount</span>
-                <span className="font-bold text-slate-900">
-                  ₹{Number(topUpAmount || 0).toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-slate-600 font-medium">
-                <span>Payment Gateway Surcharge</span>
-                <span className="font-bold text-[#059669]">₹0 (Free)</span>
-              </div>
-              <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between font-extrabold text-slate-900">
-                <span>Net Spendable Credit</span>
-                <span className="text-sm text-[#059669]">
-                  +₹{Number(topUpAmount || 0).toLocaleString("en-IN")}
-                </span>
-              </div>
+          {/* Fee summary breakdown */}
+          <div className="p-3.5 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-2 text-xs">
+            <div className="flex items-center justify-between text-slate-600 font-medium">
+              <span>Top-Up Amount</span>
+              <span className="font-bold text-slate-900">
+                ₹{Number(topUpAmount || 0).toLocaleString("en-IN")}
+              </span>
             </div>
-
-            {topUpStatus && (
-              <p className="text-xs font-bold text-[#059669] animate-pulse text-center bg-[#ECFDF5] p-2.5 rounded-xl border border-emerald-200">
-                {topUpStatus}
-              </p>
-            )}
-
-            {/* Action buttons */}
-            <div className="flex items-center space-x-3 pt-2">
-              <button
-                type="button"
-                disabled={topUpLoading}
-                onClick={() => setShowTopUpModal(false)}
-                className="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={topUpLoading || !topUpAmount || Number(topUpAmount) < 10}
-                className="flex-2 py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs shadow-emerald-glow transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>
-                  {topUpLoading
-                    ? "Processing..."
-                    : `Pay ₹${Number(topUpAmount || 0).toLocaleString("en-IN")} via Razorpay`}
-                </span>
-              </button>
+            <div className="flex items-center justify-between text-slate-600 font-medium">
+              <span>Payment Gateway Surcharge</span>
+              <span className="font-bold text-[#047857]">₹0 (Free)</span>
             </div>
-          </form>
-        </div>
-      )}
+            <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between font-extrabold text-slate-900">
+              <span>Net Spendable Credit</span>
+              <span className="text-sm text-[#047857]">
+                +₹{Number(topUpAmount || 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+
+          {topUpStatus && (
+            <p className="text-xs font-bold text-[#047857] animate-pulse text-center bg-[#ECFDF5] p-2.5 rounded-xl border border-emerald-200">
+              {topUpStatus}
+            </p>
+          )}
+
+          {/* Action buttons */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button
+              type="button"
+              disabled={topUpLoading}
+              onClick={() => setShowTopUpModal(false)}
+              className="min-h-[44px] md:min-h-0 flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={topUpLoading || !topUpAmount || Number(topUpAmount) < 10}
+              className="min-h-[44px] md:min-h-0 flex-2 py-3 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-extrabold text-xs shadow-emerald-glow transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
+            >
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {topUpLoading
+                  ? "Processing..."
+                  : `Pay ₹${Number(topUpAmount || 0).toLocaleString("en-IN")} via Razorpay`}
+              </span>
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* ─── Top-Up Confirmed Celebration Modal ─── */}
-      {topUpSuccessPayload && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-100 max-w-md w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 text-center relative overflow-hidden">
-            <div className="absolute -top-16 -right-16 w-36 h-36 bg-emerald-100 rounded-full blur-2xl opacity-60 pointer-events-none" />
-            <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-emerald-100 rounded-full blur-2xl opacity-60 pointer-events-none" />
-
+      <Modal
+        isOpen={Boolean(topUpSuccessPayload)}
+        onClose={() => setTopUpSuccessPayload(null)}
+        maxWidth="md"
+        title="Wallet Top-Up Confirmed!"
+        description="Payment Authorized & Verified"
+      >
+        {topUpSuccessPayload && (
+          <div className="space-y-6 text-center">
             {/* Glowing Success Badge */}
             <div className="relative mx-auto w-16 h-16 rounded-2xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center shadow-emerald-glow">
-              <Sparkles className="w-8 h-8 text-[#059669] animate-pulse" />
+              <Sparkles className="w-8 h-8 text-[#047857] animate-pulse" aria-hidden="true" />
             </div>
 
-            <div className="space-y-1">
-              <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-200">
-                Payment Authorized & Verified
-              </span>
-              <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Wallet Top-Up Confirmed!
-              </h3>
-              <p className="text-xs text-slate-500">
-                Your payment was received and instantly credited to your Turf Cash account.
-              </p>
-            </div>
+            <p className="text-xs text-slate-600">
+              Your payment was received and instantly credited to your Turf Cash account.
+            </p>
 
             {/* Summary Box */}
             <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 space-y-3 text-left">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                <span className="text-xs font-semibold text-slate-500">Credited Amount</span>
-                <span className="text-lg font-black text-[#059669]">
+                <span className="text-xs font-semibold text-slate-600">Credited Amount</span>
+                <span className="text-lg font-black text-[#047857]">
                   +₹{Number(topUpSuccessPayload.amount).toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Updated Wallet Balance</span>
+                <span className="text-xs font-semibold text-slate-600">Updated Wallet Balance</span>
                 <span className="text-base font-extrabold text-slate-900">
                   ₹{Number(topUpSuccessPayload.newBalance).toLocaleString("en-IN")}
                 </span>
               </div>
               {topUpSuccessPayload.paymentId && (
-                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-600">
                   <span>Payment Ref ID:</span>
                   <span className="font-mono font-semibold text-slate-700">
                     {topUpSuccessPayload.paymentId}
@@ -999,81 +991,70 @@ export const WalletPage: React.FC = () => {
                   setTopUpSuccessPayload(null);
                   navigate("/");
                 }}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow transition-all flex items-center justify-center space-x-2 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
                 <span>Book a Pitch Now</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setTopUpSuccessPayload(null)}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
+                className="min-h-[44px] md:min-h-0 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
               >
-                View Wallet & Transactions
+                View Wallet &amp; Transactions
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* ─── Receipt Modal for Individual Transaction ─── */}
-      {selectedTxForReceipt && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center space-x-2">
-                <Receipt className="w-5 h-5 text-[#059669]" />
-                <h3 className="text-base font-extrabold text-slate-900">
-                  Transaction Receipt
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedTxForReceipt(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(selectedTxForReceipt)}
+        onClose={() => setSelectedTxForReceipt(null)}
+        maxWidth="md"
+        title="Transaction Receipt"
+      >
+        {selectedTxForReceipt && (
+          <div className="space-y-5">
             {/* Receipt Card */}
             <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-5 space-y-4">
               <div className="text-center pb-3 border-b border-slate-200/80">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#059669] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#047857] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-emerald-200">
                   {selectedTxForReceipt.transaction_type === "CREDIT" ? "Credit / Top-Up" : "Debit / Booking"}
                 </span>
-                <h4 className="text-2xl font-black text-slate-900 mt-2 font-sans">
+                <h3 className="text-2xl font-black text-slate-900 mt-2 font-sans">
                   {selectedTxForReceipt.transaction_type === "CREDIT" ? "+" : "-"}₹
                   {Number(selectedTxForReceipt.amount).toLocaleString("en-IN")}
-                </h4>
-                <p className="text-xs font-medium text-slate-500 mt-0.5">
+                </h3>
+                <p className="text-xs font-medium text-slate-600 mt-0.5">
                   {selectedTxForReceipt.description || "Wallet Transaction"}
                 </p>
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between text-slate-500">
-                  <span>Date & Time</span>
+                <div className="flex justify-between text-slate-600">
+                  <span>Date &amp; Time</span>
                   <span className="font-bold text-slate-800">
                     {new Date(selectedTxForReceipt.created_at).toLocaleString()}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-600">
                   <span>Balance After Tx</span>
                   <span className="font-bold text-slate-800">
                     ₹{Number(selectedTxForReceipt.balance_after).toLocaleString("en-IN")}
                   </span>
                 </div>
                 {selectedTxForReceipt.reference_id && (
-                  <div className="flex justify-between text-slate-500 items-center">
+                  <div className="flex justify-between text-slate-600 items-center gap-2">
                     <span>Reference ID</span>
-                    <span className="font-mono text-[11px] font-bold text-slate-800 bg-slate-200/60 px-2 py-0.5 rounded">
+                    <span className="font-mono text-[11px] font-bold text-slate-800 bg-slate-200/60 px-2 py-0.5 rounded truncate max-w-[180px]">
                       {selectedTxForReceipt.reference_id}
                     </span>
                   </div>
                 )}
                 {selectedTxForReceipt.source && (
-                  <div className="flex justify-between text-slate-500">
+                  <div className="flex justify-between text-slate-600">
                     <span>Source</span>
                     <span className="font-bold text-slate-800 uppercase">
                       {selectedTxForReceipt.source}
@@ -1092,22 +1073,22 @@ export const WalletPage: React.FC = () => {
                     handleCopyRef(selectedTxForReceipt.reference_id);
                   }
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Copy Ref ID</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedTxForReceipt(null)}
-                className="flex-1 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-emerald-glow transition-all cursor-pointer"
+                className="min-h-[44px] md:min-h-0 flex-1 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-emerald-glow transition-all cursor-pointer"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

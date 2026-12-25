@@ -17,7 +17,7 @@ export const LiveClock: React.FC = memo(() => {
   }, []);
 
   return (
-    <div className="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+    <div className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
       Live Clock: {currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
     </div>
   );
@@ -70,11 +70,11 @@ const PitchCard: React.FC<PitchCardProps> = memo(({
             >
               {turf.sport_type || "Sports"}
             </span>
-            <h4 className={`font-black text-base ${activeBooking ? "text-white" : "text-slate-900"}`}>
+            <h3 className={`font-black text-base ${activeBooking ? "text-white" : "text-slate-900"}`}>
               {turf.name}
-            </h4>
+            </h3>
           </div>
-          <p className={`text-[11px] mt-0.5 ${activeBooking ? "text-emerald-200" : "text-slate-500"}`}>
+          <p className={`text-[11px] mt-0.5 ${activeBooking ? "text-emerald-200" : "text-slate-600"}`}>
             {turf.surface_spec || "50mm Pro FIFA Certified"} • {turf.dimensions || "5v5 / 7v7"}
           </p>
         </div>
@@ -94,7 +94,7 @@ const PitchCard: React.FC<PitchCardProps> = memo(({
               <span>IN PLAY</span>
             </span>
           ) : (
-            <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">
               {nextBooking ? "READY" : "OPEN"}
             </span>
           )}
@@ -146,10 +146,10 @@ const PitchCard: React.FC<PitchCardProps> = memo(({
       ) : nextBooking ? (
         <div className="py-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
               Next Squad Up
             </span>
-            <span className="text-[11px] font-bold text-[#059669]">
+            <span className="text-[11px] font-bold text-[#047857]">
               {formatRelativeTime(nextBooking.date, nextBooking.start_time)}
             </span>
           </div>
@@ -157,19 +157,19 @@ const PitchCard: React.FC<PitchCardProps> = memo(({
             <p className="text-sm font-bold text-slate-900">
               {nextBooking.customer_details?.full_name || "Guest"}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               {formatTime12h(nextBooking.start_time)} - {formatTime12h(nextBooking.end_time)} • #{nextBooking.booking_id}
             </p>
           </div>
           {Number(nextBooking.balance_due) > 0 && (
-            <div className="text-[11px] text-amber-600 font-bold bg-amber-50 px-2 py-1 rounded-lg">
+            <div className="text-[11px] text-amber-800 font-bold bg-amber-50 px-2 py-1 rounded-lg">
               Pending Collection: ₹{Number(nextBooking.balance_due).toLocaleString("en-IN")}
             </div>
           )}
         </div>
       ) : (
-        <div className="py-6 text-center text-slate-400 text-xs">
-          <Clock className="w-6 h-6 mx-auto mb-1 opacity-50" />
+        <div className="py-6 text-center text-slate-600 text-xs">
+          <Clock className="w-6 h-6 mx-auto mb-1 opacity-60" aria-hidden="true" />
           <p>Pitch is vacant for this hour</p>
         </div>
       )}
@@ -178,26 +178,27 @@ const PitchCard: React.FC<PitchCardProps> = memo(({
       <div className="pt-2 border-t border-slate-100/10 flex items-center justify-between gap-2">
         {nextBooking ? (
           <button
+            type="button"
             onClick={() => {
               if (onSelectBookingForScan) {
                 onSelectBookingForScan(nextBooking.booking_id);
               }
             }}
-            className={`w-full py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 transition ${
+            className={`w-full py-2 px-3 min-h-[44px] md:min-h-0 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 transition cursor-pointer ${
               activeBooking
                 ? "bg-white/10 hover:bg-white/20 text-white"
-                : "bg-[#059669] hover:bg-[#047857] text-white shadow-sm"
+                : "bg-[#047857] hover:bg-[#065F46] text-white shadow-sm"
             }`}
           >
-            <QrCode className="w-3.5 h-3.5" />
+            <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Fast Check-In #{nextBooking.booking_id}</span>
           </button>
         ) : (
           <Link
             to="/staff/walk-in"
-            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#059669] text-slate-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition"
+            className="w-full py-2 px-3 min-h-[44px] md:min-h-0 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#047857] text-slate-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition"
           >
-            <Zap className="w-3.5 h-3.5" />
+            <Zap className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Book Walk-In Slot</span>
           </Link>
         )}
@@ -232,12 +233,12 @@ export const PitchStatusRadar: React.FC<PitchStatusRadarProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center space-x-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
-          <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider">
+          <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" aria-hidden="true" />
+          <h2 className="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider">
             Live Turf Radar & Pitch Status
-          </h3>
+          </h2>
         </div>
         <LiveClock />
       </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Calendar,
   Clock,
@@ -55,6 +55,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const baseId = useId();
 
   // Fetch turfs
   useEffect(() => {
@@ -201,32 +202,34 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         )}
 
         {successMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#059669] rounded-xl flex items-center space-x-2 font-bold">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#047857] rounded-xl flex items-center space-x-2 font-bold">
+            <CheckCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {/* Booking Type Switcher */}
-        <div className="flex bg-slate-100 p-1 rounded-2xl">
+        <div className="flex flex-col sm:flex-row bg-slate-100 p-1 rounded-2xl gap-1">
           <button
             type="button"
+            aria-pressed={bookingType === "WALK_IN"}
             onClick={() => setBookingType("WALK_IN")}
-            className={`flex-1 py-2 rounded-xl font-bold transition cursor-pointer ${
+            className={`flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-xl font-bold transition cursor-pointer ${
               bookingType === "WALK_IN"
-                ? "bg-[#059669] text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#047857] text-white shadow-sm"
+                : "text-slate-700 hover:text-slate-900"
             }`}
           >
             Walk-in (Counter Cash / Spot UPI)
           </button>
           <button
             type="button"
+            aria-pressed={bookingType === "REGULAR"}
             onClick={() => setBookingType("REGULAR")}
-            className={`flex-1 py-2 rounded-xl font-bold transition cursor-pointer ${
+            className={`flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-xl font-bold transition cursor-pointer ${
               bookingType === "REGULAR"
-                ? "bg-[#059669] text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#047857] text-white shadow-sm"
+                : "text-slate-700 hover:text-slate-900"
             }`}
           >
             Admin Reservation (Phone / Online)
@@ -236,13 +239,14 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         {/* Facility & Date Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">
+            <label htmlFor={`${baseId}-turf`} className="block font-bold text-slate-700 mb-1">
               Arena Pitch
             </label>
             <select
+              id={`${baseId}-turf`}
               value={selectedTurfId}
               onChange={(e) => setSelectedTurfId(Number(e.target.value))}
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-semibold text-slate-900 outline-none focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             >
               {turfs.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -253,24 +257,25 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">
+            <label htmlFor={`${baseId}-date`} className="block font-bold text-slate-700 mb-1">
               Match Date
             </label>
             <input
+              id={`${baseId}-date`}
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-semibold text-slate-900 outline-none focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             />
           </div>
         </div>
 
         {/* Slot Selector */}
         <div>
-          <label className="block font-bold text-slate-700 mb-1.5">
+          <span className="block font-bold text-slate-700 mb-1.5">
             Available Time Slots ({availableSlots.filter((s) => s.is_available).length} free)
-          </label>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-40 overflow-y-auto p-1">
+          </span>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-44 overflow-y-auto p-1">
             {availableSlots.map((slot) => {
               const isSelected = selectedSlotIds.includes(slot.id);
               const isAvailable = slot.is_available;
@@ -280,16 +285,17 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                   key={slot.id}
                   type="button"
                   disabled={!isAvailable}
+                  aria-pressed={isSelected}
                   onClick={() => toggleSlot(slot.id)}
                   title={isOngoing ? "In Session" : isAvailable ? "Available" : "Unavailable / Past"}
-                  className={`p-2 rounded-xl text-center font-bold text-[11px] transition ${
+                  className={`min-h-[44px] md:min-h-0 p-2 rounded-xl text-center font-bold text-[11px] transition ${
                     isSelected
-                      ? "bg-[#059669] text-white shadow-sm cursor-pointer"
+                      ? "bg-[#047857] text-white shadow-sm cursor-pointer"
                       : isAvailable
                       ? "bg-[#F8FAFC] hover:bg-slate-100 text-slate-800 border border-slate-200 cursor-pointer"
                       : isOngoing
-                      ? "bg-amber-50 text-amber-800 border border-amber-200 cursor-not-allowed"
-                      : "bg-slate-100 text-slate-400 border border-slate-100 cursor-not-allowed line-through"
+                      ? "bg-amber-50 text-amber-900 border border-amber-200 cursor-not-allowed"
+                      : "bg-slate-100 text-slate-500 border border-slate-100 cursor-not-allowed line-through"
                   }`}
                 >
                   {slot.start_time.slice(0, 5)}
@@ -301,35 +307,37 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
 
         {/* Customer Information */}
         <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-3">
-          <span className="font-extrabold text-[10px] uppercase text-slate-400 block tracking-wider">
+          <span className="font-extrabold text-[10px] uppercase text-slate-600 block tracking-wider">
             Player / Captain Information
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label htmlFor={`${baseId}-name`} className="block font-bold text-slate-700 mb-1">
                 Player / Team Name *
               </label>
               <input
+                id={`${baseId}-name`}
                 type="text"
                 required
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g. Rahul Sharma / Red Dragons FC"
-                className="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-slate-900 outline-none focus:border-[#059669]"
+                className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label htmlFor={`${baseId}-phone`} className="block font-bold text-slate-700 mb-1">
                 Phone Number *
               </label>
               <input
+                id={`${baseId}-phone`}
                 type="tel"
                 required
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="e.g. 9876543210"
-                className="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-slate-900 outline-none focus:border-[#059669]"
+                className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
               />
             </div>
           </div>
@@ -339,22 +347,23 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         {priceData && (
           <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+              <span className="text-[10px] font-bold uppercase text-emerald-900 block">
                 Calculated Total ({selectedSlotIds.length} Slots)
               </span>
-              <p className="text-2xl font-black text-[#059669]">
+              <p className="text-2xl font-black text-[#047857]">
                 ₹{priceData.final_amount}
               </p>
-              <span className="text-[10px] text-emerald-700 font-semibold">
+              <span className="text-[10px] text-emerald-800 font-semibold">
                 Slot Rate: ₹{priceData.subtotal}
               </span>
             </div>
 
             <div className="flex items-center space-x-2">
               <select
+                aria-label="Payment Method"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
-                className="px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                className="min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-slate-800"
               >
                 <option value="CASH">Cash on Counter</option>
                 <option value="UPI">Spot UPI / QR</option>
@@ -365,15 +374,16 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         )}
 
         <div>
-          <label className="block font-bold text-slate-700 mb-1">
+          <label htmlFor={`${baseId}-notes`} className="block font-bold text-slate-700 mb-1">
             Internal Operations Note
           </label>
           <input
+            id={`${baseId}-notes`}
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Needs referee / tournament warmup / corporate booking..."
-            className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:border-[#059669]"
+            className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-[#047857]"
           />
         </div>
 

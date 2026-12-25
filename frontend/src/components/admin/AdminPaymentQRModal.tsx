@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   QrCode,
   Copy,
@@ -30,6 +30,63 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [isBrightMode, setIsBrightMode] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const previousActiveRef = useRef<HTMLElement | null>(null);
+
+  // Fullscreen Floodlight dialog focus trap, Escape, and body scroll lock
+  useEffect(() => {
+    if (!isFullscreen || !isOpen) return;
+
+    previousActiveRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const FOCUSABLE =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setIsFullscreen(false);
+        return;
+      }
+      if (e.key === "Tab" && fullscreenRef.current) {
+        const els = fullscreenRef.current.querySelectorAll<HTMLElement>(FOCUSABLE);
+        if (els.length === 0) {
+          e.preventDefault();
+          fullscreenRef.current.focus();
+          return;
+        }
+        const first = els[0];
+        const last = els[els.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || document.activeElement === fullscreenRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    const timer = setTimeout(() => {
+      if (fullscreenRef.current) {
+        const firstBtn = fullscreenRef.current.querySelector<HTMLElement>(FOCUSABLE);
+        if (firstBtn) firstBtn.focus();
+        else fullscreenRef.current.focus();
+      }
+    }, 30);
+
+    return () => {
+      clearTimeout(timer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      previousActiveRef.current?.focus?.();
+    };
+  }, [isFullscreen, isOpen]);
 
   // Keep screen awake while displaying QR to customer
   useEffect(() => {
@@ -77,36 +134,45 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
   // Fullscreen Floodlight Mode (Edge-to-edge max brightness on mobile)
   if (isFullscreen && isOpen) {
     return (
-      <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-between p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 select-none">
+      <div
+        ref={fullscreenRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Full-Screen Offline Counter UPI QR"
+        className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-between p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 select-none outline-none overflow-y-auto overscroll-contain"
+      >
         {/* Fullscreen Header */}
-        <div className="w-full flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center space-x-2">
-            <span className="p-1.5 rounded-xl bg-emerald-50 text-[#059669]">
+        <div className="w-full flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
+          <div className="flex items-center space-x-2 min-w-0">
+            <span className="p-1.5 rounded-xl bg-emerald-50 text-[#047857] shrink-0" aria-hidden="true">
               <QrCode className="w-5 h-5" />
             </span>
-            <div className="text-left">
-              <span className="text-xs font-black text-slate-900 block">Offline Counter UPI</span>
-              <span className="text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider">
+            <div className="text-left min-w-0">
+              <h2 className="text-xs font-black text-slate-900 block truncate">Offline Counter UPI</h2>
+              <span className="text-[10px] text-[#047857] font-extrabold uppercase tracking-wider">
                 Full-Screen Max Brightness Mode
               </span>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsFullscreen(false)}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
               title="Exit Fullscreen"
+              aria-label="Exit Fullscreen"
             >
-              <Minimize2 className="w-4 h-4" />
+              <Minimize2 className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
               title="Close Modal"
+              aria-label="Close Modal"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -122,25 +188,25 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
           </div>
           <div className="mt-3 text-center">
             <span className="text-xs font-black text-slate-900">
-              Payee: <strong className="text-[#059669]">{payeeName}</strong> • {upiId}
+              Payee: <strong className="text-[#047857]">{payeeName}</strong> • {upiId}
             </span>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="w-full max-w-sm flex items-center justify-center gap-3 pt-2">
+        <div className="w-full max-w-sm flex items-center justify-center gap-3 pt-2 pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             onClick={handleCopyUPI}
-            className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
+            className="flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#059669]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{copied ? "Copied UPI ID" : "Copy UPI ID"}</span>
           </button>
           <button
             type="button"
             onClick={() => setIsFullscreen(false)}
-            className="py-2 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition cursor-pointer"
+            className="min-h-[44px] md:min-h-0 py-2 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold transition cursor-pointer"
           >
             Done
           </button>
@@ -150,37 +216,39 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="md">
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="md" ariaLabel="Offline Counter UPI Payment">
       <div className={`space-y-3 sm:space-y-4 text-center transition-all ${isBrightMode ? "bg-white" : ""}`}>
         {/* Header Controls */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div className="flex items-center space-x-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-[#059669]">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
+          <div className="flex items-center space-x-2 min-w-0">
+            <span className="p-1.5 rounded-lg bg-emerald-50 text-[#047857] shrink-0" aria-hidden="true">
               <QrCode className="w-5 h-5" />
             </span>
-            <div className="text-left">
-              <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+            <div className="text-left min-w-0">
+              <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
                 Offline Counter UPI Payment
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">
+              </h2>
+              <p className="text-[11px] text-slate-600 font-medium">
                 Admin Offline Payment Gateway • Scan &amp; Pay
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-1.5">
+          <div className="flex items-center space-x-1.5 shrink-0">
             {/* Brightness Booster Toggle */}
             <button
               type="button"
               onClick={() => setIsBrightMode(!isBrightMode)}
-              className={`p-1.5 rounded-xl border text-xs font-bold transition flex items-center space-x-1 cursor-pointer ${
+              aria-pressed={isBrightMode}
+              aria-label={isBrightMode ? "Disable High Brightness" : "Enable High Brightness"}
+              className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer ${
                 isBrightMode
-                  ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs"
-                  : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                  ? "bg-amber-50 text-amber-900 border-amber-300 shadow-2xs"
+                  : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
               }`}
               title={isBrightMode ? "High Brightness active" : "Enable High Brightness"}
             >
-              <Sun className={`w-3.5 h-3.5 ${isBrightMode ? "text-amber-500 fill-amber-500" : ""}`} />
+              <Sun className={`w-3.5 h-3.5 ${isBrightMode ? "text-amber-600 fill-amber-500" : ""}`} aria-hidden="true" />
               <span className="text-[10px] hidden sm:inline">Bright</span>
             </button>
 
@@ -188,10 +256,11 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
               title="Expand QR to Full-Screen"
+              aria-label="Expand QR to Full-Screen"
             >
-              <Maximize2 className="w-3.5 h-3.5" />
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -215,25 +284,25 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
           {/* Payee Info Details */}
           <div className="pt-2 space-y-1.5">
             <div className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
-              Payee: <span className="text-[#059669] font-black">{payeeName}</span>
+              Payee: <span className="text-[#047857] font-black">{payeeName}</span>
             </div>
 
             {/* UPI ID Copy Pill */}
             <button
               type="button"
               onClick={handleCopyUPI}
-              className="w-full inline-flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 text-xs font-mono font-bold text-slate-800 transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 inline-flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 text-xs font-mono font-bold text-slate-800 transition cursor-pointer"
               title="Click to copy UPI ID"
             >
               <span className="truncate">{upiId}</span>
               {copied ? (
-                <span className="inline-flex items-center gap-1 text-[#059669] text-[10px] shrink-0 font-sans font-bold">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <span className="inline-flex items-center gap-1 text-[#047857] text-[10px] shrink-0 font-sans font-bold">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
                   Copied
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-slate-400 hover:text-[#059669] text-[10px] shrink-0 font-sans font-bold">
-                  <Copy className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 text-slate-600 hover:text-[#047857] text-[10px] shrink-0 font-sans font-bold">
+                  <Copy className="w-3 h-3" aria-hidden="true" />
                   Copy
                 </span>
               )}
@@ -242,23 +311,23 @@ export const AdminPaymentQRModal: React.FC<AdminPaymentQRModalProps> = ({
         </div>
 
         {/* Accepted UPI Apps Banner */}
-        <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-0.5">
-          <span className="font-bold text-slate-700 block text-[11px]">
+        <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-700 space-y-0.5">
+          <span className="font-bold text-slate-800 block text-[11px]">
             Scan and pay using any UPI application:
           </span>
-          <p className="text-[10px] text-slate-500 font-medium">
+          <p className="text-[10px] text-slate-600 font-medium">
             Google Pay • PhonePe • Paytm • BHIM • super.money • Cred
           </p>
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <button
             type="button"
             onClick={() => setIsFullscreen(true)}
-            className="flex items-center space-x-1.5 text-xs font-bold text-[#059669] hover:underline cursor-pointer"
+            className="min-h-[44px] md:min-h-0 flex items-center space-x-1.5 text-xs font-bold text-[#047857] hover:underline cursor-pointer"
           >
-            <Maximize2 className="w-3.5 h-3.5" />
+            <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Full-Screen Max</span>
           </button>
 

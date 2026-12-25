@@ -46,7 +46,9 @@ export const PwaInstallPrompt: React.FC = () => {
   const [isLocationDismissed, setIsLocationDismissed] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    return typeof window !== "undefined" ? window.innerWidth < 640 : false;
+  });
 
   useEffect(() => {
     // Detect standalone / already installed
@@ -169,72 +171,77 @@ export const PwaInstallPrompt: React.FC = () => {
   return (
     <>
       {/* Floating Top-Right Quick Action Pill (Compact, Clean, Human-Designed) */}
-      <div className="fixed top-[76px] sm:top-[88px] right-3 sm:right-6 z-40 flex items-center pointer-events-none">
+      <aside
+        aria-label="Quick venue actions"
+        className="fixed top-[72px] sm:top-[88px] right-3 sm:right-6 z-40 flex items-center justify-end max-w-[calc(100vw-1.5rem)] pointer-events-none"
+      >
         {isCollapsed ? (
           <button
             type="button"
             onClick={() => setIsCollapsed(false)}
-            className="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.08)] rounded-full px-2.5 py-1.5 transition-all hover:shadow-md hover:scale-105 active:scale-95 cursor-pointer group"
+            aria-label="Expand quick actions"
+            className="pointer-events-auto flex items-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.08)] rounded-full px-3 py-1.5 transition-all hover:shadow-md hover:scale-105 active:scale-95 cursor-pointer group"
             title="Expand quick actions"
           >
-            <ChevronLeft className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#059669] transition-colors" />
-            <MapPin className="w-3.5 h-3.5 text-[#059669]" />
-            <Phone className="w-3.5 h-3.5 text-[#059669]" />
-            <Smartphone className="w-3.5 h-3.5 text-[#059669]" />
+            <ChevronLeft className="w-3.5 h-3.5 text-slate-600 group-hover:text-[#047857] transition-colors" aria-hidden="true" />
+            <MapPin className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
+            <Phone className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
+            <Smartphone className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
           </button>
         ) : (
-          <div className="pointer-events-auto flex items-center bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.08)] rounded-full px-3 py-1.5 gap-2 transition-all hover:shadow-lg group">
+          <div className="pointer-events-auto flex flex-wrap sm:flex-nowrap items-center justify-end bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.08)] rounded-2xl sm:rounded-full px-2.5 sm:px-3 py-1.5 gap-1.5 sm:gap-2 transition-all hover:shadow-lg group max-w-full">
             {/* Location Action */}
             <button
               type="button"
               onClick={() => setIsLocationModalOpen(true)}
-              className="flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#059669] transition cursor-pointer px-1 py-0.5 rounded-full hover:bg-slate-50"
+              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 hover:text-[#047857] transition cursor-pointer px-2 sm:px-1 py-0.5 rounded-full hover:bg-slate-50"
               title="View ground location & directions"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#059669]" />
+              <MapPin className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Directions</span>
             </button>
 
             {/* Divider */}
-            <span className="w-px h-3.5 bg-slate-200" />
+            <span className="hidden sm:inline-block w-px h-3.5 bg-slate-200" aria-hidden="true" />
 
             {/* Direct Call Action */}
             <a
               href={`tel:${(company.phone || "+919361989494").replace(/[^\d+]/g, "")}`}
-              className="flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#059669] transition cursor-pointer px-1 py-0.5 rounded-full hover:bg-slate-50"
+              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 hover:text-[#047857] transition cursor-pointer px-2 sm:px-1 py-0.5 rounded-full hover:bg-slate-50"
               title={`Call Friends Turf (${company.phone || "+91 93619 89494"})`}
             >
-              <Phone className="w-3.5 h-3.5 text-[#059669]" />
+              <Phone className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Call</span>
             </a>
 
             {/* Divider */}
-            <span className="w-px h-3.5 bg-slate-200" />
+            <span className="hidden sm:inline-block w-px h-3.5 bg-slate-200" aria-hidden="true" />
 
             {/* PWA Install Action */}
             <button
               type="button"
               onClick={handleInstallClick}
-              className="flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#059669] transition cursor-pointer px-1 py-0.5 rounded-full hover:bg-slate-50"
+              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 hover:text-[#047857] transition cursor-pointer px-2 sm:px-1 py-0.5 rounded-full hover:bg-slate-50"
               title="Install Friends Turf app on your phone"
             >
-              <Smartphone className="w-3.5 h-3.5 text-[#059669]" />
+              <Smartphone className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Install App</span>
             </button>
 
             {/* Minimize / Collapse Button */}
-            <span className="w-px h-3.5 bg-slate-200" />
+            <span className="hidden sm:inline-block w-px h-3.5 bg-slate-200" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setIsCollapsed(true)}
-              className="p-1 text-slate-400 hover:text-slate-700 transition rounded-full hover:bg-slate-100 cursor-pointer"
+              aria-label="Minimize quick actions"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-1 flex items-center justify-center text-slate-600 hover:text-slate-900 transition rounded-full hover:bg-slate-100 cursor-pointer"
               title="Minimize quick actions"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
-      </div>
+      </aside>
 
       {/* Global Interactive Location Modal */}
       <LocationModal
@@ -248,14 +255,14 @@ export const PwaInstallPrompt: React.FC = () => {
         onClose={() => setShowInstructions(false)}
         title={
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center">
-              <Download className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
+              <Download className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900 leading-tight">
+              <h2 className="text-base font-black text-slate-900 leading-tight">
                 Install Friends Turf on Your Phone
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">
+              </h2>
+              <p className="text-[11px] text-slate-600 font-medium">
                 Add to your home screen for lightning-fast 1-tap bookings
               </p>
             </div>

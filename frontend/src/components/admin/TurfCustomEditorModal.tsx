@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import {
   X,
   Sparkles,
@@ -72,6 +72,68 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const titleId = useId();
+  const baseId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const previousActiveRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previousActiveRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const FOCUSABLE =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const els = modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE);
+        if (els.length === 0) {
+          e.preventDefault();
+          modalRef.current.focus();
+          return;
+        }
+        const first = els[0];
+        const last = els[els.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || document.activeElement === modalRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    const timer = setTimeout(() => {
+      if (modalRef.current && !modalRef.current.contains(document.activeElement)) {
+        const first = modalRef.current.querySelector<HTMLElement>(FOCUSABLE);
+        if (first) first.focus();
+        else modalRef.current.focus();
+      }
+    }, 50);
+
+    return () => {
+      clearTimeout(timer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      previousActiveRef.current?.focus?.();
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (turf) {
@@ -206,19 +268,30 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/70 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      onClick={onClose}
+    >
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] sm:max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200 outline-none"
+      >
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-slate-900 via-slate-900 to-[#047857] text-white flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-slate-900 via-slate-900 to-[#047857] text-white flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0" aria-hidden="true">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
+            <div className="min-w-0">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">
                 {turf ? "TURF VENUE CUSTOMIZER" : "NEW ARENA CREATOR"}
               </span>
-              <h2 className="text-xl font-black text-white tracking-tight">
+              <h2 id={titleId} className="text-lg sm:text-xl font-black text-white tracking-tight truncate">
                 {turf ? turf.name : "Register New Turf Arena"}
               </h2>
             </div>
@@ -227,14 +300,19 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all cursor-pointer"
+            aria-label="Close turf editor"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tab Navigation Strip */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-6 overflow-x-auto no-scrollbar">
+        <div
+          role="tablist"
+          aria-label="Turf editor sections"
+          className="flex border-b border-slate-200 bg-slate-50 px-3 sm:px-6 overflow-x-auto no-scrollbar shrink-0"
+        >
           {[
             { id: "general", label: "General & Branding", icon: Layers },
             { id: "media", label: `Photos & Media (${formData.images.length})`, icon: ImageIcon },
@@ -249,14 +327,16 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center space-x-2 py-3.5 px-4 text-xs font-bold border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+                className={`min-h-[44px] flex items-center space-x-2 py-3 px-3 sm:px-4 text-xs font-bold border-b-2 whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? "border-[#059669] text-[#059669] bg-white shadow-xs"
+                    ? "border-[#047857] text-[#047857] bg-white shadow-xs"
                     : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/50"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#059669]" : "text-slate-400"}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#047857]" : "text-slate-500"}`} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -264,17 +344,17 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[68vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-6 overflow-y-auto overscroll-contain flex-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {errorMsg && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#059669] text-xs font-bold flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669]" />
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-bold flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#047857]" aria-hidden="true" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -284,40 +364,43 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Pitch / Arena Name <span className="text-rose-500">*</span>
+                  <label htmlFor={`${baseId}-name`} className="block text-xs font-bold text-slate-800">
+                    Pitch / Arena Name <span className="text-rose-600">*</span>
                   </label>
                   <input
+                    id={`${baseId}-name`}
                     type="text"
                     required
                     placeholder="e.g. Pitch 1 — Champions Arena"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">
+                  <label htmlFor={`${baseId}-slug`} className="block text-xs font-bold text-slate-800">
                     Slug / URL Identifier
                   </label>
                   <input
+                    id={`${baseId}-slug`}
                     type="text"
                     placeholder="e.g. champions-arena (auto-generated if blank)"
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Sport Discipline</label>
+                  <label htmlFor={`${baseId}-sport`} className="block text-xs font-bold text-slate-800">Sport Discipline</label>
                   <select
+                    id={`${baseId}-sport`}
                     value={formData.sport_type}
                     onChange={(e) => setFormData({ ...formData, sport_type: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden cursor-pointer"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857] cursor-pointer"
                   >
                     <option value="FOOTBALL">Football (7v7 / 9v9 / 5v5)</option>
                     <option value="CRICKET">Box Cricket</option>
@@ -329,50 +412,53 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Standard Hourly Rate (₹) <span className="text-rose-500">*</span>
+                  <label htmlFor={`${baseId}-price`} className="block text-xs font-bold text-slate-800">
+                    Standard Hourly Rate (₹) <span className="text-rose-600">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-2.5 text-xs font-bold text-slate-400">₹</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500" aria-hidden="true">₹</span>
                     <input
+                      id={`${baseId}-price`}
                       type="number"
                       required
                       min="0"
                       step="any"
                       value={formData.base_price}
                       onChange={(e) => setFormData({ ...formData, base_price: e.target.value })}
-                      className="w-full pl-8 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                      className="w-full min-h-[44px] md:min-h-0 pl-8 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Operational Status</label>
-                  <div className="flex items-center space-x-2 pt-2">
-                    <label className="relative inline-flex items-center cursor-pointer">
+                  <span className="block text-xs font-bold text-slate-800">Operational Status</span>
+                  <div className="flex items-center space-x-2 pt-1">
+                    <label htmlFor={`${baseId}-active`} className="relative inline-flex items-center min-h-[44px] md:min-h-0 gap-2.5 cursor-pointer">
                       <input
+                        id={`${baseId}-active`}
                         type="checkbox"
                         checked={formData.is_active}
                         onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#059669]"></div>
+                      <div className="w-11 h-6 bg-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-[#047857] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[11px] md:after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#047857]" />
+                      <span className="text-xs font-bold text-slate-700">
+                        {formData.is_active ? "● Open for Booking" : "○ Temporarily Closed"}
+                      </span>
                     </label>
-                    <span className="text-xs font-bold text-slate-700">
-                      {formData.is_active ? "● Open for Booking" : "○ Temporarily Closed"}
-                    </span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-800">Pitch Description & Highlights</label>
+                <label htmlFor={`${baseId}-desc`} className="block text-xs font-bold text-slate-800">Pitch Description &amp; Highlights</label>
                 <textarea
+                  id={`${baseId}-desc`}
                   rows={3}
                   placeholder="Describe turf shockpad grading, grass fiber quality, recommended play styles, tournament lighting..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                 />
               </div>
             </div>
@@ -392,84 +478,90 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
           {activeTab === "specs" && (
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-[#F0FDF4] border border-emerald-200 space-y-1">
-                <div className="flex items-center space-x-2 text-[#059669] font-extrabold text-xs">
-                  <ShieldCheck className="w-4 h-4" />
+                <div className="flex items-center space-x-2 text-[#047857] font-extrabold text-xs">
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   <span>Quality Assurance Badges</span>
                 </div>
-                <p className="text-[11px] text-slate-600">
+                <p className="text-[11px] text-slate-700">
                   Provide detailed pitch surface specifications to inspire customer confidence and justify premium match pricing.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Turf Surface Specification</label>
+                  <label htmlFor={`${baseId}-surface`} className="block text-xs font-bold text-slate-800">Turf Surface Specification</label>
                   <input
+                    id={`${baseId}-surface`}
                     type="text"
                     placeholder="e.g. 50mm Monofilament Synthetic Turf"
                     value={formData.surface_spec}
                     onChange={(e) => setFormData({ ...formData, surface_spec: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Lighting & Floodlight Array</label>
+                  <label htmlFor={`${baseId}-lighting`} className="block text-xs font-bold text-slate-800">Lighting &amp; Floodlight Array</label>
                   <input
+                    id={`${baseId}-lighting`}
                     type="text"
                     placeholder="e.g. 400 Lux Anti-Glare Stadium LED Floodlights"
                     value={formData.lighting_spec}
                     onChange={(e) => setFormData({ ...formData, lighting_spec: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Pitch Playing Dimensions</label>
+                  <label htmlFor={`${baseId}-dims`} className="block text-xs font-bold text-slate-800">Pitch Playing Dimensions</label>
                   <input
+                    id={`${baseId}-dims`}
                     type="text"
                     placeholder="e.g. 110ft x 70ft (7v7 Standard Pitch)"
                     value={formData.dimensions}
                     onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Dugout & Tactical Amenities</label>
+                  <label htmlFor={`${baseId}-dugout`} className="block text-xs font-bold text-slate-800">Dugout &amp; Tactical Amenities</label>
                   <input
+                    id={`${baseId}-dugout`}
                     type="text"
                     placeholder="e.g. 14-Player Shaded Dugout with Tactical Boards"
                     value={formData.dugout_spec}
                     onChange={(e) => setFormData({ ...formData, dugout_spec: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Max Athlete Capacity</label>
+                  <label htmlFor={`${baseId}-capacity`} className="block text-xs font-bold text-slate-800">Max Athlete Capacity</label>
                   <input
+                    id={`${baseId}-capacity`}
                     type="number"
                     min="2"
                     max="50"
                     value={formData.capacity}
                     onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 14 })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Quality / Pro Certified Badge</label>
-                  <label className="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
+                  <span className="block text-xs font-bold text-slate-800">Quality / Pro Certified Badge</span>
+                  <label htmlFor={`${baseId}-fifa`} className="flex items-center space-x-2 min-h-[44px] md:min-h-0 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
                     <input
+                      id={`${baseId}-fifa`}
                       type="checkbox"
                       checked={formData.is_fifa_certified}
                       onChange={(e) => setFormData({ ...formData, is_fifa_certified: e.target.checked })}
-                      className="rounded text-[#059669] focus:ring-[#059669]"
+                      className="rounded text-[#047857] focus:ring-[#047857]"
                     />
                     <span className="text-xs font-bold text-slate-800">Display "Pro Quality Certified" Badge</span>
                   </label>
@@ -483,50 +575,54 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Daily Opening Time</label>
+                  <label htmlFor={`${baseId}-open`} className="block text-xs font-bold text-slate-800">Daily Opening Time</label>
                   <input
+                    id={`${baseId}-open`}
                     type="time"
                     value={formData.operating_hours_start}
                     onChange={(e) => setFormData({ ...formData, operating_hours_start: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-800">Daily Closing Time</label>
+                  <label htmlFor={`${baseId}-close`} className="block text-xs font-bold text-slate-800">Daily Closing Time</label>
                   <input
+                    id={`${baseId}-close`}
                     type="time"
                     value={formData.operating_hours_end}
                     onChange={(e) => setFormData({ ...formData, operating_hours_end: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                    className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 
                 <div className="space-y-1 sm:col-span-3">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Slot Interval Granularity & Duration Rules
-                  </label>
+                  <span className="block text-xs font-bold text-slate-800">
+                    Slot Interval Granularity &amp; Duration Rules
+                  </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <button
                       type="button"
+                      aria-pressed={formData.slot_duration_minutes === 30}
                       onClick={() => setFormData({ ...formData, slot_duration_minutes: 30 })}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`min-h-[44px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                         formData.slot_duration_minutes === 30
-                          ? "bg-emerald-50/80 border-[#059669] ring-2 ring-emerald-500/20 shadow-xs"
+                          ? "bg-emerald-50/80 border-[#047857] ring-2 ring-emerald-500/20 shadow-xs"
                           : "bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-xs font-extrabold text-slate-900 flex flex-wrap items-center gap-1.5">
                           <span>⚡ 30-Minute Flexible Mode</span>
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#059669] text-white uppercase">
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#047857] text-white uppercase">
                             Recommended
                           </span>
                         </span>
                         <div
-                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                          aria-hidden="true"
+                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                             formData.slot_duration_minutes === 30
-                              ? "border-[#059669] bg-[#059669]"
+                              ? "border-[#047857] bg-[#047857]"
                               : "border-slate-300 bg-white"
                           }`}
                         >
@@ -542,21 +638,23 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
 
                     <button
                       type="button"
+                      aria-pressed={formData.slot_duration_minutes === 60}
                       onClick={() => setFormData({ ...formData, slot_duration_minutes: 60 })}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`min-h-[44px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                         formData.slot_duration_minutes === 60
-                          ? "bg-emerald-50/80 border-[#059669] ring-2 ring-emerald-500/20 shadow-xs"
+                          ? "bg-emerald-50/80 border-[#047857] ring-2 ring-emerald-500/20 shadow-xs"
                           : "bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2 w-full">
                         <span className="text-xs font-extrabold text-slate-900">
                           ⏱️ 60-Minute Standard Mode
                         </span>
                         <div
-                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                          aria-hidden="true"
+                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                             formData.slot_duration_minutes === 60
-                              ? "border-[#059669] bg-[#059669]"
+                              ? "border-[#047857] bg-[#047857]"
                               : "border-slate-300 bg-white"
                           }`}
                         >
@@ -574,18 +672,19 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
               </div>
 
               <div className="space-y-1 pt-2">
-                <label className="block text-xs font-bold text-slate-800">
+                <label htmlFor={`${baseId}-fastfill`} className="block text-xs font-bold text-slate-800">
                   Fast-Fill Threshold (Slots Remaining)
                 </label>
                 <input
+                  id={`${baseId}-fastfill`}
                   type="number"
                   min="1"
                   max="20"
                   value={formData.fast_fill_threshold}
                   onChange={(e) => setFormData({ ...formData, fast_fill_threshold: parseInt(e.target.value) || 4 })}
-                  className="w-full max-w-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                  className="w-full max-w-xs min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                 />
-                <span className="text-[11px] text-slate-500 block">
+                <span className="text-[11px] text-slate-600 block">
                   When remaining slots for a day reach this number or lower, the "Fast Fill" badge is automatically displayed to create urgency.
                 </span>
               </div>
@@ -595,12 +694,12 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
           {/* TAB 5: Amenities & Facility Checklist */}
           {activeTab === "amenities" && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800">
+                  <span className="block text-xs font-bold text-slate-800">
                     Included Match Amenities ({formData.facility_ids.length} selected)
-                  </label>
-                  <span className="text-[11px] text-slate-500">
+                  </span>
+                  <span className="text-[11px] text-slate-600">
                     Select perks available for squads playing on this pitch.
                   </span>
                 </div>
@@ -609,29 +708,32 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
                 <div className="flex items-center space-x-2">
                   <input
                     type="text"
+                    aria-label="New amenity name"
                     placeholder="New amenity name..."
                     value={newFacilityName}
                     onChange={(e) => setNewFacilityName(e.target.value)}
-                    className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#059669]"
+                    className="min-h-[44px] md:min-h-0 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#047857]"
                   />
                   <button
                     type="button"
                     onClick={handleCreateFacility}
                     disabled={isAddingFacility || !newFacilityName.trim()}
-                    className="px-2.5 py-1 rounded-lg bg-[#059669] text-white text-xs font-bold hover:bg-[#047857] disabled:opacity-50 cursor-pointer flex items-center space-x-1"
+                    className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-bold hover:bg-[#065F46] disabled:opacity-50 cursor-pointer flex items-center space-x-1 shrink-0"
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="w-3 h-3" aria-hidden="true" />
                     <span>Add</span>
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 {facilities.map((f) => {
                   const isChecked = formData.facility_ids.includes(f.id);
                   return (
-                    <div
+                    <button
                       key={f.id}
+                      type="button"
+                      aria-pressed={isChecked}
                       onClick={() => {
                         if (isChecked) {
                           setFormData({
@@ -645,23 +747,24 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
                           });
                         }
                       }}
-                      className={`p-3 rounded-xl border flex items-center space-x-2.5 cursor-pointer transition-all ${
+                      className={`min-h-[44px] p-3 rounded-xl border flex items-center space-x-2.5 text-left cursor-pointer transition-all ${
                         isChecked
-                          ? "bg-[#ECFDF5] border-[#059669] text-[#059669]"
+                          ? "bg-[#ECFDF5] border-[#047857] text-[#047857]"
                           : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                       }`}
                     >
                       <div
-                        className={`w-5 h-5 rounded-md flex items-center justify-center text-xs transition-all ${
+                        aria-hidden="true"
+                        className={`w-5 h-5 rounded-md flex items-center justify-center text-xs transition-all shrink-0 ${
                           isChecked
-                            ? "bg-[#059669] text-white"
+                            ? "bg-[#047857] text-white"
                             : "border border-slate-300 bg-white"
                         }`}
                       >
                         {isChecked && <Check className="w-3.5 h-3.5" />}
                       </div>
                       <span className="text-xs font-bold select-none">{f.name}</span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -672,41 +775,43 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
           {activeTab === "location" && (
             <div className="space-y-4">
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-800">Campus Location Name</label>
+                <label htmlFor={`${baseId}-loc`} className="block text-xs font-bold text-slate-800">Campus Location Name</label>
                 <input
+                  id={`${baseId}-loc`}
                   type="text"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                  className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-800">Detailed Facility Address</label>
+                <label htmlFor={`${baseId}-addr`} className="block text-xs font-bold text-slate-800">Detailed Facility Address</label>
                 <textarea
+                  id={`${baseId}-addr`}
                   rows={2}
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#059669] focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#047857]"
                 />
               </div>
             </div>
           )}
 
           {/* Modal Actions Footer */}
-          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center space-x-2">
+          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {turf && onDelete && (
                 <button
                   type="button"
                   onClick={() => onDelete(turf)}
-                  className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-all flex items-center space-x-1.5 cursor-pointer"
+                  className="min-h-[44px] md:min-h-0 px-3 py-2 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-50 border border-rose-200 transition-all flex items-center space-x-1.5 cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Delete Arena</span>
                 </button>
               )}
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-600">
                 Changes update real-time booking slots and customer views instantly upon saving.
               </span>
             </div>
@@ -715,7 +820,7 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
+                className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -723,16 +828,16 @@ export const TurfCustomEditorModal: React.FC<TurfCustomEditorModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center space-x-1.5 disabled:opacity-50"
+                className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 px-6 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center space-x-1.5 disabled:opacity-50"
               >
                 {submitting ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                     <span>Saving Arena...</span>
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{turf ? "Save Changes" : "Create Pitch"}</span>
                   </>
                 )}

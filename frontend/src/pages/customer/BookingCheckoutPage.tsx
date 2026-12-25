@@ -501,10 +501,19 @@ export const BookingCheckoutPage: React.FC = () => {
   if (paymentSuccessData) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-in fade-in">
-        <div className="p-4 bg-[#ECFDF5] border border-emerald-200 rounded-2xl flex items-center justify-between text-xs font-bold text-[#059669]">
+        <div className="space-y-2 text-center sm:text-left">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857]">
+            Verified Booking Confirmation
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Booking Confirmed &amp; Active
+          </h1>
+        </div>
+
+        <div className="p-4 bg-[#ECFDF5] border border-emerald-200 rounded-2xl flex items-center justify-between text-xs font-bold text-[#047857]">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-5 h-5 text-[#059669]" />
-            <span>Payment successfully confirmed & verified! Your official match pass is active.</span>
+            <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0" aria-hidden="true" />
+            <span>Payment successfully confirmed &amp; verified! Your official match pass is active.</span>
           </div>
         </div>
 
@@ -550,18 +559,18 @@ export const BookingCheckoutPage: React.FC = () => {
         {/* Google Rate Tab / Banner */}
         <div className="bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5 text-center sm:text-left">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
-              <Star className="w-6 h-6 fill-white" />
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
+              <Star className="w-6 h-6 fill-white" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center justify-center sm:justify-start space-x-1 mb-0.5">
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
                 ))}
                 <span className="text-xs font-black text-slate-800 ml-1">4.9 / 5.0 Google Rating</span>
               </div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">Enjoyed your match booking experience?</h3>
-              <p className="text-[11px] text-slate-500">Rate Friends Turf on Google Maps to help fellow players find our FIFA-standard grounds.</p>
+              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900">Enjoyed your match booking experience?</h2>
+              <p className="text-[11px] text-slate-600">Rate Friends Turf on Google Maps to help fellow players find our FIFA-standard grounds.</p>
             </div>
           </div>
 
@@ -569,11 +578,11 @@ export const BookingCheckoutPage: React.FC = () => {
             href={companySettings.google_review_url || "https://maps.google.com/?q=Friends+Turf+Tiruppur"}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-md shadow-amber-500/20 transition flex items-center space-x-1.5 shrink-0 active:scale-95 cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-extrabold text-xs shadow-md shadow-amber-500/20 transition flex items-center space-x-1.5 shrink-0 active:scale-95 cursor-pointer"
           >
-            <Star className="w-3.5 h-3.5 fill-white" />
+            <Star className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
             <span>Rate Us on Google</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
+            <ExternalLink className="w-3.5 h-3.5 ml-0.5" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -593,27 +602,28 @@ export const BookingCheckoutPage: React.FC = () => {
   if (!state?.turf) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-6">
-        <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#059669]">
-          <Calendar className="w-8 h-8" />
+        <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#047857]">
+          <Calendar className="w-8 h-8" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full">
+          <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#047857] bg-[#ECFDF5] px-3 py-1 rounded-full">
             No Active Slot Selection
           </span>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Select Your Pitch First
-          </h2>
+          </h1>
           <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
             You don't have any reserved turf slots in this checkout session. Please choose your preferred pitch and time slot from the schedule.
           </p>
         </div>
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
+            type="button"
             onClick={() => navigate("/")}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+            className="min-h-[44px] md:min-h-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
           >
-            <span>Explore Pitches & Slots</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Explore Pitches &amp; Slots</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -647,17 +657,23 @@ export const BookingCheckoutPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Top Breadcrumb & Return to Turf */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={handleBackToPitch}
-          className="inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Back to Pitch Schedule</span>
-        </button>
-        <span className="text-xs font-semibold text-slate-400">
-          Booking Reference: FT-{new Date().getFullYear().toString().slice(-2)}-CHECKOUT
-        </span>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleBackToPitch}
+            className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Pitch Schedule</span>
+          </button>
+          <span className="text-xs font-semibold text-slate-600">
+            Booking Reference: FT-{new Date().getFullYear().toString().slice(-2)}-CHECKOUT
+          </span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Complete Your Match Booking
+        </h1>
       </div>
 
       {/* 1. 5-Minute Slot Lock Countdown Alert */}
@@ -677,9 +693,10 @@ export const BookingCheckoutPage: React.FC = () => {
                 timeLeftSeconds <= 0
                   ? "text-red-600"
                   : timeLeftSeconds < 60
-                  ? "text-amber-600 animate-spin"
-                  : "text-[#059669]"
+                  ? "text-amber-700 animate-spin"
+                  : "text-[#047857]"
               }`}
+              aria-hidden="true"
             />
           </div>
           <div>
@@ -700,27 +717,29 @@ export const BookingCheckoutPage: React.FC = () => {
           {timeLeftSeconds <= 0 ? (
             <div className="flex items-center space-x-2">
               <button
+                type="button"
                 onClick={handleRelockSlots}
                 disabled={processing}
-                className="px-3.5 py-1.5 bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-3.5 py-1.5 bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
               >
                 {processing ? "Renewing..." : "+ Renew 5-Min Hold"}
               </button>
               <button
+                type="button"
                 onClick={handleBackToPitch}
-                className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Change Slots
               </button>
             </div>
           ) : (
             <div className="text-right">
-              <span className="text-[10px] uppercase font-bold text-slate-500 block">
+              <span className="text-[10px] uppercase font-bold text-slate-600 block">
                 Time Remaining
               </span>
               <span
                 className={`text-2xl font-black font-mono tracking-tight ${
-                  timeLeftSeconds < 60 ? "text-amber-600" : "text-[#059669]"
+                  timeLeftSeconds < 60 ? "text-amber-700" : "text-[#047857]"
                 }`}
               >
                 {timerFormatted}
@@ -733,23 +752,24 @@ export const BookingCheckoutPage: React.FC = () => {
       {paymentAttemptFailed && (
         <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2.5">
           <div className="flex items-center space-x-2">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
-            <h3 className="text-sm font-black">
+            <AlertCircle className="w-5 h-5 text-amber-700 shrink-0" aria-hidden="true" />
+            <h2 className="text-sm font-black">
               {existingConfirmedBookingId ? "Match Pass Already Confirmed" : "Payment Not Completed"}
-            </h3>
+            </h2>
           </div>
-          {errorMessage && <p className="text-xs text-amber-800">{errorMessage}</p>}
+          {errorMessage && <p className="text-xs text-amber-900">{errorMessage}</p>}
           {existingConfirmedBookingId ? (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-amber-200/60 text-xs">
               <p className="text-slate-700">
                 You already hold a verified match ticket for this reservation.
               </p>
               <button
+                type="button"
                 onClick={() => navigate(`/confirmation/${existingConfirmedBookingId}`)}
-                className="px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer flex items-center space-x-1"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer flex items-center space-x-1"
               >
                 <span>View Match Pass #{existingConfirmedBookingId}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           ) : timeLeftSeconds > 0 ? (
@@ -759,9 +779,10 @@ export const BookingCheckoutPage: React.FC = () => {
                 <strong className="font-mono font-black text-amber-900 text-sm">{timerFormatted}</strong>
               </p>
               <button
+                type="button"
                 onClick={handlePayAndConfirm}
                 disabled={processing}
-                className="px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer"
               >
                 Try Again
               </button>
@@ -770,8 +791,9 @@ export const BookingCheckoutPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-200/60 text-xs">
               <p className="text-slate-700">This slot is no longer reserved for this session.</p>
               <button
+                type="button"
                 onClick={handleBackToPitch}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-sm text-xs cursor-pointer"
               >
                 Choose Another Slot
               </button>
@@ -781,8 +803,8 @@ export const BookingCheckoutPage: React.FC = () => {
       )}
 
       {statusMessage && (
-        <div className="flex items-center space-x-2.5 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-[#059669] animate-pulse">
-          <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+        <div className="flex items-center space-x-2.5 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-[#047857] animate-pulse">
+          <RefreshCw className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
           <span>{statusMessage}</span>
         </div>
       )}
@@ -792,9 +814,9 @@ export const BookingCheckoutPage: React.FC = () => {
         <div className="lg:col-span-7 space-y-3.5 sm:space-y-6">
           {/* Match Details Card */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-pitch-card p-6 space-y-4">
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-[#059669]" />
-              <span>Match Details & Pitch Ground</span>
+            <h2 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-2">
+              <ShieldCheck className="w-4 h-4 text-[#047857]" aria-hidden="true" />
+              <span>Match Details &amp; Pitch Ground</span>
             </h2>
 
             <div className="flex items-start space-x-4">
@@ -817,11 +839,11 @@ export const BookingCheckoutPage: React.FC = () => {
                 <h3 className="text-lg font-bold text-slate-900">
                   {state.turf.name}
                 </h3>
-                <p className="text-xs text-slate-500 flex items-center space-x-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                <p className="text-xs text-slate-600 flex items-center space-x-1">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                   <span>{state.turf.location}</span>
                 </p>
-                <p className="text-xs text-[#059669] font-bold">
+                <p className="text-xs text-[#047857] font-bold">
                   {new Date(actualDate).toLocaleDateString("en-US", {
                     weekday: "long",
                     day: "numeric",
@@ -838,15 +860,15 @@ export const BookingCheckoutPage: React.FC = () => {
                 <p className="text-xs font-semibold text-slate-600">
                   Reserved Match Slots:
                 </p>
-                <span className="text-[11px] font-black text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-[11px] font-black text-[#047857] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   {bookingDurationHours * 60} Mins ({state.selectedSlots?.length || 0} Slots)
                 </span>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                {state.selectedSlots?.map((slot, idx) => (
+                {state.selectedSlots?.map((slot) => (
                   <span
                     key={slot.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-xs font-bold text-[#059669]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-xs font-bold text-[#047857]"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
                     <span>{slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}</span>
@@ -862,14 +884,14 @@ export const BookingCheckoutPage: React.FC = () => {
             <div className="bg-white rounded-2xl border border-emerald-200 shadow-pitch-card p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold">
-                    <User className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold">
+                    <User className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
                     <h2 className="text-sm font-black text-slate-900">
                       Express Guest Contact
                     </h2>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-600">
                       No sign-in or password needed. Match pass will be delivered to this number.
                     </p>
                   </div>
@@ -877,7 +899,7 @@ export const BookingCheckoutPage: React.FC = () => {
                 <Link
                   to={`/login?redirect=/checkout`}
                   state={{ from: location, hasPendingBooking: true }}
-                  className="text-xs font-bold text-[#059669] hover:underline hidden sm:inline"
+                  className="text-xs font-bold text-[#047857] hover:underline hidden sm:inline"
                 >
                   Have an account? Sign In
                 </Link>
@@ -887,16 +909,17 @@ export const BookingCheckoutPage: React.FC = () => {
                 {/* Player / Team Name */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block font-bold text-slate-700">
-                      Player / Team Name <span className="text-rose-500">*</span>
+                    <label htmlFor="guest-name" className="block font-bold text-slate-700">
+                      Player / Team Name <span className="text-rose-600">*</span>
                     </label>
                     {guestTouched.name && isGuestNameValid && (
-                      <span className="text-[11px] font-bold text-[#059669] flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Valid
+                      <span className="text-[11px] font-bold text-[#047857] flex items-center gap-1">
+                        <Check className="w-3 h-3" aria-hidden="true" /> Valid
                       </span>
                     )}
                   </div>
                   <input
+                    id="guest-name"
                     type="text"
                     required
                     maxLength={50}
@@ -907,15 +930,15 @@ export const BookingCheckoutPage: React.FC = () => {
                       setGuestTouched((prev) => ({ ...prev, name: true }));
                     }}
                     onBlur={() => setGuestTouched((prev) => ({ ...prev, name: true }))}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all focus:outline-none ${
+                    className={`min-h-[44px] md:min-h-0 w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all ${
                       guestNameError
                         ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:ring-2 focus:ring-rose-400"
-                        : "border-slate-200 focus:ring-2 focus:ring-[#059669]"
+                        : "border-slate-200 focus:ring-2 focus:ring-[#047857]"
                     }`}
                   />
                   {guestNameError && (
-                    <p className="text-[11px] font-semibold text-rose-500 mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
                       {guestNameError}
                     </p>
                   )}
@@ -924,16 +947,16 @@ export const BookingCheckoutPage: React.FC = () => {
                 {/* Mobile Number with +91 Country Badge and Digit Counter */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block font-bold text-slate-700">
-                      Mobile Number <span className="text-rose-500">*</span>
+                    <label htmlFor="guest-phone" className="block font-bold text-slate-700">
+                      Mobile Number <span className="text-rose-600">*</span>
                     </label>
                     <div className="text-[11px] font-mono">
                       {isGuestPhoneValid ? (
-                        <span className="font-bold text-[#059669] flex items-center gap-1">
-                          <Check className="w-3 h-3" /> 10 digits
+                        <span className="font-bold text-[#047857] flex items-center gap-1">
+                          <Check className="w-3 h-3" aria-hidden="true" /> 10 digits
                         </span>
                       ) : (
-                        <span className={cleanGuestPhone.length > 0 ? "text-amber-600 font-semibold" : "text-slate-400"}>
+                        <span className={cleanGuestPhone.length > 0 ? "text-amber-700 font-semibold" : "text-slate-500"}>
                           {cleanGuestPhone.length}/10 digits
                         </span>
                       )}
@@ -942,12 +965,13 @@ export const BookingCheckoutPage: React.FC = () => {
                   <div className={`flex rounded-xl border transition-all overflow-hidden ${
                     guestPhoneError
                       ? "border-rose-400 focus-within:ring-2 focus-within:ring-rose-400"
-                      : "border-slate-200 focus-within:ring-2 focus-within:ring-[#059669]"
+                      : "border-slate-200 focus-within:ring-2 focus-within:ring-[#047857]"
                   }`}>
                     <div className="flex items-center px-3 bg-slate-50 border-r border-slate-200 text-xs font-bold text-slate-600 select-none">
                       +91
                     </div>
                     <input
+                      id="guest-phone"
                       type="tel"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -961,12 +985,12 @@ export const BookingCheckoutPage: React.FC = () => {
                         setGuestTouched((prev) => ({ ...prev, phone: true }));
                       }}
                       onBlur={() => setGuestTouched((prev) => ({ ...prev, phone: true }))}
-                      className="w-full px-3.5 py-2.5 text-xs font-mono font-medium focus:outline-none bg-transparent"
+                      className="min-h-[44px] md:min-h-0 w-full px-3.5 py-2.5 text-xs font-mono font-medium focus:outline-none bg-transparent"
                     />
                   </div>
                   {guestPhoneError && (
-                    <p className="text-[11px] font-semibold text-rose-500 mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
                       {guestPhoneError}
                     </p>
                   )}
@@ -975,16 +999,17 @@ export const BookingCheckoutPage: React.FC = () => {
                 {/* Email Address */}
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block font-semibold text-slate-600">
-                      Email Address <span className="text-slate-400 font-normal">(Optional, for digital receipt copy)</span>
+                    <label htmlFor="guest-email" className="block font-semibold text-slate-700">
+                      Email Address <span className="text-slate-500 font-normal">(Optional, for digital receipt copy)</span>
                     </label>
                     {guestEmail.trim() && isGuestEmailValid && (
-                      <span className="text-[11px] font-bold text-[#059669] flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Valid Email
+                      <span className="text-[11px] font-bold text-[#047857] flex items-center gap-1">
+                        <Check className="w-3 h-3" aria-hidden="true" /> Valid Email
                       </span>
                     )}
                   </div>
                   <input
+                    id="guest-email"
                     type="email"
                     placeholder="e.g. vignesh@gmail.com"
                     value={guestEmail}
@@ -999,15 +1024,15 @@ export const BookingCheckoutPage: React.FC = () => {
                         setGuestTouched((prev) => ({ ...prev, email: true }));
                       }
                     }}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all focus:outline-none ${
+                    className={`min-h-[44px] md:min-h-0 w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all ${
                       guestEmailError
                         ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:ring-2 focus:ring-rose-400"
-                        : "border-slate-200 focus:ring-2 focus:ring-[#059669]"
+                        : "border-slate-200 focus:ring-2 focus:ring-[#047857]"
                     }`}
                   />
                   {guestEmailError && (
-                    <p className="text-[11px] font-semibold text-rose-500 mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
                       {guestEmailError}
                     </p>
                   )}
@@ -1018,7 +1043,7 @@ export const BookingCheckoutPage: React.FC = () => {
                 <Link
                   to={`/login?redirect=/checkout`}
                   state={{ from: location, hasPendingBooking: true }}
-                  className="text-xs font-bold text-[#059669] hover:underline"
+                  className="min-h-[44px] inline-flex items-center text-xs font-bold text-[#047857] hover:underline"
                 >
                   Have an account? Sign In to use Turf Cash Wallet
                 </Link>
@@ -1028,30 +1053,32 @@ export const BookingCheckoutPage: React.FC = () => {
 
           {/* Payment Option Switcher (Full vs Advance) */}
           <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-pitch-card p-3 sm:p-6 space-y-2.5 sm:space-y-4">
-            <h2 className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <h2 className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">
               Choose Payment Option
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
+                aria-pressed={effectivePaymentType === "FULL"}
                 onClick={() => setPaymentType("FULL")}
-                className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`min-h-[44px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${
                   effectivePaymentType === "FULL"
-                    ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                    ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                     : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                 }`}
               >
                 <div className="flex items-center justify-between mb-0.5 sm:mb-1">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#059669]">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#047857]">
                     100% Full Payment
                   </span>
                   <CheckCircle2
-                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${effectivePaymentType === "FULL" ? "text-[#059669]" : "text-slate-400"}`}
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${effectivePaymentType === "FULL" ? "text-[#047857]" : "text-slate-500"}`}
+                    aria-hidden="true"
                   />
                 </div>
                 <p className="text-sm sm:text-base font-black text-slate-900">Pay Full Amount</p>
-                <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none">
+                <p className="text-[10.5px] sm:text-[11px] text-slate-600 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none">
                   Zero balance due at venue. Instant QR pass activation.
                 </p>
               </button>
@@ -1060,27 +1087,29 @@ export const BookingCheckoutPage: React.FC = () => {
                 <div
                   className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all ${
                     effectivePaymentType === "PARTIAL"
-                      ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                      ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                       : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <button
                     type="button"
+                    aria-pressed={effectivePaymentType === "PARTIAL"}
                     onClick={() => setPaymentType("PARTIAL")}
-                    className="w-full text-left cursor-pointer"
+                    className="min-h-[44px] w-full text-left cursor-pointer"
                   >
                     <div className="flex items-center justify-between mb-0.5 sm:mb-1">
-                      <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#059669]">
+                      <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#047857]">
                         Pay Advance (Min ₹{minimumAdvance})
                       </span>
                       <CheckCircle2
-                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${effectivePaymentType === "PARTIAL" ? "text-[#059669]" : "text-slate-400"}`}
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${effectivePaymentType === "PARTIAL" ? "text-[#047857]" : "text-slate-500"}`}
+                        aria-hidden="true"
                       />
                     </div>
                     <p className="text-sm sm:text-base font-black text-slate-900">
                       Pay ₹{amountToCharge} Advance
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-600 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none">
                       {bookingDurationHours}h × ₹{hourlyAdvanceRate}/hr = ₹{minimumAdvance} minimum advance. Settle remaining ₹{Math.max(0, finalPayable - amountToCharge)} balance at venue reception.
                     </p>
                   </button>
@@ -1089,13 +1118,16 @@ export const BookingCheckoutPage: React.FC = () => {
                   {effectivePaymentType === "PARTIAL" && (
                     <div className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-emerald-200/60 space-y-1.5 sm:space-y-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-700 text-[11px] sm:text-xs">Want to pay more advance?</span>
-                        <span className="text-[10px] text-slate-500">Min: ₹{minimumAdvance} | Max: ₹{finalPayable}</span>
+                        <label htmlFor="custom-advance-amount" className="font-bold text-slate-700 text-[11px] sm:text-xs">
+                          Want to pay more advance?
+                        </label>
+                        <span className="text-[10px] text-slate-600">Min: ₹{minimumAdvance} | Max: ₹{finalPayable}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <div className="relative flex-1">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">₹</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600">₹</span>
                           <input
+                            id="custom-advance-amount"
                             type="number"
                             min={minimumAdvance}
                             max={finalPayable}
@@ -1103,21 +1135,21 @@ export const BookingCheckoutPage: React.FC = () => {
                             placeholder={String(minimumAdvance)}
                             value={customAdvanceInput}
                             onChange={(e) => setCustomAdvanceInput(e.target.value)}
-                            className="w-full pl-7 pr-3 py-1 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 outline-none focus:border-[#059669]"
+                            className="min-h-[44px] md:min-h-0 w-full pl-7 pr-3 py-1 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:border-[#047857]"
                           />
                         </div>
                         {customAdvanceInput && (
                           <button
                             type="button"
                             onClick={() => setCustomAdvanceInput("")}
-                            className="text-[10px] font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                            className="min-h-[44px] md:min-h-0 px-2 text-[10px] font-bold text-slate-600 hover:text-slate-900 underline cursor-pointer"
                           >
                             Reset
                           </button>
                         )}
                       </div>
                       {parsedCustomAdvance !== null && parsedCustomAdvance < minimumAdvance && (
-                        <p className="text-[10px] text-red-600 font-semibold">
+                        <p className="text-[10px] text-red-700 font-semibold">
                           Advance cannot be less than minimum ₹{minimumAdvance} (₹{hourlyAdvanceRate}/hr).
                         </p>
                       )}
@@ -1130,10 +1162,10 @@ export const BookingCheckoutPage: React.FC = () => {
 
           {/* Payment Method Switcher (Razorpay vs Turf Cash Wallet) */}
           <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-pitch-card p-3 sm:p-6 space-y-2.5 sm:space-y-4">
-            <h2 className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+            <h2 className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
               <span>Payment Method</span>
-              <span className="flex items-center space-x-1 text-[#059669] text-[10px] sm:text-[11px]">
-                <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span className="flex items-center space-x-1 text-[#047857] text-[10px] sm:text-[11px]">
+                <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
                 <span>256-Bit SSL Encrypted</span>
               </span>
             </h2>
@@ -1142,21 +1174,22 @@ export const BookingCheckoutPage: React.FC = () => {
               {/* Option 1: Razorpay */}
               <button
                 type="button"
+                aria-pressed={paymentMethod === "RAZORPAY"}
                 onClick={() => {
                   if (onlinePaymentsEnabled) setPaymentMethod("RAZORPAY");
                 }}
                 disabled={!onlinePaymentsEnabled}
-                className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all min-w-0 overflow-hidden ${
+                className={`min-h-[44px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all min-w-0 overflow-hidden ${
                   !onlinePaymentsEnabled
                     ? "bg-slate-100/60 border-slate-200 opacity-60 cursor-not-allowed"
                     : paymentMethod === "RAZORPAY"
-                    ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30 cursor-pointer"
+                    ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30 cursor-pointer"
                     : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100 cursor-pointer"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1 sm:mb-2">
                   <div className="flex items-center space-x-2 sm:space-x-0">
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white border border-slate-200 flex items-center justify-center font-black text-blue-600 text-[11px] sm:text-xs shadow-xs shrink-0">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white border border-slate-200 flex items-center justify-center font-black text-blue-700 text-[11px] sm:text-xs shadow-xs shrink-0">
                       ₹
                     </div>
                     <span className="sm:hidden text-xs font-black text-slate-900">
@@ -1166,17 +1199,18 @@ export const BookingCheckoutPage: React.FC = () => {
                   {onlinePaymentsEnabled ? (
                     <CheckCircle2
                       className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                        paymentMethod === "RAZORPAY" ? "text-[#059669]" : "text-slate-400"
+                        paymentMethod === "RAZORPAY" ? "text-[#047857]" : "text-slate-500"
                       }`}
+                      aria-hidden="true"
                     />
                   ) : (
-                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-1.5 py-0.5 sm:px-2 rounded-full border border-amber-300">
+                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.5 sm:px-2 rounded-full border border-amber-300">
                       Disabled
                     </span>
                   )}
                 </div>
                 <p className="hidden sm:block text-sm font-black text-slate-900">Razorpay Gateway</p>
-                <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
+                <p className="text-[10px] sm:text-[11px] text-slate-600 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
                   {onlinePaymentsEnabled
                     ? "UPI (GPay/PhonePe), Cards, NetBanking, & Wallets"
                     : "Online payments temporarily paused by administrator."}
@@ -1187,17 +1221,18 @@ export const BookingCheckoutPage: React.FC = () => {
               {user ? (
                 <button
                   type="button"
+                  aria-pressed={paymentMethod === "WALLET"}
                   onClick={() => setPaymentMethod("WALLET")}
-                  className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer min-w-0 overflow-hidden ${
+                  className={`min-h-[44px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer min-w-0 overflow-hidden ${
                     paymentMethod === "WALLET"
-                      ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                      ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                       : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <div className="flex items-center space-x-2 sm:space-x-0">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white border border-slate-200 flex items-center justify-center font-black text-[#059669] text-xs shadow-xs shrink-0">
-                        <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#059669]" />
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white border border-slate-200 flex items-center justify-center font-black text-[#047857] text-xs shadow-xs shrink-0">
+                        <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#047857]" aria-hidden="true" />
                       </div>
                       <span className="sm:hidden text-xs font-black text-slate-900">
                         Turf Cash Wallet
@@ -1205,15 +1240,16 @@ export const BookingCheckoutPage: React.FC = () => {
                     </div>
                     <CheckCircle2
                       className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                        paymentMethod === "WALLET" ? "text-[#059669]" : "text-slate-400"
+                        paymentMethod === "WALLET" ? "text-[#047857]" : "text-slate-500"
                       }`}
+                      aria-hidden="true"
                     />
                   </div>
                   <p className="hidden sm:block text-sm font-black text-slate-900">Turf Cash Wallet</p>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
-                    Balance: <strong className="text-[#059669]">₹{walletBal.toLocaleString("en-IN")}</strong>
+                  <p className="text-[10px] sm:text-[11px] text-slate-600 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
+                    Balance: <strong className="text-[#047857]">₹{walletBal.toLocaleString("en-IN")}</strong>
                     {walletBal < amountToCharge && (
-                      <span className="text-red-500 block sm:inline sm:ml-1"> (Insufficient)</span>
+                      <span className="text-red-600 block sm:inline sm:ml-1"> (Insufficient)</span>
                     )}
                   </p>
                 </button>
@@ -1221,18 +1257,18 @@ export const BookingCheckoutPage: React.FC = () => {
                 <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 text-left min-w-0 overflow-hidden">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <div className="flex items-center space-x-2 sm:space-x-0">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-200 flex items-center justify-center font-black text-slate-500 text-xs shrink-0">
-                        <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500" />
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-200 flex items-center justify-center font-black text-slate-600 text-xs shrink-0">
+                        <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-600" aria-hidden="true" />
                       </div>
                       <span className="sm:hidden text-xs font-bold text-slate-700">
                         Turf Cash Wallet
                       </span>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400">Members Only</span>
+                    <span className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-600">Members Only</span>
                   </div>
                   <p className="hidden sm:block text-sm font-bold text-slate-700">Turf Cash Wallet</p>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
-                    <Link to="/login?redirect=/checkout" className="text-[#059669] font-bold hover:underline">
+                  <p className="text-[10px] sm:text-[11px] text-slate-600 mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-none sm:whitespace-normal break-words">
+                    <Link to="/login?redirect=/checkout" className="text-[#047857] font-bold hover:underline">
                       Sign in
                     </Link> to pay with your wallet credits.
                   </p>
@@ -1248,9 +1284,9 @@ export const BookingCheckoutPage: React.FC = () => {
 
           {/* Pricing Breakdown Card */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-pitch-card p-6 space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-slate-600 uppercase tracking-wider">
               Price Breakdown
-            </h3>
+            </h2>
 
             {loadingPrice ? (
               <div className="space-y-2 animate-pulse py-4">
@@ -1327,11 +1363,11 @@ export const BookingCheckoutPage: React.FC = () => {
                 <div className="pt-3 border-t border-slate-100 flex justify-between text-base font-black text-slate-900">
                   <div>
                     <span>Total Match Price</span>
-                    <span className="text-[10px] text-slate-400 font-medium block">
+                    <span className="text-[10px] text-slate-600 font-medium block">
                       {priceBreakdown.is_tax_included ? "Net Payable Amount (GST Included)" : "Net Payable Amount"}
                     </span>
                   </div>
-                  <span className="text-[#059669]">
+                  <span className="text-[#047857]">
                     ₹{priceBreakdown.final_amount}
                   </span>
                 </div>
@@ -1354,32 +1390,33 @@ export const BookingCheckoutPage: React.FC = () => {
             {/* Pay Button */}
             <div className="pt-4 space-y-2">
               <button
+                type="button"
                 onClick={handlePayAndConfirm}
                 disabled={
                   processing ||
                   timeLeftSeconds <= 0 ||
                   (paymentMethod === "WALLET" && walletBal < amountToCharge)
                 }
-                className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all active:scale-[0.99] cursor-pointer"
+                className="min-h-[44px] w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all active:scale-[0.99] cursor-pointer"
               >
                 {processing ? (
                   <span>Processing Secure Checkout...</span>
                 ) : paymentMethod === "WALLET" ? (
                   <>
-                    <Wallet className="w-4 h-4" />
+                    <Wallet className="w-4 h-4" aria-hidden="true" />
                     <span>Pay ₹{amountToCharge} with Turf Cash</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 ) : (
                   <>
                     <span>Pay ₹{amountToCharge} via Razorpay</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
               </button>
 
-              <div className="flex items-center justify-center space-x-2 text-[10px] text-slate-400 font-bold uppercase tracking-wider pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+              <div className="flex items-center justify-center space-x-2 text-[10px] text-slate-600 font-bold uppercase tracking-wider pt-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                 <span>Instant Cryptographic QR Pass Upon Verified Payment</span>
               </div>
             </div>
@@ -1390,23 +1427,23 @@ export const BookingCheckoutPage: React.FC = () => {
                 href={companySettings.google_review_url || "https://maps.google.com/?q=Friends+Turf+Tiruppur"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50/50 border border-amber-200/80 hover:border-amber-300 transition-all flex items-center justify-between group shadow-2xs hover:shadow-sm"
+                className="min-h-[44px] w-full p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50/50 border border-amber-200/80 hover:border-amber-300 transition-all flex items-center justify-between group shadow-2xs hover:shadow-sm"
               >
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Star className="w-4 h-4 fill-white" />
+                  <div className="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <Star className="w-4 h-4 fill-white" aria-hidden="true" />
                   </div>
                   <div className="text-left">
-                    <div className="flex items-center space-x-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       <span className="text-xs font-black text-slate-900">4.9 ★★★★★ on Google</span>
-                      <span className="text-[9px] font-extrabold text-emerald-800 bg-emerald-100/90 px-1.5 py-0.2 rounded-full">350+ Reviews</span>
+                      <span className="text-[9px] font-extrabold text-emerald-900 bg-emerald-100/90 px-1.5 py-0.2 rounded-full">350+ Reviews</span>
                     </div>
-                    <p className="text-[10.5px] text-slate-500">Rated #1 Sports Turf in Tiruppur</p>
+                    <p className="text-[10.5px] text-slate-600">Rated #1 Sports Turf in Tiruppur</p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-1 text-slate-500 group-hover:text-amber-700 text-xs font-bold shrink-0">
+                <div className="flex items-center space-x-1 text-slate-600 group-hover:text-amber-800 text-xs font-bold shrink-0">
                   <span className="text-[10px]">Google Rate</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
               </a>
             </div>

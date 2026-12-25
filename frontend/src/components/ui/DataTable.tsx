@@ -27,6 +27,40 @@ export interface DataTableProps<T> {
   headerActions?: React.ReactNode;
 }
 
+function getRecordValue<T>(item: T, key: string): unknown {
+  if (typeof item === "object" && item !== null && key in item) {
+    return (item as Record<string, unknown>)[key];
+  }
+  return undefined;
+}
+
+function compareUnknownValues(aVal: unknown, bVal: unknown): number {
+  if (aVal === bVal) return 0;
+  if (aVal == null) return 1;
+  if (bVal == null) return -1;
+  if (typeof aVal === "number" && typeof bVal === "number") {
+    return aVal - bVal;
+  }
+  return String(aVal).localeCompare(String(bVal), undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
+function formatCellValue(rawValue: unknown): React.ReactNode {
+  if (rawValue === null || rawValue === undefined || rawValue === "") {
+    return "—";
+  }
+  if (
+    typeof rawValue === "string" ||
+    typeof rawValue === "number" ||
+    React.isValidElement(rawValue)
+  ) {
+    return rawValue;
+  }
+  return String(rawValue);
+}
+
 export function DataTable<T>({
   columns,
   data,
@@ -64,23 +98,22 @@ export function DataTable<T>({
   // Sort
   const sortedData = React.useMemo(() => {
     if (!sortKey) return filteredData;
-    return [...filteredData].sort((a: any, b: any) => {
-      const aVal = a[sortKey];
-      const bVal = b[sortKey];
-      if (aVal === bVal) return 0;
-      if (aVal == null) return 1;
-      if (bVal == null) return -1;
-      const res = aVal > bVal ? 1 : -1;
+    return [...filteredData].sort((a, b) => {
+      const res = compareUnknownValues(
+        getRecordValue(a, sortKey),
+        getRecordValue(b, sortKey)
+      );
       return sortDirection === "asc" ? res : -res;
     });
   }, [filteredData, sortKey, sortDirection]);
 
   // Pagination
   const totalPages = Math.ceil(sortedData.length / pageSize) || 1;
+  const safeCurrentPage = Math.min(currentPage, totalPages);
   const paginatedData = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safeCurrentPage - 1) * pageSize;
     return sortedData.slice(start, start + pageSize);
-  }, [sortedData, currentPage, pageSize]);
+  }, [sortedData, safeCurrentPage, pageSize]);
 
   const handleSort = (key: string) => {
     if (sortKey === key) {
@@ -98,7 +131,10 @@ export function DataTable<T>({
         <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#F8FAFC]/50">
           {searchableKey && (
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search
+                className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 value={searchTerm}
@@ -107,13 +143,14 @@ export function DataTable<T>({
                   setCurrentPage(1);
                 }}
                 placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                aria-label={searchPlaceholder}
+                className="w-full min-h-[44px] md:min-h-0 pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-500 focus:border-[#047857] focus:ring-2 focus:ring-emerald-600/20 focus-visible:outline-none transition-all"
               />
             </div>
           )}
 
           {headerActions && (
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
               {headerActions}
             </div>
           )}
@@ -134,10 +171,19 @@ export function DataTable<T>({
         ) : (
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
+              <tr className="bg-[#F8FAFC] border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
+                    aria-sort={
+                      col.sortable
+                        ? sortKey === col.key
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                        : undefined
+                    }
                     className={`py-3.5 px-4 ${
                       col.align === "right"
                         ? "text-right"
@@ -148,11 +194,15 @@ export function DataTable<T>({
                   >
                     {col.sortable ? (
                       <button
+                        type="button"
                         onClick={() => handleSort(col.key)}
-                        className="inline-flex items-center gap-1 hover:text-slate-900 transition cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 hover:text-slate-950 transition cursor-pointer"
                       >
                         <span>{col.header}</span>
-                        <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                        <ArrowUpDown
+                          className="w-3 h-3 text-slate-500"
+                          aria-hidden="true"
+                        />
                       </button>
                     ) : (
                       <span>{col.header}</span>
@@ -180,7 +230,7 @@ export function DataTable<T>({
                     >
                       {col.render
                         ? col.render(item)
-                        : (item as any)[col.key] ?? "—"}
+                        : formatCellValue(getRecordValue(item, col.key))}
                     </td>
                   ))}
                 </tr>
@@ -192,34 +242,46 @@ export function DataTable<T>({
 
       {/* Pagination Footer */}
       {!isLoading && sortedData.length > pageSize && (
-        <div className="px-4 py-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 bg-[#F8FAFC]/50">
+        <div className="px-4 py-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 bg-[#F8FAFC]/50">
           <div>
-            Showing <span className="font-semibold text-slate-700">{(currentPage - 1) * pageSize + 1}</span> to{" "}
-            <span className="font-semibold text-slate-700">{Math.min(currentPage * pageSize, sortedData.length)}</span> of{" "}
-            <span className="font-semibold text-slate-700">{sortedData.length}</span> records
+            Showing{" "}
+            <span className="font-semibold text-slate-800">
+              {(safeCurrentPage - 1) * pageSize + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-semibold text-slate-800">
+              {Math.min(safeCurrentPage * pageSize, sortedData.length)}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-slate-800">
+              {sortedData.length}
+            </span>{" "}
+            records
           </div>
 
           <div className="flex items-center gap-1.5 sm:mr-16">
             <button
-              disabled={currentPage <= 1}
-              onClick={() => setCurrentPage((p) => p - 1)}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              type="button"
+              disabled={safeCurrentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="min-w-[44px] min-h-[44px] md:min-w-[34px] md:min-h-[34px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               title="Previous page"
               aria-label="Previous page"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
-            <span className="font-bold text-slate-700 px-2 min-w-[3rem] text-center">
-              {currentPage} / {totalPages}
+            <span className="font-bold text-slate-800 px-2 min-w-[3rem] text-center">
+              {safeCurrentPage} / {totalPages}
             </span>
             <button
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage((p) => p + 1)}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              type="button"
+              disabled={safeCurrentPage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="min-w-[44px] min-h-[44px] md:min-w-[34px] md:min-h-[34px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               title="Next page"
               aria-label="Next page"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>

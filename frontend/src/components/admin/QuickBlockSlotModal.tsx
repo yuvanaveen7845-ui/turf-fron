@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Lock,
   Calendar,
@@ -48,6 +48,7 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const baseId = useId();
 
   useEffect(() => {
     if (isOpen) {
@@ -147,8 +148,8 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
         )}
 
         {successMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#059669] rounded-xl flex items-center space-x-2 font-bold">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#047857] rounded-xl flex items-center space-x-2 font-bold">
+            <CheckCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -184,11 +185,12 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
 
         <form onSubmit={(e) => handleBlockSlot(e, false)} className="space-y-4">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Target Pitch</label>
+            <label htmlFor={`${baseId}-turf`} className="block font-bold text-slate-700 mb-1">Target Pitch</label>
             <select
+              id={`${baseId}-turf`}
               value={turfId}
               onChange={(e) => setTurfId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             >
               {turfs.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -199,16 +201,17 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Block Date</label>
+            <label htmlFor={`${baseId}-date`} className="block font-bold text-slate-700 mb-1">Block Date</label>
             <input
+              id={`${baseId}-date`}
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Start Time"
               isRequired
@@ -230,21 +233,22 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
               type="button"
               onClick={handleCheckConflict}
               disabled={checkingConflict}
-              className="text-[11px] font-bold text-[#059669] hover:underline"
+              className="min-h-[44px] md:min-h-0 text-[11px] font-bold text-[#047857] hover:underline cursor-pointer"
             >
               {checkingConflict ? "Checking..." : "Check Booking Conflicts"}
             </button>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Reason for Lockout</label>
+            <label htmlFor={`${baseId}-reason`} className="block font-bold text-slate-700 mb-1">Reason for Lockout</label>
             <select
+              id={`${baseId}-reason`}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             >
               <option value="Private Event / Tournament">Private Event / Tournament</option>
-              <option value="Turf Maintenance & Grooming">Turf Maintenance & Grooming</option>
+              <option value="Turf Maintenance & Grooming">Turf Maintenance &amp; Grooming</option>
               <option value="Staff / Academy Training">Staff / Academy Training</option>
               <option value="Weather / Rain Delay">Weather / Rain Delay</option>
               <option value="Emergency Pitch Repair">Emergency Pitch Repair</option>
@@ -252,13 +256,14 @@ export const QuickBlockSlotModal: React.FC<QuickBlockSlotModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Internal Note (Optional)</label>
+            <label htmlFor={`${baseId}-notes`} className="block font-bold text-slate-700 mb-1">Internal Note (Optional)</label>
             <input
+              id={`${baseId}-notes`}
               type="text"
               placeholder="e.g. Booked by Bangalore Football Club tournament"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
             />
           </div>
 

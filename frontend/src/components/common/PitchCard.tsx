@@ -93,11 +93,11 @@ export const PitchCard: React.FC<PitchCardProps> = ({ turf, featured = false }) 
         <div>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-[17px] sm:text-[18px] font-bold text-slate-900 leading-snug tracking-tight truncate group-hover:text-[#059669] transition-colors">
+              <h3 className="text-[17px] sm:text-[18px] font-bold text-slate-900 leading-snug tracking-tight truncate group-hover:text-[#047857] transition-colors">
                 {turf.name}
               </h3>
-              <div className="flex items-center space-x-1 text-slate-500 text-[13px] mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <div className="flex items-center space-x-1 text-slate-600 text-[13px] mt-0.5">
+                <MapPin className="w-3.5 h-3.5 text-[#047857] shrink-0" aria-hidden="true" />
                 <span className="truncate">Friends Turf Sports Complex</span>
               </div>
             </div>
@@ -111,7 +111,7 @@ export const PitchCard: React.FC<PitchCardProps> = ({ turf, featured = false }) 
                   ? `₹${Number(turf.min_price).toLocaleString("en-IN")} - ₹${Number(turf.max_price).toLocaleString("en-IN")}`
                   : `₹${Number(turf.base_price).toLocaleString("en-IN")}`}
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
                 per hr
               </span>
             </div>
@@ -120,19 +120,19 @@ export const PitchCard: React.FC<PitchCardProps> = ({ turf, featured = false }) 
           {/* 3. Key Specifications Row */}
           <div className="grid grid-cols-3 gap-2 py-3 mt-3 border-y border-slate-100 text-slate-600 text-[12px]">
             <div className="flex items-center space-x-1.5" title="Recommended Players">
-              <Users className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <Users className="w-3.5 h-3.5 text-[#047857] shrink-0" aria-hidden="true" />
               <span className="font-semibold text-slate-700 truncate">
                 {turf.capacity} Players
               </span>
             </div>
             <div className="flex items-center space-x-1.5" title="Lighting Specification">
-              <Sun className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+              <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
               <span className="font-medium text-slate-600 truncate">
                 {turf.lighting_spec ? turf.lighting_spec.split(" ")[0] + " Lux" : "400 Lux"}
               </span>
             </div>
             <div className="flex items-center space-x-1.5" title="Surface Specification">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#047857] shrink-0" aria-hidden="true" />
               <span className="font-medium text-slate-600 truncate">
                 {turf.surface_spec ? turf.surface_spec.split(" ")[0] : "50mm"}
               </span>
@@ -142,20 +142,20 @@ export const PitchCard: React.FC<PitchCardProps> = ({ turf, featured = false }) 
           {/* 4. Fast-Fill Availability Banner */}
           <div className="mt-3.5 flex items-center justify-between px-3 py-2 rounded-xl bg-[#F0FDF4] border border-emerald-100 text-[12px] font-semibold text-emerald-800">
             <div className="flex items-center space-x-1.5">
-              <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B] animate-fast-pulse" />
+              <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B] animate-fast-pulse" aria-hidden="true" />
               <span>Direct Booking • Zero Broker Fees</span>
             </div>
-            <span className="text-[11px] font-bold text-[#059669]">Instant Pass</span>
+            <span className="text-[11px] font-bold text-[#047857]">Instant Pass</span>
           </div>
         </div>
 
         {/* 5. Action CTA */}
         <Link
           to={`/?turf=${turf.id}`}
-          className="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-[14px] flex items-center justify-center space-x-2 shadow-sm transition-all duration-200 active:scale-[0.99]"
+          className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-[14px] flex items-center justify-center space-x-2 shadow-sm transition-all duration-200 active:scale-[0.99]"
         >
           <span>Book Pitch Slots</span>
-          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
         </Link>
       </div>
     </div>

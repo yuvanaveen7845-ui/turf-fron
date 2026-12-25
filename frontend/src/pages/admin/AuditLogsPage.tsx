@@ -92,7 +92,7 @@ export const AuditLogsPage: React.FC = () => {
       header: "IP Address",
       align: "right" as const,
       render: (log: AuditLogEntry) => (
-        <span className="font-mono text-slate-400 text-xs">
+        <span className="font-mono text-slate-600 text-xs">
           {log.ip_address || "127.0.0.1"}
         </span>
       ),
@@ -139,18 +139,19 @@ export const AuditLogsPage: React.FC = () => {
         emptyDescription="System security and administrative events will appear here in chronological order."
         headerActions={
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+            <Filter className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
             <select
+              aria-label="Filter audit logs by action"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-[#059669]"
+              className="min-h-[44px] md:min-h-0 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#047857]"
             >
               <option value="ALL">All Actions</option>
               <option value="BOOKING">Booking Actions</option>
               <option value="CHECK_IN">Check-ins</option>
               <option value="WALLET">Wallet Adjustments</option>
-              <option value="CANCEL">Cancellations & Refunds</option>
-              <option value="LOGIN">Auth & Logins</option>
+              <option value="CANCEL">Cancellations &amp; Refunds</option>
+              <option value="LOGIN">Auth &amp; Logins</option>
             </select>
           </div>
         }

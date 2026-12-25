@@ -1,12 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 import {
-  X,
   Calendar,
   Clock,
-  User,
   Phone,
   Mail,
-  CreditCard,
   QrCode,
   CheckCircle2,
   AlertTriangle,
@@ -14,15 +11,11 @@ import {
   DollarSign,
   ChevronDown,
   ChevronUp,
-  FileText,
-  Send,
-  Shield,
-  Layers,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { StatusBadge } from "../ui/StatusBadge";
 import { Modal } from "../ui/Modal";
+import { Drawer } from "../ui/Drawer";
 import { Input } from "../ui/Input";
 import api from "../../services/api";
 import { formatTimeWithRelative } from "../../utils/timeFormat";
@@ -65,22 +58,18 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
 
   const [checkinSubmitting, setCheckinSubmitting] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const rescheduleDateId = useId();
+  const rescheduleTimeId = useId();
+  const cancelReasonId = useId();
 
-  // Preserve scroll position and add Escape key listener
+  // Preserve scroll position on close
   const prevScrollY = React.useRef(0);
 
   React.useEffect(() => {
     if (isOpen) {
       prevScrollY.current = window.scrollY;
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          onClose();
-        }
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const handleClose = () => {
     onClose();
@@ -193,65 +182,47 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Slide-over Right Drawer */}
-      <div className="fixed inset-y-0 right-0 max-w-lg w-full bg-white shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-200">
-        {/* Header */}
-        <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-start justify-between">
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="font-mono font-black text-slate-900 text-lg">
-                #{booking.booking_id || booking.id}
-              </span>
-              <StatusBadge status={booking.status} size="sm" />
-            </div>
-            <p className="text-xs font-bold text-slate-600 mt-1">
-              {booking.turf_details?.name || "Pitch Arena"} • {booking.date}
-            </p>
+      <Drawer
+        isOpen={isOpen && !!booking}
+        onClose={handleClose}
+        size="lg"
+        title={
+          <div className="flex items-center space-x-2">
+            <h2 className="font-mono font-black text-slate-900 text-lg">
+              #{booking.booking_id || booking.id}
+            </h2>
+            <StatusBadge status={booking.status} size="sm" />
           </div>
-          <button
-            onClick={handleClose}
-            className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition cursor-pointer"
-            title="Close drawer (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+        }
+        description={`${booking.turf_details?.name || "Pitch Arena"} • ${booking.date}`}
+      >
         {/* Action Feedback Banner with Actionable Options */}
         {actionFeedback && (
-          <div className="p-3.5 bg-emerald-50 border-b border-emerald-200 text-[#059669] text-xs font-bold flex items-center justify-between animate-in fade-in">
+          <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-bold flex items-center justify-between gap-2 rounded-2xl animate-in fade-in">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+              <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
               <span>{actionFeedback}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  setActionFeedback(null);
-                  handleClose();
-                }}
-                className="px-2 py-0.5 rounded-md bg-[#059669] text-white hover:bg-[#047857] text-[11px] font-bold cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setActionFeedback(null);
+                handleClose();
+              }}
+              className="min-h-[44px] md:min-h-0 px-3 py-1 rounded-md bg-[#047857] text-white hover:bg-[#065F46] text-[11px] font-bold cursor-pointer shrink-0"
+            >
+              Done
+            </button>
           </div>
         )}
 
-        {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-6 text-xs">
+        <div className="space-y-6 text-xs">
           {/* Quick Action Buttons */}
           <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-2">
-            <span className="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
+            <h3 className="text-[10px] font-extrabold uppercase text-slate-600 tracking-wider">
               Quick Operations
-            </span>
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               {balanceDue > 0 && (
                 <Button
                   variant="primary"
@@ -273,7 +244,7 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
                   size="sm"
                   onClick={handleCheckIn}
                   isLoading={checkinSubmitting}
-                  leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />}
+                  leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" />}
                 >
                   Admit / Check-In
                 </Button>
@@ -298,7 +269,7 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
                   variant="outline"
                   size="sm"
                   onClick={() => setCancelModal(true)}
-                  className="text-rose-600 hover:bg-rose-50 border-rose-200"
+                  className="text-rose-700 hover:bg-rose-50 border-rose-200"
                   leftIcon={<AlertTriangle className="w-3.5 h-3.5" />}
                 >
                   Cancel Match
@@ -314,7 +285,7 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
                   setRefundTo("WALLET");
                   setRefundModal(true);
                 }}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5 text-purple-600" />}
+                leftIcon={<RotateCcw className="w-3.5 h-3.5 text-purple-700" />}
               >
                 {maxRefundable <= 0 ? "No Refund Due" : "Issue Refund"}
               </Button>
@@ -322,44 +293,44 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
           </div>
 
           {/* Player & Match Info */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold uppercase text-slate-400">Player Info</span>
+              <span className="text-[10px] font-bold uppercase text-slate-600">Player Info</span>
               <div className="font-bold text-slate-900 text-sm">
                 {booking.customer_details?.full_name || "Guest Customer"}
               </div>
-              <div className="text-slate-600 flex items-center gap-1.5 mt-0.5">
-                <Phone className="w-3 h-3 text-[#059669] shrink-0" />
+              <div className="text-slate-700 flex items-center gap-1.5 mt-0.5">
+                <Phone className="w-3 h-3 text-[#047857] shrink-0" aria-hidden="true" />
                 {booking.customer_details?.phone ? (
                   <a
                     href={`tel:${booking.customer_details.phone.replace(/[^0-9+]/g, "")}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="text-[#059669] hover:underline font-bold text-xs"
+                    className="text-[#047857] hover:underline font-bold text-xs min-h-[44px] md:min-h-0 inline-flex items-center"
                     title="Click to dial customer"
                   >
                     {booking.customer_details.phone}
                   </a>
                 ) : (
-                  <span className="text-slate-400 text-xs">No phone</span>
+                  <span className="text-slate-500 text-xs">No phone</span>
                 )}
               </div>
-              <div className="text-slate-500 truncate flex items-center gap-1">
-                <Mail className="w-3 h-3 text-slate-400" />
+              <div className="text-slate-600 truncate flex items-center gap-1">
+                <Mail className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
                 <span className="truncate">{booking.customer_details?.email}</span>
               </div>
             </div>
 
             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold uppercase text-slate-400">Match Details</span>
+              <span className="text-[10px] font-bold uppercase text-slate-600">Match Details</span>
               <div className="font-bold text-slate-900 text-sm">
                 {booking.turf_details?.name || "Pitch"}
               </div>
               <div className="text-slate-700 font-medium flex items-center gap-1 mt-0.5">
-                <Calendar className="w-3 h-3 text-[#059669]" />
+                <Calendar className="w-3 h-3 text-[#047857]" aria-hidden="true" />
                 <span>{booking.date}</span>
               </div>
-              <div className="text-slate-600 font-mono flex items-center gap-1">
-                <Clock className="w-3 h-3 text-amber-500" />
+              <div className="text-slate-700 font-mono flex items-center gap-1">
+                <Clock className="w-3 h-3 text-amber-600" aria-hidden="true" />
                 <span className="font-semibold text-slate-800">
                   {formatTimeWithRelative(booking.date, booking.start_time)}
                 </span>
@@ -370,23 +341,23 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
           {/* Financials & Balance */}
           <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase text-[#059669]">Financial Summary</span>
-              <span className="text-[11px] font-bold text-slate-600">
+              <span className="text-[10px] font-bold uppercase text-[#047857]">Financial Summary</span>
+              <span className="text-[11px] font-bold text-slate-700">
                 {booking.payment_type || "FULL"} Payment
               </span>
             </div>
             <div className="flex items-end justify-between">
               <div>
-                <span className="text-xs text-slate-500">Gross Price:</span>
+                <span className="text-xs text-slate-600">Gross Price:</span>
                 <div className="text-lg font-black text-slate-900 font-mono">
                   ₹{Number(booking.final_amount).toLocaleString("en-IN")}
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-xs text-slate-500">Outstanding Balance:</span>
+                <span className="text-xs text-slate-600">Outstanding Balance:</span>
                 <div
                   className={`text-lg font-black font-mono ${
-                    balanceDue > 0 ? "text-amber-600" : "text-[#059669]"
+                    balanceDue > 0 ? "text-amber-700" : "text-[#047857]"
                   }`}
                 >
                   ₹{balanceDue.toLocaleString("en-IN")}
@@ -396,23 +367,23 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
           </div>
 
           {/* Turnstile Pass Status */}
-          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0" aria-hidden="true">
                 <QrCode className="w-4 h-4" />
               </div>
               <div>
                 <div className="font-bold text-slate-900">Digital Match Pass</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-slate-600">
                   {booking.status === "CONFIRMED" ? "Active for gate entry" : "Pass inactive"}
                 </div>
               </div>
             </div>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
                 booking.status === "CHECKED_IN"
-                  ? "bg-emerald-100 text-[#059669]"
-                  : "bg-purple-100 text-purple-700"
+                  ? "bg-emerald-100 text-[#047857]"
+                  : "bg-purple-100 text-purple-800"
               }`}
             >
               {booking.status === "CHECKED_IN" ? "ADMITTED" : "PASS READY"}
@@ -421,25 +392,25 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
 
           {/* Visual Operational Timeline */}
           <div className="space-y-2">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Match Timeline</span>
+            <span className="text-[10px] font-bold uppercase text-slate-600">Match Timeline</span>
             <div className="space-y-2 pl-2 border-l-2 border-slate-200 ml-1">
               <div className="relative pl-3">
-                <span className="w-2 h-2 rounded-full bg-[#059669] absolute -left-[13px] top-1" />
+                <span className="w-2 h-2 rounded-full bg-[#047857] absolute -left-[13px] top-1" aria-hidden="true" />
                 <div className="font-bold text-slate-800 text-xs">Booking Created</div>
-                <div className="text-[10px] text-slate-400">{booking.created_at || "Initial reservation logged"}</div>
+                <div className="text-[10px] text-slate-500">{booking.created_at || "Initial reservation logged"}</div>
               </div>
               {isPaid && (
                 <div className="relative pl-3">
-                  <span className="w-2 h-2 rounded-full bg-[#059669] absolute -left-[13px] top-1" />
+                  <span className="w-2 h-2 rounded-full bg-[#047857] absolute -left-[13px] top-1" aria-hidden="true" />
                   <div className="font-bold text-slate-800 text-xs">Payment Verified</div>
-                  <div className="text-[10px] text-slate-400">₹{booking.final_amount} settled</div>
+                  <div className="text-[10px] text-slate-500">₹{booking.final_amount} settled</div>
                 </div>
               )}
               {booking.status === "CHECKED_IN" && (
                 <div className="relative pl-3">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 absolute -left-[13px] top-1" />
-                  <div className="font-bold text-[#059669] text-xs">Checked In at Turnstile</div>
-                  <div className="text-[10px] text-slate-400">Player admitted to pitch</div>
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 absolute -left-[13px] top-1" aria-hidden="true" />
+                  <div className="font-bold text-[#047857] text-xs">Checked In at Turnstile</div>
+                  <div className="text-[10px] text-slate-500">Player admitted to pitch</div>
                 </div>
               )}
             </div>
@@ -450,14 +421,15 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
             <button
               type="button"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="flex items-center justify-between w-full text-slate-500 hover:text-slate-800 font-bold text-xs"
+              aria-expanded={showAdvanced}
+              className="min-h-[44px] md:min-h-0 flex items-center justify-between w-full text-slate-600 hover:text-slate-900 font-bold text-xs cursor-pointer"
             >
               <span>Advanced System Details</span>
-              {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              {showAdvanced ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
             </button>
 
             {showAdvanced && (
-              <div className="mt-2 p-3 bg-slate-100 rounded-xl space-y-1 font-mono text-[10px] text-slate-600">
+              <div className="mt-2 p-3 bg-slate-100 rounded-xl space-y-1 font-mono text-[10px] text-slate-700">
                 <div>UUID: {booking.id}</div>
                 <div>Turf ID: {booking.turf}</div>
                 <div>Customer ID: {booking.customer}</div>
@@ -467,7 +439,7 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
             )}
           </div>
         </div>
-      </div>
+      </Drawer>
 
       {/* Reschedule Modal */}
       {rescheduleModal && (
@@ -480,21 +452,23 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
         >
           <form onSubmit={handleReschedule} className="space-y-4 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">New Match Date</label>
+              <label htmlFor={rescheduleDateId} className="block font-bold text-slate-700 mb-1">New Match Date</label>
               <input
+                id={rescheduleDateId}
                 type="date"
                 value={newRescheduleDate}
                 onChange={(e) => setNewRescheduleDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
+                className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
               />
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">New Start Time</label>
+              <label htmlFor={rescheduleTimeId} className="block font-bold text-slate-700 mb-1">New Start Time</label>
               <input
+                id={rescheduleTimeId}
                 type="time"
                 value={newRescheduleTime}
                 onChange={(e) => setNewRescheduleTime(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
+                className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
               />
             </div>
             <div className="p-3 bg-[#F0FDF4] border border-emerald-200 rounded-xl text-xs text-emerald-900">
@@ -523,11 +497,12 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
         >
           <form onSubmit={handleCancelBooking} className="space-y-4 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Cancellation Reason</label>
+              <label htmlFor={cancelReasonId} className="block font-bold text-slate-700 mb-1">Cancellation Reason</label>
               <select
+                id={cancelReasonId}
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
+                className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
               >
                 <option value="Customer Request">Customer Request</option>
                 <option value="Weather / Rain Out">Weather / Rain Out</option>
@@ -537,10 +512,10 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
             </div>
             <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl text-xs space-y-1">
               <div className="font-bold flex items-center gap-1 text-rose-800">
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" aria-hidden="true" />
                 <span>Slot Release Consequence Warning:</span>
               </div>
-              <p className="text-[11px] text-rose-700 leading-relaxed">
+              <p className="text-[11px] text-rose-800 leading-relaxed">
                 Cancelling this match will immediately unreserve the slot and release it back to the live public booking schedule. The automated refund policy will calculate dues according to the cutoff rules.
               </p>
             </div>
@@ -574,16 +549,16 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
             {/* Financial Status Summary */}
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-3 gap-2 text-center">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Paid</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block">Total Paid</span>
                 <span className="text-sm font-black text-slate-800">₹{totalPaid}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Already Refunded</span>
-                <span className="text-sm font-black text-rose-600">₹{alreadyRefunded}</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block">Already Refunded</span>
+                <span className="text-sm font-black text-rose-700">₹{alreadyRefunded}</span>
               </div>
               <div className="bg-[#ECFDF5] rounded-xl p-1 border border-emerald-200">
-                <span className="text-[10px] uppercase font-bold text-[#059669] block">Max Refundable</span>
-                <span className="text-sm font-black text-[#059669]">₹{maxRefundable}</span>
+                <span className="text-[10px] uppercase font-bold text-[#047857] block">Max Refundable</span>
+                <span className="text-sm font-black text-[#047857]">₹{maxRefundable}</span>
               </div>
             </div>
 
@@ -595,18 +570,18 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
               max={maxRefundable}
               onChange={(e) => setRefundAmount(e.target.value)}
             />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setRefundAmount(String(maxRefundable))}
-                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-700 text-[11px] cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-700 text-[11px] cursor-pointer"
               >
                 100% Full (₹{maxRefundable})
               </button>
               <button
                 type="button"
                 onClick={() => setRefundAmount(String(Math.round(maxRefundable / 2)))}
-                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-700 text-[11px] cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-700 text-[11px] cursor-pointer"
               >
                 50% (₹{Math.round(maxRefundable / 2)})
               </button>
@@ -614,52 +589,55 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
 
             {/* Destination Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 block">
+              <span className="text-xs font-bold text-slate-700 block">
                 Refund Credit Destination
-              </label>
+              </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setRefundTo("WALLET")}
-                  className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${
+                  aria-pressed={refundTo === "WALLET"}
+                  className={`min-h-[44px] md:min-h-0 p-2.5 rounded-xl border text-left cursor-pointer transition ${
                     refundTo === "WALLET"
-                      ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                      ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                       : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold text-slate-900 text-xs">
                     <span>Turf Wallet</span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-[#059669] font-black">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-[#047857] font-black">
                       INSTANT
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Zero gateway fee, immediate customer credit</p>
+                  <p className="text-[10px] text-slate-600 mt-0.5">Zero gateway fee, immediate customer credit</p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setRefundTo("ORIGINAL")}
-                  className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${
+                  aria-pressed={refundTo === "ORIGINAL"}
+                  className={`min-h-[44px] md:min-h-0 p-2.5 rounded-xl border text-left cursor-pointer transition ${
                     refundTo === "ORIGINAL"
-                      ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                      ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                       : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <div className="font-bold text-slate-900 text-xs">Original Source</div>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Razorpay / UPI reversal (3-5 banking days)</p>
+                  <p className="text-[10px] text-slate-600 mt-0.5">Razorpay / UPI reversal (3-5 banking days)</p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setRefundTo("CASH")}
-                  className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${
+                  aria-pressed={refundTo === "CASH"}
+                  className={`min-h-[44px] md:min-h-0 p-2.5 rounded-xl border text-left cursor-pointer transition ${
                     refundTo === "CASH"
-                      ? "bg-[#ECFDF5] border-[#059669] ring-2 ring-emerald-500/30"
+                      ? "bg-[#ECFDF5] border-[#047857] ring-2 ring-emerald-500/30"
                       : "bg-[#F8FAFC] border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <div className="font-bold text-slate-900 text-xs">Cash Handover</div>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Recorded in daily physical register drawer</p>
+                  <p className="text-[10px] text-slate-600 mt-0.5">Recorded in daily physical register drawer</p>
                 </button>
               </div>
             </div>
@@ -682,7 +660,7 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
                     key={preset}
                     type="button"
                     onClick={() => setRefundReason(preset)}
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
+                    className="min-h-[44px] md:min-h-0 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
                   >
                     {preset}
                   </button>
@@ -691,11 +669,11 @@ export const ContextualBookingDrawer: React.FC<ContextualBookingDrawerProps> = (
             </div>
 
             <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-xs space-y-1">
-              <div className="font-bold flex items-center gap-1 text-amber-800">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <div className="font-bold flex items-center gap-1 text-amber-900">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
                 <span>Irrevocable Financial Transaction:</span>
               </div>
-              <p className="text-[11px] text-amber-700 leading-relaxed">
+              <p className="text-[11px] text-amber-800 leading-relaxed">
                 Issuing this refund will credit the customer via {refundTo} and log an outgoing debit entry in the financial audit register.
               </p>
             </div>

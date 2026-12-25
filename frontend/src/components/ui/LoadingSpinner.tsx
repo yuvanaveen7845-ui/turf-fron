@@ -29,11 +29,14 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
   return (
     <div
+      role="status"
+      aria-live="polite"
+      aria-label={!label ? "Loading" : undefined}
       className={`flex flex-col items-center justify-center gap-3 p-4 select-none ${
         fullHeight ? "min-h-[280px] w-full" : ""
       } ${className}`}
     >
-      <div className="relative flex items-center justify-center">
+      <div className="relative flex items-center justify-center" aria-hidden="true">
         {/* Outer glowing pulse */}
         <div
           className={`${
@@ -43,14 +46,14 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
         {/* Rotating athletic border ring */}
         <div
-          className={`${sizeMap[size]} rounded-full border-slate-200 border-t-[#059669] border-r-[#10B981] animate-spin`}
+          className={`${sizeMap[size]} rounded-full border-slate-200 border-t-[#047857] border-r-[#10B981] animate-spin`}
         />
 
         {/* Center icon / brand dot */}
         <div className="absolute inset-0 flex items-center justify-center">
           <img
             src="/logo.png"
-            alt="Loading"
+            alt=""
             className={`${logoSizeMap[size]} object-contain animate-pulse`}
           />
         </div>

@@ -100,15 +100,15 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
 
       {/* ─── 1. Pitch / Arena Selector Header ───────────────────────── */}
       <div className="space-y-3 relative z-10">
-        <div className="flex items-center justify-between">
-          <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center space-x-2">
-            <span className="w-5.5 h-5.5 rounded-full bg-gradient-to-tr from-[#059669] to-emerald-500 text-white flex items-center justify-center text-[10px] font-black shadow-xs ring-2 ring-emerald-500/20">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center space-x-2">
+            <span className="w-5.5 h-5.5 rounded-full bg-gradient-to-tr from-[#047857] to-emerald-600 text-white flex items-center justify-center text-[10px] font-black shadow-xs ring-2 ring-emerald-500/20">
               1
             </span>
             <span>Select Pitch / Arena</span>
-          </label>
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/60 backdrop-blur-md border border-white/80 text-[11px] font-bold text-[#059669] shadow-[0_2px_6px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+          </p>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/60 backdrop-blur-md border border-white/80 text-[11px] font-bold text-[#047857] shadow-[0_2px_6px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" aria-hidden="true" />
             <span>{turfs.length} {turfs.length === 1 ? "Pitch" : "Pitches"} Available</span>
           </span>
         </div>
@@ -142,6 +142,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               <button
                 key={pitch.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   triggerHaptic("light");
                   if (onSelectTurfId) onSelectTurfId(pitch.id);
@@ -149,7 +150,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 }}
                 className={`p-4 sm:p-5 rounded-2xl text-left border transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between space-y-3.5 group active:scale-[0.98] ${
                   isSelected
-                    ? "bg-gradient-to-br from-emerald-600/70 via-emerald-600/55 to-teal-800/70 backdrop-blur-2xl backdrop-saturate-200 border border-white/50 border-t-white/80 border-l-white/60 border-b-emerald-400/30 text-white shadow-[0_22px_48px_rgba(5,150,105,0.36),0_6px_16px_rgba(5,150,105,0.2),inset_0_1.5px_1.5px_rgba(255,255,255,0.7),inset_0_-1.5px_2px_rgba(0,0,0,0.2)] ring-4 ring-emerald-400/25 scale-[1.02]"
+                    ? "bg-gradient-to-br from-emerald-700/90 via-emerald-700/80 to-teal-900/90 backdrop-blur-2xl backdrop-saturate-200 border border-white/50 border-t-white/80 border-l-white/60 border-b-emerald-400/30 text-white shadow-[0_22px_48px_rgba(5,150,105,0.36),0_6px_16px_rgba(5,150,105,0.2),inset_0_1.5px_1.5px_rgba(255,255,255,0.7),inset_0_-1.5px_2px_rgba(0,0,0,0.2)] ring-4 ring-emerald-400/25 scale-[1.02]"
                     : "bg-white/45 hover:bg-emerald-500/10 backdrop-blur-xl border-white/80 hover:border-emerald-400/60 text-slate-800 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_1.5px_rgba(255,255,255,0.95)] hover:shadow-[0_16px_36px_rgba(5,150,105,0.18)] hover:-translate-y-1"
                 }`}
               >
@@ -211,11 +212,11 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                   }`}
                 >
                   {isSelected ? (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-950/20 backdrop-blur-md border border-white/30 text-emerald-50 text-[11px] font-bold shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)]">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-950/30 backdrop-blur-md border border-white/30 text-emerald-50 text-[11px] font-bold shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)]">
                       {pitch.surface}
                     </span>
                   ) : (
-                    <span className="text-xs font-bold text-slate-500 group-hover:text-slate-700 transition-colors">
+                    <span className="text-xs font-bold text-slate-600 group-hover:text-slate-800 transition-colors">
                       {pitch.surface}
                     </span>
                   )}
@@ -225,16 +226,16 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                       <span className="text-sm font-black font-mono text-slate-950">
                         ₹{pitch.base_price.toLocaleString("en-IN")}
                       </span>
-                      <span className="text-[10px] font-bold text-slate-500">
+                      <span className="text-[10px] font-bold text-slate-600">
                         /hr
                       </span>
                     </div>
                   ) : (
                     <div className="text-right">
-                      <span className="text-base font-black font-mono text-slate-900 group-hover:text-[#059669] transition-colors">
+                      <span className="text-base font-black font-mono text-slate-900 group-hover:text-[#047857] transition-colors">
                         ₹{pitch.base_price.toLocaleString("en-IN")}
                       </span>
-                      <span className="text-[11px] font-bold text-slate-400 ml-0.5">
+                      <span className="text-[11px] font-bold text-slate-600 ml-0.5">
                         /hr
                       </span>
                     </div>
@@ -249,25 +250,26 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
 
       {/* ─── 2. Match Date & Time Session Controls ────────────────── */}
       <div className="space-y-3 pt-3 border-t border-slate-200/50 relative z-10">
-        <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center space-x-2">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center space-x-2">
           <span className="w-5.5 h-5.5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black shadow-xs ring-2 ring-slate-900/10">
             2
           </span>
           <span>Match Date & Session</span>
-        </label>
+        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           {/* Quick Date Tabs & Native Picker */}
-          <div className="sm:col-span-7 flex items-center space-x-2">
+          <div className="sm:col-span-7 flex flex-wrap sm:flex-nowrap items-center gap-2">
             <button
               type="button"
+              aria-pressed={isToday}
               onClick={() => {
                 triggerHaptic("light");
                 onDateChange(todayStr);
               }}
-              className={`px-4 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+              className={`min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
                 isToday
-                  ? "bg-gradient-to-r from-[#059669] to-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] ring-2 ring-emerald-500/30 font-black"
+                  ? "bg-gradient-to-r from-[#047857] to-emerald-700 text-white shadow-[0_4px_16px_rgba(5,150,105,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] ring-2 ring-emerald-500/30 font-black"
                   : "bg-white/50 hover:bg-white/80 backdrop-blur-md border border-white/80 hover:border-emerald-300/60 text-slate-700 hover:text-slate-950 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)]"
               }`}
             >
@@ -275,42 +277,45 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={isTomorrow}
               onClick={() => {
                 triggerHaptic("light");
                 onDateChange(tomorrowStr);
               }}
-              className={`px-4 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+              className={`min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
                 isTomorrow
-                  ? "bg-gradient-to-r from-[#059669] to-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] ring-2 ring-emerald-500/30 font-black"
+                  ? "bg-gradient-to-r from-[#047857] to-emerald-700 text-white shadow-[0_4px_16px_rgba(5,150,105,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] ring-2 ring-emerald-500/30 font-black"
                   : "bg-white/50 hover:bg-white/80 backdrop-blur-md border border-white/80 hover:border-emerald-300/60 text-slate-700 hover:text-slate-950 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)]"
               }`}
             >
               Tomorrow
             </button>
 
-            <div className="relative flex-1 group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#059669]">
-                <Calendar className="w-4 h-4" />
+            <div className="relative flex-1 min-w-[140px] group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#047857]">
+                <Calendar className="w-4 h-4" aria-hidden="true" />
               </div>
               <input
                 type="date"
+                aria-label="Match date"
                 value={selectedDate}
                 onChange={(e) => onDateChange(e.target.value)}
                 min={todayStr}
-                className="w-full pl-9 pr-3 py-2.5 sm:py-3 bg-white/50 hover:bg-white/75 focus:bg-white/90 backdrop-blur-md border border-white/80 focus:border-[#059669] focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none transition-all cursor-pointer shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]"
+                className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-3 py-2.5 sm:py-3 bg-white/50 hover:bg-white/75 focus:bg-white/90 backdrop-blur-md border border-white/80 focus:border-[#047857] focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-xs sm:text-sm text-slate-900 font-bold transition-all cursor-pointer shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]"
               />
             </div>
           </div>
 
           {/* Time Session Dropdown */}
           <div className="sm:col-span-5 relative group">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#059669]">
-              <Clock className="w-4 h-4" />
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#047857]">
+              <Clock className="w-4 h-4" aria-hidden="true" />
             </div>
             <select
+              aria-label="Match time session"
               value={selectedSession}
               onChange={(e) => onSessionChange && onSessionChange(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 sm:py-3 bg-white/50 hover:bg-white/75 focus:bg-white/90 backdrop-blur-md border border-white/80 focus:border-[#059669] focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none transition-all appearance-none cursor-pointer shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]"
+              className="w-full min-h-[44px] sm:min-h-0 pl-10 pr-9 py-2.5 sm:py-3 bg-white/50 hover:bg-white/75 focus:bg-white/90 backdrop-blur-md border border-white/80 focus:border-[#047857] focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-xs sm:text-sm text-slate-900 font-bold transition-all appearance-none cursor-pointer shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]"
             >
               {sessions.map((sess) => (
                 <option key={sess.id} value={sess.id}>
@@ -318,8 +323,8 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 </option>
               ))}
             </select>
-            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400 group-hover:text-slate-600 transition-colors">
-              <ChevronDown className="w-4 h-4" />
+            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-600 group-hover:text-slate-800 transition-colors">
+              <ChevronDown className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -330,27 +335,27 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         <button
           type="button"
           onClick={onSearchSubmit}
-          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#059669] via-emerald-600 to-[#047857] hover:from-[#047857] hover:to-[#065F46] text-white font-extrabold text-sm sm:text-base flex items-center justify-center space-x-2.5 shadow-[0_14px_34px_rgba(5,150,105,0.38),0_2px_6px_rgba(5,150,105,0.2),inset_0_1.5px_1px_rgba(255,255,255,0.45)] hover:shadow-[0_18px_40px_rgba(5,150,105,0.48)] border border-emerald-400/40 transition-all duration-200 active:scale-[0.99] cursor-pointer group"
+          className="w-full min-h-[44px] py-4 px-6 rounded-2xl bg-gradient-to-r from-[#047857] via-emerald-700 to-[#065F46] hover:from-[#065F46] hover:to-[#064E3B] text-white font-extrabold text-sm sm:text-base flex items-center justify-center space-x-2.5 shadow-[0_14px_34px_rgba(5,150,105,0.38),0_2px_6px_rgba(5,150,105,0.2),inset_0_1.5px_1px_rgba(255,255,255,0.45)] hover:shadow-[0_18px_40px_rgba(5,150,105,0.48)] border border-emerald-400/40 transition-all duration-200 active:scale-[0.99] cursor-pointer group"
         >
-          <CalendarCheck2 className="w-5 h-5 text-emerald-100 group-hover:scale-105 transition-transform" />
+          <CalendarCheck2 className="w-5 h-5 text-emerald-100 group-hover:scale-105 transition-transform shrink-0" aria-hidden="true" />
           <span className="tracking-tight">
             Select Slots on {activePitch?.name.split("—")[0].trim() || "Pitch"} for {dateLabel}
           </span>
-          <ArrowRight className="w-4.5 h-4.5 ml-0.5 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-4.5 h-4.5 ml-0.5 group-hover:translate-x-1 transition-transform shrink-0" aria-hidden="true" />
         </button>
 
         {/* Reassurance & Trust Guarantee Frosted Micro-Pills */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-3.5">
           <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-white/50 hover:bg-white/70 backdrop-blur-md border border-white/80 text-[11px] font-bold text-slate-700 shadow-[0_2px_6px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)] transition-all">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
             <span>5-Minute Slot Hold Lock Guaranteed</span>
           </div>
           <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-white/50 hover:bg-white/70 backdrop-blur-md border border-white/80 text-[11px] font-bold text-slate-700 shadow-[0_2px_6px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)] transition-all">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
             <span>Zero Double Bookings</span>
           </div>
           <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-white/50 hover:bg-white/70 backdrop-blur-md border border-white/80 text-[11px] font-bold text-slate-700 shadow-[0_2px_6px_rgba(15,23,42,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)] transition-all">
-            <QrCode className="w-3.5 h-3.5 text-[#059669]" />
+            <QrCode className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
             <span>Instant Digital Match Pass</span>
           </div>
         </div>

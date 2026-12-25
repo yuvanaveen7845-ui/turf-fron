@@ -129,12 +129,12 @@ export const AdminDashboardPage: React.FC = () => {
       {/* 1. Hero Operations Banner */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200 text-[#059669] text-[11px] font-bold uppercase tracking-[0.08em]">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200 text-[#047857] text-[11px] font-bold uppercase tracking-[0.08em]">
+              <span className="w-2 h-2 rounded-full bg-[#047857] animate-pulse" aria-hidden="true" />
               <span>Live Operations</span>
             </span>
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-slate-600">
               {new Date().toLocaleDateString("en-IN", {
                 weekday: "long",
                 day: "numeric",
@@ -153,10 +153,10 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
+        <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-center">
           {lastUpdated && (
             <div className="text-right hidden lg:block">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+              <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">
                 Data Stream
               </span>
               <span className="text-xs font-mono font-bold text-slate-700">
@@ -189,10 +189,10 @@ export const AdminDashboardPage: React.FC = () => {
       {/* 2. Fast Desks & Operational Shortcuts (Cohesive, Clean Athletic Layout) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#475569]">
-            Fast Desks & Operations Cockpit
-          </span>
-          <span className="text-xs font-semibold text-slate-400">1-Click Fast Actions</span>
+          <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#475569]">
+            Fast Desks &amp; Operations Cockpit
+          </h2>
+          <span className="text-xs font-semibold text-slate-500">1-Click Fast Actions</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
@@ -200,20 +200,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNewBookingOpen(true)}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <PlusCircle className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 1-CLICK
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Walk-in Booking
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 Counter or phone
               </p>
@@ -224,20 +224,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsOfflinePaymentOpen(true)}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <DollarSign className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 CASH/UPI
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Offline Payment
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 Spot receipt
               </p>
@@ -248,20 +248,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/admin/schedule")}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <Calendar className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 TIMELINE
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Live Schedule
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 Slot matrix
               </p>
@@ -272,20 +272,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/admin/qr-management")}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <QrCode className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 QR SCAN
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Gate Scanner
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 QR admission
               </p>
@@ -296,20 +296,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsBlockSlotOpen(true)}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <Lock className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 LOCK
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Block Pitch
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 Maintenance
               </p>
@@ -320,20 +320,20 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddCustomerOpen(true)}
-            className="group p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#059669] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
+            className="group min-h-[44px] p-4 rounded-2xl bg-white hover:bg-[#ECFDF5] border border-slate-200 hover:border-[#047857] text-left transition-all cursor-pointer shadow-sm hover:shadow-pitch-card flex flex-col justify-between"
           >
             <div className="flex items-center justify-between w-full">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#059669] group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold shadow-2xs group-hover:bg-[#047857] group-hover:text-white transition-colors" aria-hidden="true">
                 <UserPlus className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                 CRM
               </span>
             </div>
             <div className="mt-3.5">
-              <h4 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#059669] transition-colors">
+              <h3 className="font-bold text-sm text-[#0F172A] tracking-tight group-hover:text-[#047857] transition-colors">
                 Add Player
-              </h4>
+              </h3>
               <p className="text-xs text-[#475569] mt-0.5 font-normal">
                 Registration
               </p>
@@ -391,10 +391,10 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
 
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
                         isOccupied
-                          ? "bg-[#10B981] text-white shadow-2xs"
-                          : "bg-slate-200 text-slate-700"
+                          ? "bg-[#047857] text-white shadow-2xs"
+                          : "bg-slate-200 text-slate-800"
                       }`}
                     >
                       {isOccupied ? "● IN PLAY" : "○ OPEN"}
@@ -411,8 +411,8 @@ export const AdminDashboardPage: React.FC = () => {
                       </div>
                       <div className="flex items-center justify-between font-mono text-xs">
                         <span className="text-[#475569] font-sans font-medium">Window:</span>
-                        <span className="font-bold text-[#059669] flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#059669]" />
+                        <span className="font-bold text-[#047857] flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                           {p.current_match.time_window || p.current_match.time}
                         </span>
                       </div>
@@ -433,7 +433,7 @@ export const AdminDashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setIsNewBookingOpen(true)}
-                        className="text-xs font-bold text-[#059669] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 text-xs font-bold text-[#047857] hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>+ Book Walk-in</span>
                       </button>
@@ -445,11 +445,11 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         ) : (
           <div className="p-8 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#059669] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#047857] flex items-center justify-center mx-auto" aria-hidden="true">
               <Layers className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-base text-slate-900">No Active Turf Arenas Registered</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
+            <p className="text-xs text-slate-600 max-w-md mx-auto">
               You do not have any active turf pitches operating. Configure your arenas to start accepting reservations and tracking matches.
             </p>
             <div className="pt-2">
@@ -470,21 +470,21 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Today's Revenue */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#94A3B8] block">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600 block">
             Settled Revenue
           </span>
           <p className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-mono tracking-tight">
             ₹{Number(kpis.today_revenue).toLocaleString("en-IN")}
           </p>
-          <div className="text-xs text-[#059669] font-bold flex items-center gap-1 mt-1">
-            <ArrowUpRight className="w-3.5 h-3.5" />
+          <div className="text-xs text-[#047857] font-bold flex items-center gap-1 mt-1">
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Today's collected total</span>
           </div>
         </div>
 
         {/* Metric 2: Today's Matches */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#94A3B8] block">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600 block">
             Total Matches
           </span>
           <p className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
@@ -497,10 +497,10 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* Metric 3: Pitch Occupancy Rate */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#94A3B8] block">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600 block">
             Pitch Occupancy
           </span>
-          <p className="text-2xl sm:text-3xl font-extrabold text-[#059669] tracking-tight">
+          <p className="text-2xl sm:text-3xl font-extrabold text-[#047857] tracking-tight">
             {kpis.occupancy_rate}%
           </p>
           <p className="text-xs text-[#475569] font-medium">
@@ -510,7 +510,7 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* Metric 4: Active Registered Players */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#94A3B8] block">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600 block">
             Active Players
           </span>
           <p className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
@@ -527,58 +527,60 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm space-y-3">
           <div className="flex items-center justify-between border-b border-amber-200 pb-2.5">
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-              <h3 className="font-bold text-sm text-amber-950">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse" aria-hidden="true" />
+              <h2 className="font-bold text-sm text-amber-950">
                 Action Required ({Number(kpis.pending_payments || 0) + Number(kpis.cancellations || 0)} Items)
-              </h3>
+              </h2>
             </div>
-            <span className="text-xs font-bold text-amber-700">Exception Desk</span>
+            <span className="text-xs font-bold text-amber-800">Exception Desk</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {(kpis.pending_payments || 0) > 0 && (
-              <div
+              <button
+                type="button"
                 onClick={() => setIsOfflinePaymentOpen(true)}
-                className="p-3.5 rounded-xl bg-white border border-amber-200 hover:border-amber-300 transition cursor-pointer flex items-center justify-between shadow-2xs"
+                className="w-full min-h-[44px] p-3.5 rounded-xl bg-white border border-amber-200 hover:border-amber-300 transition cursor-pointer flex items-center justify-between text-left shadow-2xs"
               >
                 <div>
                   <p className="font-bold text-[#0F172A] text-sm">
                     {kpis.pending_payments} Pending Cash/UPI Payment
                   </p>
-                  <p className="text-xs text-amber-800 mt-0.5 font-medium">
-                    Click to record settlement & issue receipt
+                  <p className="text-xs text-amber-900 mt-0.5 font-medium">
+                    Click to record settlement &amp; issue receipt
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-amber-700" />
-              </div>
+                <ArrowUpRight className="w-4 h-4 text-amber-800 shrink-0" aria-hidden="true" />
+              </button>
             )}
 
             {(kpis.cancellations || 0) > 0 && (
-              <div
+              <button
+                type="button"
                 onClick={() => navigate("/admin/refunds")}
-                className="p-3.5 rounded-xl bg-white border border-rose-200 hover:border-rose-300 transition cursor-pointer flex items-center justify-between shadow-2xs"
+                className="w-full min-h-[44px] p-3.5 rounded-xl bg-white border border-rose-200 hover:border-rose-300 transition cursor-pointer flex items-center justify-between text-left shadow-2xs"
               >
                 <div>
                   <p className="font-bold text-[#0F172A] text-sm">
                     {kpis.cancellations} Cancellation Request
                   </p>
                   <p className="text-xs text-rose-800 mt-0.5 font-medium">
-                    Review refund eligibility & ledger entry
+                    Review refund eligibility &amp; ledger entry
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-rose-700" />
-              </div>
+                <ArrowUpRight className="w-4 h-4 text-rose-700 shrink-0" aria-hidden="true" />
+              </button>
             )}
           </div>
         </div>
       ) : (
         <div className="p-4 rounded-2xl bg-[#F0FDF4] border border-emerald-200 flex items-center justify-between text-xs">
-          <div className="flex items-center space-x-2 text-[#059669] font-bold">
-            <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+          <div className="flex items-center space-x-2 text-[#047857] font-bold">
+            <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
             <span>All operations nominal — 0 pending exceptions in queue</span>
           </div>
-          <span className="text-xs text-[#059669] font-medium hidden sm:inline">
-            Turnstiles & admissions synchronized
+          <span className="text-xs text-[#047857] font-medium hidden sm:inline">
+            Turnstiles &amp; admissions synchronized
           </span>
         </div>
       )}

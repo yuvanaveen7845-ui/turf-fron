@@ -31,16 +31,25 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
 
   if (compact) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 space-y-4 text-center animate-in fade-in duration-300">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col items-center justify-center p-8 space-y-4 text-center animate-in fade-in duration-300"
+      >
         <div className="relative flex items-center justify-center">
           {/* Glowing Aura Ring */}
           <div className="absolute w-16 h-16 rounded-full bg-emerald-500/20 animate-ping" />
           <div className="relative w-14 h-14 rounded-2xl bg-white p-2 border border-emerald-200 shadow-md flex items-center justify-center">
-            <img
-              src="/logo.png"
-              alt="Friends Turf"
-              className="w-10 h-10 object-contain animate-pulse"
-            />
+            <picture className="w-10 h-10 flex items-center justify-center">
+              <source srcSet="/logo.webp" type="image/webp" />
+              <img
+                src="/logo.png"
+                alt="Friends Turf"
+                width={40}
+                height={40}
+                className="w-10 h-10 object-contain animate-pulse"
+              />
+            </picture>
           </div>
         </div>
 
@@ -49,7 +58,7 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
             {message || "Loading Turf Session..."}
           </p>
           <div className="w-32 h-1 bg-slate-100 rounded-full mx-auto overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-[#059669] to-[#10B981] rounded-full animate-[shimmer_1.2s_infinite]" />
+            <div className="ft-splash-sweep h-full w-1/2 bg-gradient-to-r from-[#059669] to-[#10B981] rounded-full" />
           </div>
         </div>
       </div>
@@ -57,7 +66,12 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
   }
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen w-screen bg-[#0F172A] flex items-center justify-center p-4 overflow-hidden select-none">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={message || "Loading Friends Turf"}
+      className="fixed inset-0 z-50 min-h-screen w-full bg-[#0F172A] flex items-center justify-center p-4 overflow-hidden select-none"
+    >
       {/* Dynamic Background Atmosphere */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-950/60 via-[#0F172A] to-[#020617] pointer-events-none" />
       
@@ -79,13 +93,18 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
           {/* Pulsing Outer Glow */}
           <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-emerald-500/20 blur-md animate-pulse" />
 
-          {/* Logo Container Container */}
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/95 backdrop-blur-md p-3.5 shadow-2xl border-2 border-emerald-400/50 flex items-center justify-center transform transition-transform hover:scale-105 duration-300">
-            <img
-              src="/logo.png"
-              alt="Friends Turf"
-              className="w-full h-full object-contain drop-shadow-sm"
-            />
+          {/* Logo Container */}
+          <div className="ft-splash-breathe relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/95 backdrop-blur-md p-3.5 shadow-2xl border-2 border-emerald-400/50 flex items-center justify-center">
+            <picture className="w-full h-full flex items-center justify-center">
+              <source srcSet="/logo.webp" type="image/webp" />
+              <img
+                src="/logo.png"
+                alt="Friends Turf"
+                width={96}
+                height={96}
+                className="w-full h-full object-contain drop-shadow-sm"
+              />
+            </picture>
           </div>
 
           {/* Sparkle Accent */}
@@ -101,9 +120,9 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
             <span>Live Arena Access</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
+          <p className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
             FRIENDS TURF
-          </h2>
+          </p>
           <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             FIFA Pro Standard Sports Complex
           </p>
@@ -112,14 +131,8 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
         {/* Athletic Progress Bar with Moving Shimmer */}
         <div className="w-56 sm:w-64 space-y-2 pt-1">
           <div className="relative h-2 w-full bg-slate-800/80 rounded-full overflow-hidden p-0.5 border border-slate-700/60 shadow-inner">
-            {/* Animated progress bar gradient with continuous sweep */}
-            <div
-              className="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-300 rounded-full shadow-emerald-glow animate-[progress-bar_2s_ease-in-out_infinite]"
-              style={{
-                width: "100%",
-                animation: "shimmerSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite",
-              }}
-            />
+            {/* Animated progress bar gradient with centralized GPU sweep */}
+            <div className="ft-splash-sweep h-full w-1/2 bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-300 rounded-full shadow-emerald-glow" />
           </div>
 
           {/* Dynamic Cycling Sports Tips */}
@@ -146,21 +159,6 @@ export const FriendsTurfLoadingScreen: React.FC<FriendsTurfLoadingScreenProps> =
           </span>
         </div>
       </div>
-
-      {/* Global Inline Keyframe Style for Progress Sweep */}
-      <style>{`
-        @keyframes shimmerSweep {
-          0% {
-            transform: translateX(-100%);
-          }
-          50% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(100%);
-          }
-        }
-      `}</style>
     </div>
   );
 };

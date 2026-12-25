@@ -69,10 +69,10 @@ export const StickyBottomNav: React.FC = () => {
               key={item.to}
               to={item.to}
               end={item.to === "/"}
-              aria-label={item.label}
+              aria-label={item.badge ? `${item.label} (${item.badge})` : item.label}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center flex-1 py-1 transition-transform duration-150 group active:scale-95 select-none ${
-                  isActive ? "text-[#059669]" : "text-slate-500 hover:text-slate-800"
+                `flex flex-col items-center justify-center flex-1 min-h-[44px] min-w-[44px] px-1 py-1 transition-transform duration-150 group active:scale-95 select-none ${
+                  isActive ? "text-[#047857]" : "text-slate-600 hover:text-slate-900"
                 }`
               }
             >
@@ -81,24 +81,25 @@ export const StickyBottomNav: React.FC = () => {
                   <div
                     className={`relative flex items-center justify-center w-12 h-7.5 rounded-full transition-all duration-200 ${
                       isActive
-                        ? "bg-emerald-100/90 text-[#059669] shadow-2xs scale-105"
-                        : "text-slate-400 group-hover:text-slate-700"
+                        ? "bg-emerald-100/90 text-[#047857] shadow-2xs scale-105"
+                        : "text-slate-600 group-hover:text-slate-900"
                     }`}
                   >
                     <Icon
                       className={`w-5 h-5 transition-transform duration-200 ${
-                        isActive ? "stroke-[2.5] text-[#059669]" : "stroke-[1.8]"
+                        isActive ? "stroke-[2.5] text-[#047857]" : "stroke-[1.8]"
                       }`}
+                      aria-hidden="true"
                     />
                     {item.badge && (
-                      <span className="absolute -top-1 -right-2 px-1.5 py-0.2 bg-[#059669] text-white text-[9px] font-black rounded-full shadow-2xs ring-1 ring-white tracking-tight">
+                      <span className="absolute -top-1 -right-2 px-1.5 py-0.2 bg-[#047857] text-white text-[9px] font-black rounded-full shadow-2xs ring-1 ring-white tracking-tight">
                         {item.badge}
                       </span>
                     )}
                   </div>
                   <span
                     className={`text-[10px] mt-0.5 tracking-tight truncate max-w-[62px] text-center transition-colors ${
-                      isActive ? "font-black text-[#059669]" : "font-bold text-slate-500"
+                      isActive ? "font-black text-[#047857]" : "font-bold text-slate-600"
                     }`}
                   >
                     {item.label}

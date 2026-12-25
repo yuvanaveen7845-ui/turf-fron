@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Link } from "react-router-dom";
 import {
   Users,
@@ -40,6 +40,9 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
   basePrice = 1200,
 }) => {
   const { booking, payments } = useBusinessSettings();
+  const baseId = useId();
+  const customDurationId = `${baseId}-custom-duration`;
+  const squadSizeId = `${baseId}-squad-size`;
   // If turfs are provided, default to first turf
   const [selectedTurfId, setSelectedTurfId] = useState<string>("");
   const [squadSize, setSquadSize] = useState<number>(10);
@@ -89,16 +92,16 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
 
           {/* 1. Arena / Pitch Selector (Shows ALL real pitches) */}
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
               <span>Select Arena / Pitch ({turfs.length > 0 ? `${turfs.length} Available` : "All Pitches"})</span>
               {activeTurf && (
                 <span className="text-emerald-400 text-[11px] font-mono">
                   Base: ₹{Number(activeTurf.base_price)}/hr
                 </span>
               )}
-            </label>
+            </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2">
               {turfs.length > 0 ? (
                 turfs.map((t) => {
                   const isSelected = String(t.id) === String(selectedTurfId);
@@ -117,20 +120,21 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
                     <button
                       key={t.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedTurfId(t.id)}
-                      className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                      className={`p-3 min-h-[44px] rounded-xl text-left border transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-[#059669] border-emerald-400 text-white shadow-lg shadow-emerald-950/50"
-                          : "bg-slate-800/70 border-slate-700/60 text-slate-300 hover:bg-slate-750 hover:border-slate-600"
+                          ? "bg-[#047857] border-emerald-400 text-white shadow-lg shadow-emerald-950/50"
+                          : "bg-slate-800/70 border-slate-700/60 text-slate-200 hover:bg-slate-750 hover:border-slate-600"
                       }`}
                     >
                       <div className="flex items-center space-x-1.5 text-xs font-bold truncate">
-                        <span>{sportEmoji}</span>
+                        <span aria-hidden="true">{sportEmoji}</span>
                         <span className="truncate">{t.name}</span>
                       </div>
                       <p
                         className={`text-[11px] mt-1 font-mono ${
-                          isSelected ? "text-emerald-100" : "text-slate-400"
+                          isSelected ? "text-emerald-100" : "text-slate-300"
                         }`}
                       >
                         ₹{Number(t.base_price)}/hr • {t.capacity || 14}p max
@@ -151,13 +155,13 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
           {/* 2. Match Duration Controls (Standard + Extended + Custom) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
                 Match Duration
-              </label>
+              </p>
               <button
                 type="button"
                 onClick={() => setIsCustomDuration(!isCustomDuration)}
-                className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
               >
                 {isCustomDuration ? "Use standard slots" : "Set custom hours"}
               </button>
@@ -169,15 +173,16 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
                   <button
                     key={d.val}
                     type="button"
+                    aria-pressed={durationMinutes === d.val}
                     onClick={() => setDurationMinutes(d.val)}
-                    className={`p-2.5 rounded-xl text-center border transition-all cursor-pointer ${
+                    className={`p-2.5 min-h-[44px] rounded-xl text-center border transition-all cursor-pointer ${
                       durationMinutes === d.val
                         ? "bg-emerald-500/20 border-emerald-400 text-white shadow-sm"
-                        : "bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-white"
+                        : "bg-slate-800/60 border-slate-700/60 text-slate-300 hover:text-white"
                     }`}
                   >
                     <span className="block text-xs font-bold">{d.label}</span>
-                    <span className="block text-[10px] text-slate-400 mt-0.5">{d.desc}</span>
+                    <span className="block text-[10px] text-slate-300 mt-0.5">{d.desc}</span>
                   </button>
                 ))}
               </div>
@@ -185,10 +190,11 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
               <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center gap-4">
                 <div className="flex-1 space-y-1">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-300">Custom Duration</span>
+                    <label htmlFor={customDurationId} className="text-slate-200">Custom Duration</label>
                     <span className="text-emerald-400 font-mono">{customHours} Hours ({customHours * 60} mins)</span>
                   </div>
                   <input
+                    id={customDurationId}
                     type="range"
                     min={1}
                     max={8}
@@ -197,7 +203,7 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
                     onChange={(e) => setCustomHours(Number(e.target.value))}
                     className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#10B981]"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                  <div className="flex justify-between text-[10px] text-slate-300 font-mono">
                     <span>1 hr</span>
                     <span>3 hrs (Half-Day League)</span>
                     <span>8 hrs (Full Tournament)</span>
@@ -210,7 +216,7 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
           {/* 3. Squad Size Slider & Quick Presets (2 to 32 Players) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <label htmlFor={squadSizeId} className="text-xs font-bold uppercase tracking-wider text-slate-300">
                 Squad Size
               </label>
               <div className="flex items-center space-x-2">
@@ -222,6 +228,7 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
 
             {/* Slider */}
             <input
+              id={squadSizeId}
               type="range"
               min={2}
               max={32}
@@ -237,11 +244,12 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
                 <button
                   key={p.count}
                   type="button"
+                  aria-pressed={squadSize === p.count}
                   onClick={() => setSquadSize(p.count)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                     squadSize === p.count
                       ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                      : "bg-slate-800 text-slate-400 border-slate-700 hover:text-white"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:text-white"
                   }`}
                 >
                   {p.label} ({p.count}p)
@@ -302,10 +310,10 @@ export const SquadSplitWidget: React.FC<SquadSplitWidgetProps> = ({
             {/* Direct Booking Link to Specific Turf */}
             <Link
               to={activeTurf ? `/?turf=${activeTurf.id}` : "/"}
-              className="w-full py-3.5 px-6 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 px-6 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-extrabold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
             >
               <span>Book {activeTurf?.name || "Pitch"} for ₹{perPlayerCost}/Player</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

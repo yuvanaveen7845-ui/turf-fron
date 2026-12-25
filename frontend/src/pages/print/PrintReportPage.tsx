@@ -53,12 +53,12 @@ export const PrintReportPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-4 border-[#059669] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-bold text-slate-700">Compiling Management Audit Report...</p>
+          <div className="w-10 h-10 border-4 border-[#047857] border-t-transparent rounded-full animate-spin mx-auto" />
+          <h1 className="text-sm font-bold text-slate-700">Compiling Management Audit Report...</h1>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -70,26 +70,28 @@ export const PrintReportPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0">
+    <main className="min-h-screen bg-slate-100 print:bg-white text-slate-900 font-sans antialiased py-6 px-4 sm:px-6 print:p-0">
       {/* ── Top Bar Controls (Hidden in PDF/Print) ── */}
       <div className="max-w-5xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm print:hidden">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+          className="min-h-[44px] md:min-h-0 flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to Reports</span>
         </button>
 
         <div className="flex items-center space-x-3">
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+          <span className="text-xs text-slate-600 font-medium hidden sm:inline">
             Executive Summary Report (A4 Format)
           </span>
           <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-emerald-glow transition cursor-pointer"
+            className="min-h-[44px] md:min-h-0 flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-emerald-glow transition cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print Report / Save as PDF</span>
           </button>
         </div>
@@ -101,16 +103,16 @@ export const PrintReportPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-900 pb-6">
           <div className="space-y-1.5">
             <FriendsTurfLogo variant="print" size="md" />
-            <p className="text-xs text-slate-500 mt-1">
-              Executive Business, Financial & Occupancy Audit Report
-            </p>
+            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-1">
+              Executive Business, Financial &amp; Occupancy Audit Report
+            </h1>
           </div>
 
           <div className="sm:text-right space-y-1">
             <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 px-3 py-1 rounded-full text-slate-700">
               PERIOD: {startDate} TO {endDate}
             </span>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-600 mt-1">
               Generated: {new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
             </p>
           </div>
@@ -201,7 +203,7 @@ export const PrintReportPage: React.FC = () => {
         {/* Reconciliation & Notes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-200 text-xs">
           <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 space-y-2">
-            <h3 className="font-bold text-slate-900">Payment Gateway Reconciliation</h3>
+            <h2 className="font-bold text-slate-900">Payment Gateway Reconciliation</h2>
             <p className="text-slate-600">
               Matched Transactions: <strong>{reconciliation?.matched_count || totals.total_bookings}</strong>
             </p>
@@ -211,8 +213,8 @@ export const PrintReportPage: React.FC = () => {
           </div>
 
           <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 space-y-2">
-            <h3 className="font-bold text-slate-900">Audit & Governance Certification</h3>
-            <p className="text-slate-500 leading-relaxed text-[11px]">
+            <h2 className="font-bold text-slate-900">Audit &amp; Governance Certification</h2>
+            <p className="text-slate-600 leading-relaxed text-[11px]">
               This report represents certified financial and reservation logs from Friends Turf Cloud Database.
               All slot check-ins are verified via cryptographic turnstile passes.
             </p>
@@ -220,11 +222,11 @@ export const PrintReportPage: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-200 pt-6 flex justify-between items-center text-[10px] text-slate-400">
+        <div className="border-t border-slate-200 pt-6 flex justify-between items-center text-[10px] text-slate-600">
           <span>Friends Turf System Analytics • Confidential Management Copy</span>
           <span>Page 1 of 1</span>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

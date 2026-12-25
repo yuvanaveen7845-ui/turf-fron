@@ -44,9 +44,9 @@ const TOAST_CONFIG: Record<
     icon: CheckCircle2,
     containerClass:
       "bg-white border border-emerald-200 shadow-lg shadow-emerald-950/5",
-    iconClass: "text-[#059669]",
+    iconClass: "text-[#047857]",
     titleClass: "text-slate-900",
-    progressClass: "bg-[#059669]",
+    progressClass: "bg-[#047857]",
   },
   error: {
     icon: XCircle,
@@ -83,12 +83,12 @@ const ToastItem: React.FC<{
 
   return (
     <div
-      className={`relative w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 flex items-start gap-3 animate-in slide-in-from-right-4 fade-in duration-300 ${cfg.containerClass}`}
+      className={`pointer-events-auto relative w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 flex items-start gap-3 animate-in slide-in-from-right-4 fade-in duration-300 ${cfg.containerClass}`}
       role="alert"
       aria-live="polite"
     >
       {/* Icon */}
-      <span className={`shrink-0 mt-0.5 ${cfg.iconClass}`}>
+      <span className={`shrink-0 mt-0.5 ${cfg.iconClass}`} aria-hidden="true">
         <Icon className="w-4.5 h-4.5" />
       </span>
 
@@ -98,7 +98,7 @@ const ToastItem: React.FC<{
           {toast.title}
         </p>
         {toast.message && (
-          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
             {toast.message}
           </p>
         )}
@@ -106,11 +106,12 @@ const ToastItem: React.FC<{
 
       {/* Close button */}
       <button
+        type="button"
         onClick={() => onRemove(toast.id)}
-        className="shrink-0 p-0.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+        className="shrink-0 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1 -mr-2 -mt-2 md:mr-0 md:mt-0 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
         aria-label="Dismiss notification"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="w-4 h-4 md:w-3.5 md:h-3.5" aria-hidden="true" />
       </button>
 
       {/* Progress bar */}
@@ -171,14 +172,14 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
 
       {/* Toast Stack — fixed bottom-right */}
       {toasts.length > 0 && (
-        <div
-          className="fixed bottom-20 md:bottom-6 right-4 z-[9999] flex flex-col gap-2.5 items-end"
-          aria-label="Notifications"
+        <aside
+          className="fixed bottom-24 md:bottom-6 right-4 z-[9999] flex flex-col gap-2.5 items-end pointer-events-none"
+          aria-label="Toast notifications"
         >
           {toasts.map((t) => (
             <ToastItem key={t.id} toast={t} onRemove={removeToast} />
           ))}
-        </div>
+        </aside>
       )}
     </ToastContext.Provider>
   );

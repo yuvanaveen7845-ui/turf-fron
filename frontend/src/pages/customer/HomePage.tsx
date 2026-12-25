@@ -40,6 +40,10 @@ import { MatchDayFAQ } from "../../components/common/MatchDayFAQ";
 import { AmenityGrid } from "../../components/common/AmenityGrid";
 import { resolveImageUrl, handleImageError } from "../../utils/imageUrl";
 import { LocationModal } from "../../components/common/LocationModal";
+import { APP_READY_EVENT } from "../../components/common/AppSplashScreen";
+import { LiveSyncPill } from "../../components/common/LiveSyncPill";
+import { HeroKickoffChip } from "../../components/common/HeroKickoffChip";
+import { Modal } from "../../components/ui";
 import {
   fetchEdgeJson,
   readCachedSchedule,
@@ -139,6 +143,7 @@ export const HomePage: React.FC = () => {
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
   const [isSyncingLive, setIsSyncingLive] = useState(false);
+  const [revealSlotsVersion, setRevealSlotsVersion] = useState(0);
   const [availableSlotsCount, setAvailableSlotsCount] = useState<number>(0);
   const [isFastFill, setIsFastFill] = useState<boolean>(false);
   const [selectedSlotIds, setSelectedSlotIds] = useState<string[]>([]);
@@ -189,8 +194,15 @@ export const HomePage: React.FC = () => {
       .catch((err) => {
         console.error("Failed to load turfs:", err);
         setTurfs([]);
+        signalInitialReady();
       })
-      .finally(() => setLoadingTurfs(false));
+      .finally(() => {
+        setLoadingTurfs(false);
+        // If no turfs exist, let splash exit immediately rather than waiting for slot fetch
+        if (!initialReadyDispatchedRef.current) {
+          signalInitialReady();
+        }
+      });
   }, [queryTurfId]);
 
   // Sync date if query param changes
@@ -230,6 +242,14 @@ export const HomePage: React.FC = () => {
   );
   const slotRequestSeqRef = useRef(0);
   const scheduleRequestSeqRef = useRef(0);
+  const initialReadyDispatchedRef = useRef(false);
+  const revealOnArrivalRef = useRef(false);
+
+  const signalInitialReady = () => {
+    if (initialReadyDispatchedRef.current) return;
+    initialReadyDispatchedRef.current = true;
+    window.dispatchEvent(new CustomEvent(APP_READY_EVENT));
+  };
 
   // Helper: check if a slot is genuinely selectable (open, not booked, not blocked, not held, not past)
   const isSlotSelectable = (s: TimeSlot): boolean => {
@@ -263,10 +283,13 @@ export const HomePage: React.FC = () => {
 
     // Tier 1: Instant 0ms render from localStorage/memory cache if available
     if (cached && Array.isArray(cached.slots)) {
+      revealOnArrivalRef.current = false;
+      setRevealSlotsVersion(0);
       setSlots(cached.slots);
       setAvailableSlotsCount(cached.available_slots_count || 0);
       setIsFastFill(Boolean(cached.is_fast_fill));
       setLoadingSlots(false);
+      signalInitialReady();
 
       if (querySlot) {
         const match = cached.slots.find(
@@ -277,7 +300,8 @@ export const HomePage: React.FC = () => {
         }
       }
     } else {
-      // First-ever visit for this turf/date: show clean skeleton loader
+      // First-ever visit for this turf/date: show clean shimmer skeleton & stagger on arrival
+      revealOnArrivalRef.current = true;
       setLoadingSlots(true);
     }
 
@@ -316,6 +340,10 @@ export const HomePage: React.FC = () => {
         setSlots(loadedSlots);
         setAvailableSlotsCount(count);
         setIsFastFill(fastFill);
+        if (revealOnArrivalRef.current && loadedSlots.length > 0) {
+          revealOnArrivalRef.current = false;
+          setRevealSlotsVersion((v) => v + 1);
+        }
 
         // Prune any selected slots that are no longer available in the fresh data
         setSelectedSlotIds((prevSelected) => {
@@ -348,6 +376,7 @@ export const HomePage: React.FC = () => {
         if (requestSeq === slotRequestSeqRef.current) {
           setLoadingSlots(false);
           setIsSyncingLive(false);
+          signalInitialReady();
         }
       });
   };
@@ -907,12 +936,16 @@ export const HomePage: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-black/40" />
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/50 via-slate-950/30 to-black/40" />
 
-          {/* 1. Top Bar: Live Status Badge & Quick Social Pills */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
+          {/* 1. Top Bar: Live Status Badge & Zero-API Kickoff Countdown (#2) */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 border border-emerald-500/40 text-emerald-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
               <span className="tracking-wide uppercase">FIFA Certified • Open Today</span>
             </div>
+            <HeroKickoffChip
+              openTime={activeTurf?.operating_hours_start}
+              closeTime={activeTurf?.operating_hours_end}
+            />
           </div>
 
           {/* 2. Bottom Content: Venue Header, Rating & Responsive Action Matrix */}
@@ -921,11 +954,11 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 drop-shadow-sm mb-0.5">
                 <span>★ 4.9 Rating</span>
                 <span className="text-white/40">•</span>
-                <span className="text-slate-300 font-medium">Turf & Box Cricket Arena</span>
+                <span className="text-slate-300 font-medium">Turf &amp; Box Cricket Arena</span>
               </div>
-              <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+              <p className="text-xl sm:text-3xl font-black text-white tracking-tight drop-shadow-md leading-tight">
                 {company.banner_title || company.name || "Friends Turf Sports Complex"}
-              </h2>
+              </p>
             </div>
 
             {/* Action Matrix: Location Pill + Symmetrical Social Buttons */}
@@ -934,12 +967,12 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsLocationModalOpen(true)}
-                className="group inline-flex items-center justify-between sm:justify-start gap-2 px-3 py-2 rounded-xl sm:rounded-full bg-slate-900/85 hover:bg-slate-900 active:scale-[0.98] border border-white/20 hover:border-emerald-400/60 text-xs text-slate-100 hover:text-white backdrop-blur-md shadow-md transition-all duration-200 cursor-pointer w-full sm:w-auto"
+                className="min-h-[44px] md:min-h-0 group inline-flex items-center justify-between sm:justify-start gap-2 px-3 py-2 rounded-xl sm:rounded-full bg-slate-900/85 hover:bg-slate-900 active:scale-[0.98] border border-white/20 hover:border-emerald-400/60 text-xs text-slate-100 hover:text-white backdrop-blur-md shadow-md transition-all duration-200 cursor-pointer w-full sm:w-auto"
                 title="View venue directions & map"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-200 shrink-0">
-                    <MapPin className="w-3 h-3" />
+                    <MapPin className="w-3 h-3" aria-hidden="true" />
                   </span>
                   <span className="font-semibold text-slate-200 group-hover:text-white truncate">
                     {company.banner_landmark
@@ -949,7 +982,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300 uppercase tracking-wider shrink-0">
                   <span>Map</span>
-                  <Navigation className="w-2.5 h-2.5" />
+                  <Navigation className="w-2.5 h-2.5" aria-hidden="true" />
                 </span>
               </button>
 
@@ -960,14 +993,14 @@ export const HomePage: React.FC = () => {
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-purple-900/60 via-pink-900/60 to-amber-900/60 hover:from-purple-600 hover:via-pink-600 hover:to-amber-500 border border-pink-500/50 hover:border-pink-300 text-xs font-bold text-white backdrop-blur-md shadow-md shadow-pink-950/30 transition-all duration-200 active:scale-95 cursor-pointer group/insta"
+                  className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-purple-900/60 via-pink-900/60 to-amber-900/60 hover:from-purple-600 hover:via-pink-600 hover:to-amber-500 border border-pink-500/50 hover:border-pink-300 text-xs font-bold text-white backdrop-blur-md shadow-md shadow-pink-950/30 transition-all duration-200 active:scale-95 cursor-pointer group/insta"
                   title={`Follow on Instagram (${instagramDisplay})`}
                 >
                   <span className="flex items-center justify-center w-4 h-4 rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white shrink-0 shadow-2xs group-hover/insta:scale-110 transition-transform">
                     <InstagramIcon className="w-2.5 h-2.5 fill-current" />
                   </span>
                   <span className="tracking-tight">Instagram</span>
-                  <ExternalLink className="w-3 h-3 text-pink-300 group-hover/insta:translate-x-0.5 transition-all shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-pink-300 group-hover/insta:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
                 </a>
 
                 {/* Facebook Direct Redirect Button */}
@@ -975,14 +1008,14 @@ export const HomePage: React.FC = () => {
                   href={facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-blue-950/70 hover:bg-[#1877F2] border border-blue-500/50 hover:border-blue-300 text-xs font-bold text-white backdrop-blur-md shadow-md shadow-blue-950/30 transition-all duration-200 active:scale-95 cursor-pointer group/fb"
+                  className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-blue-950/70 hover:bg-[#1877F2] border border-blue-500/50 hover:border-blue-300 text-xs font-bold text-white backdrop-blur-md shadow-md shadow-blue-950/30 transition-all duration-200 active:scale-95 cursor-pointer group/fb"
                   title={`Visit Facebook Page (${facebookDisplay})`}
                 >
                   <span className="flex items-center justify-center w-4 h-4 rounded-full bg-[#1877F2] text-white shrink-0 shadow-2xs group-hover/fb:scale-110 transition-transform">
                     <FacebookIcon className="w-2.5 h-2.5 fill-current" />
                   </span>
                   <span className="tracking-tight">Facebook</span>
-                  <ExternalLink className="w-3 h-3 text-blue-300 group-hover/fb:translate-x-0.5 transition-all shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-blue-300 group-hover/fb:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -991,7 +1024,7 @@ export const HomePage: React.FC = () => {
 
         {/* 1. Header Banner (Compact & Streamlined) */}
         <section className="text-center max-w-3xl mx-auto space-y-1.5 sm:space-y-2.5">
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200 text-[#059669] text-[11px] sm:text-xs font-bold shadow-2xs">
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200 text-[#047857] text-[11px] sm:text-xs font-bold shadow-2xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
             <span className="tracking-wide uppercase">
               LIVE SCHEDULE • {company.name}, TIRUPPUR
@@ -1000,7 +1033,7 @@ export const HomePage: React.FC = () => {
 
           <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
             SELECT A SLOT.{" "}
-            <span className="text-[#059669] drop-shadow-2xs">LOCK & PLAY.</span>
+            <span className="text-[#047857] drop-shadow-2xs">LOCK &amp; PLAY.</span>
           </h1>
 
           <p className="text-[11px] sm:text-xs text-slate-600 font-medium max-w-xl mx-auto">
@@ -1014,12 +1047,12 @@ export const HomePage: React.FC = () => {
           <div className="border-b border-slate-200/80 bg-slate-50/60 p-2.5 sm:p-3.5">
             <div className="flex items-center justify-between gap-2 mb-2 px-1">
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-3.5 rounded-full bg-[#059669]" />
-                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-800">
+                <span className="w-1.5 h-3.5 rounded-full bg-[#047857]" />
+                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-800">
                   {turfs.length > 1 ? "Select Arena Pitch" : "Arena Pitch"}
-                </span>
+                </h2>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-slate-600">
                 {turfs.length} {turfs.length === 1 ? "Pitch Available" : "Pitches Available"}
               </span>
             </div>
@@ -1038,6 +1071,7 @@ export const HomePage: React.FC = () => {
                     <button
                       key={turf.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         triggerHaptic("light");
                         setSelectedTurfId(turf.id);
@@ -1045,7 +1079,7 @@ export const HomePage: React.FC = () => {
                       }}
                       className={`group relative p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-left transition-all duration-200 cursor-pointer flex items-center gap-3 border ${
                         isSelected
-                          ? "bg-white border-[#059669] ring-2 ring-emerald-500/20 shadow-md"
+                          ? "bg-white border-[#047857] ring-2 ring-emerald-500/20 shadow-md"
                           : "bg-white border-slate-200/90 text-slate-700 hover:border-emerald-300 hover:shadow-xs"
                       }`}
                     >
@@ -1086,14 +1120,14 @@ export const HomePage: React.FC = () => {
                                   ? `₹${Number(turf.min_price).toLocaleString("en-IN")} - ₹${Number(turf.max_price).toLocaleString("en-IN")}`
                                   : `₹${Number(turf.base_price).toLocaleString("en-IN")}`}
                               </span>
-                              <span className="text-[10px] font-medium text-slate-500">/hr</span>
+                              <span className="text-[10px] font-medium text-slate-600">/hr</span>
                             </div>
                           </div>
-                          <p className="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5 font-medium">
+                          <p className="text-[11px] sm:text-xs text-slate-600 truncate mt-0.5 font-medium">
                             <span>{turf.dimensions || "Tournament Pitch"}</span>
                             {turf.surface_spec && (
                               <>
-                                <span className="text-slate-300 mx-1">•</span>
+                                <span className="text-slate-400 mx-1">•</span>
                                 <span>{turf.surface_spec.split("(")[0]?.trim()}</span>
                               </>
                             )}
@@ -1101,18 +1135,18 @@ export const HomePage: React.FC = () => {
                         </div>
 
                         <div className="flex items-center justify-between gap-2 mt-1.5 pt-1 border-t border-slate-100">
-                          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                          <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
                             {turf.capacity ? `${turf.capacity} Players` : "Standard Arena"}
                           </span>
 
                           {openCount !== undefined ? (
                             openCount > 0 ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200/80">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-[#047857] border border-emerald-200/80">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
                                 <span>{openCount} Open</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-400">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-600">
                                 Sold Out
                               </span>
                             )
@@ -1122,8 +1156,8 @@ export const HomePage: React.FC = () => {
 
                       {/* Selected Indicator Checkmark */}
                       {isSelected && (
-                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center shadow-xs ring-2 ring-white">
-                          <Check className="w-3 h-3 stroke-[3]" />
+                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#047857] text-white flex items-center justify-center shadow-xs ring-2 ring-white">
+                          <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
                         </div>
                       )}
                     </button>
@@ -1136,41 +1170,43 @@ export const HomePage: React.FC = () => {
           {/* Main Slot Console Body */}
           <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
             {/* Quick Match Shortcuts Bar */}
-            <div className="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto pb-1 text-xs scrollbar-none">
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0 flex items-center space-x-1">
-                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#059669]" />
+            <div className="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 shrink-0 flex items-center space-x-1">
+                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#047857]" aria-hidden="true" />
                 <span>Quick:</span>
               </span>
               <button
                 type="button"
+                aria-pressed={selectedDate === todayStr && selectedSession === "NIGHT"}
                 onClick={() => handleQuickPick("TONIGHT")}
-                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border flex items-center space-x-1 ${
+                className={`min-h-[44px] md:min-h-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border flex items-center space-x-1 ${
                   selectedDate === todayStr && selectedSession === "NIGHT"
-                    ? "bg-[#059669] text-white border-[#059669] shadow-2xs"
+                    ? "bg-[#047857] text-white border-[#047857] shadow-2xs"
                     : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50"
                 }`}
               >
-                <Zap className="w-3 h-3 text-amber-400 fill-amber-400" />
+                <Zap className="w-3 h-3 text-amber-400 fill-amber-400" aria-hidden="true" />
                 <span>Tonight (6-12 PM)</span>
               </button>
               <button
                 type="button"
+                aria-pressed={selectedDate === tomorrowStr && selectedSession === "NIGHT"}
                 onClick={() => handleQuickPick("TOMORROW")}
-                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border flex items-center space-x-1 ${
+                className={`min-h-[44px] md:min-h-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border flex items-center space-x-1 ${
                   selectedDate === tomorrowStr && selectedSession === "NIGHT"
-                    ? "bg-[#059669] text-white border-[#059669] shadow-2xs"
+                    ? "bg-[#047857] text-white border-[#047857] shadow-2xs"
                     : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50"
                 }`}
               >
-                <Moon className="w-3 h-3 text-indigo-500 fill-indigo-500/20" />
+                <Moon className="w-3 h-3 text-indigo-500 fill-indigo-500/20" aria-hidden="true" />
                 <span>Tomorrow Night</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickPick("WEEKEND")}
-                className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 flex items-center space-x-1"
+                className="min-h-[44px] md:min-h-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 border bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 flex items-center space-x-1"
               >
-                <Calendar className="w-3 h-3 text-emerald-600" />
+                <Calendar className="w-3 h-3 text-[#047857]" aria-hidden="true" />
                 <span>Weekend</span>
               </button>
             </div>
@@ -1178,22 +1214,23 @@ export const HomePage: React.FC = () => {
             {/* Step 2: Date Selector Carousel */}
             <div className="space-y-1.5 sm:space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   2. Select Match Date
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-slate-500">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-600">
                   {advanceDays} Days window
                 </span>
               </div>
 
               {/* Horizontal Scrollable Date Carousel */}
-              <div className="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto pb-1.5 pt-0.5 scrollbar-thin scrollbar-thumb-slate-200">
+              <div className="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto no-scrollbar pb-1.5 pt-0.5">
                 {dateOptions.map((opt) => {
                   const isSelected = selectedDate === opt.dateStr;
                   return (
                     <button
                       key={opt.dateStr}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         triggerHaptic("light");
                         setSelectedDate(opt.dateStr);
@@ -1201,15 +1238,15 @@ export const HomePage: React.FC = () => {
                           setSearchParams({ turf: String(activeTurf.id), date: opt.dateStr }, { preventScrollReset: true });
                         }
                       }}
-                      className={`px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-2xl text-center shrink-0 border transition-all cursor-pointer active:scale-95 min-w-[62px] sm:min-w-[76px] ${
+                      className={`min-h-[44px] md:min-h-0 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-2xl text-center shrink-0 border transition-all cursor-pointer active:scale-95 min-w-[62px] sm:min-w-[76px] ${
                         isSelected
-                          ? "bg-[#059669] border-[#059669] text-white shadow-md shadow-emerald-500/25 scale-105"
+                          ? "bg-[#047857] border-[#047857] text-white shadow-md shadow-emerald-500/25 scale-105"
                           : "bg-[#F8FAFC] border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
                       }`}
                     >
                       <p
                         className={`text-[9px] sm:text-[10px] font-black uppercase tracking-wider ${
-                          isSelected ? "text-emerald-100" : "text-slate-500"
+                          isSelected ? "text-emerald-100" : "text-slate-600"
                         }`}
                       >
                         {opt.dayName}
@@ -1226,14 +1263,15 @@ export const HomePage: React.FC = () => {
             {/* Step 3: Session Filter & Match Duration */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1 border-t border-slate-100">
               {/* Session Filter Tabs */}
-              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100/80 rounded-xl sm:rounded-2xl border border-slate-200/80 text-xs font-bold max-w-md">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100/80 rounded-xl sm:rounded-2xl border border-slate-200/80 text-xs font-bold max-w-full sm:max-w-md">
                 <button
                   type="button"
+                  aria-pressed={selectedSession === "ALL"}
                   onClick={() => {
                     triggerHaptic("light");
                     setSelectedSession("ALL");
                   }}
-                  className={`py-1 px-1.5 sm:py-1.5 sm:px-2 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer ${
+                  className={`min-h-[44px] md:min-h-0 py-1 px-1.5 sm:py-1.5 sm:px-2 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer ${
                     selectedSession === "ALL"
                       ? "bg-white text-slate-900 shadow-2xs font-extrabold"
                       : "text-slate-600 hover:text-slate-900"
@@ -1243,79 +1281,83 @@ export const HomePage: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={selectedSession === "MORNING"}
                   onClick={() => {
                     triggerHaptic("light");
                     setSelectedSession("MORNING");
                   }}
-                  className={`py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
+                  className={`min-h-[44px] md:min-h-0 py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
                     selectedSession === "MORNING"
-                      ? "bg-white text-[#059669] shadow-2xs font-extrabold"
+                      ? "bg-white text-[#047857] shadow-2xs font-extrabold"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                   title="06:00 AM - 12:00 PM"
                 >
-                  <Sunrise className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#059669]" />
+                  <Sunrise className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#047857]" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs">Morn ({sessionCounts.morning})</span>
                 </button>
                 <button
                   type="button"
+                  aria-pressed={selectedSession === "AFTERNOON"}
                   onClick={() => {
                     triggerHaptic("light");
                     setSelectedSession("AFTERNOON");
                   }}
-                  className={`py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
+                  className={`min-h-[44px] md:min-h-0 py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
                     selectedSession === "AFTERNOON"
-                      ? "bg-white text-amber-700 shadow-2xs font-extrabold"
+                      ? "bg-white text-amber-800 shadow-2xs font-extrabold"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                   title="12:00 PM - 05:00 PM"
                 >
-                  <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
+                  <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs">Noon ({sessionCounts.afternoon})</span>
                 </button>
                 <button
                   type="button"
+                  aria-pressed={selectedSession === "NIGHT"}
                   onClick={() => {
                     triggerHaptic("light");
                     setSelectedSession("NIGHT");
                   }}
-                  className={`py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
+                  className={`min-h-[44px] md:min-h-0 py-1 px-1 sm:py-1.5 sm:px-1.5 rounded-lg sm:rounded-xl text-center transition-all cursor-pointer flex items-center justify-center space-x-1 ${
                     selectedSession === "NIGHT"
                       ? "bg-white text-indigo-700 shadow-2xs font-extrabold"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                   title="05:00 PM - 12:00 AM (Floodlit Prime)"
                 >
-                  <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600" />
+                  <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs">Night ({sessionCounts.night})</span>
                 </button>
               </div>
 
               {/* Match Duration Selector — Dedicated Row */}
               <div className="pt-2.5 border-t border-slate-100 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#059669]" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#047857]" aria-hidden="true" />
                     <span>Match Duration</span>
                   </span>
                   {activeDurationMins > 0 && (
-                    <span className="text-[11px] sm:text-xs font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
+                    <span className="text-[11px] sm:text-xs font-bold text-[#047857] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
                       {activeDurationMins >= 60 ? `${activeDurationMins / 60}h` : `${activeDurationMins}m`} selected
                     </span>
                   )}
                 </div>
 
-                <div className={`grid gap-2 ${durationOptions.length <= 4 ? 'grid-cols-4' : 'grid-cols-5'}`}>
+                <div className={`grid gap-2 ${durationOptions.length <= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-5'}`}>
                   {durationOptions.map((opt) => {
                     const isActive = durationMinutes > 0 ? activeDurationMins === opt.mins : preferredDuration === opt.mins;
                     return (
                       <button
                         key={opt.mins}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => handleDurationChange(opt.mins)}
                         className={`relative flex flex-col items-center justify-center py-2.5 sm:py-3 rounded-xl sm:rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 border-2 min-h-[52px] sm:min-h-[60px] ${
                           isActive
-                            ? "bg-[#059669] border-[#059669] text-white shadow-lg shadow-emerald-500/25 scale-[1.03] ring-2 ring-emerald-400/30"
+                            ? "bg-[#047857] border-[#047857] text-white shadow-lg shadow-emerald-500/25 scale-[1.03] ring-2 ring-emerald-400/30"
                             : opt.isHalf
                               ? "bg-emerald-50/80 border-emerald-200 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400 hover:shadow-sm"
                               : "bg-white border-slate-200 text-slate-800 hover:bg-slate-50 hover:border-slate-400 hover:shadow-sm"
@@ -1331,7 +1373,7 @@ export const HomePage: React.FC = () => {
 
                         {/* Sublabel */}
                         <span className={`text-[10px] sm:text-[11px] font-semibold mt-0.5 leading-none ${
-                          isActive ? "text-emerald-100" : "text-slate-500"
+                          isActive ? "text-emerald-100" : "text-slate-600"
                         }`}>
                           {opt.sublabel}
                         </span>
@@ -1340,7 +1382,7 @@ export const HomePage: React.FC = () => {
                         {opt.isHalf && (
                           <span className={`absolute -top-1.5 -right-1.5 text-[8px] px-1.5 py-0.5 rounded-full font-black ${
                             isActive
-                              ? "bg-emerald-800 text-emerald-100 ring-2 ring-white"
+                              ? "bg-emerald-900 text-emerald-100 ring-2 ring-white"
                               : "bg-emerald-200 text-emerald-900 ring-1 ring-emerald-300"
                           }`}>
                             +½h
@@ -1349,8 +1391,8 @@ export const HomePage: React.FC = () => {
 
                         {/* Active checkmark */}
                         {isActive && (
-                          <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-white text-[#059669] flex items-center justify-center shadow-sm ring-2 ring-[#059669]">
-                            <Check className="w-3 h-3 stroke-[3]" />
+                          <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-white text-[#047857] flex items-center justify-center shadow-sm ring-2 ring-[#047857]">
+                            <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
                           </span>
                         )}
                       </button>
@@ -1361,8 +1403,8 @@ export const HomePage: React.FC = () => {
                 {/* Dynamic Custom duration indicator if durationMinutes is outside standard options */}
                 {!durationOptions.some((o) => o.mins === activeDurationMins) && activeDurationMins > 0 && (
                   <div className="flex items-center justify-center">
-                    <span className="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-[#059669] text-white shadow-md inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
+                    <span className="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-[#047857] text-white shadow-md inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       {activeDurationMins >= 60 ? `${(activeDurationMins / 60).toFixed(1)}h` : `${activeDurationMins}m`} Custom Duration
                     </span>
                   </div>
@@ -1437,16 +1479,7 @@ export const HomePage: React.FC = () => {
                     <span className="text-[10px] sm:text-[11px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 whitespace-nowrap shrink-0">
                       {availableSlotsCount} Open
                     </span>
-                    {isSyncingLive && (
-                      <span
-                        role="status"
-                        aria-live="polite"
-                        className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80 whitespace-nowrap shrink-0"
-                      >
-                        <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                        <span>Syncing live availability...</span>
-                      </span>
-                    )}
+                    <LiveSyncPill isSyncing={isSyncingLive} />
                   </div>
 
                   {/* Mobile Ended Slots Toggle */}
@@ -1500,12 +1533,15 @@ export const HomePage: React.FC = () => {
               {loadingSlots ? (
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
                   {[...Array(8)].map((_, i) => (
-                    <div key={i} className="h-12 rounded-xl bg-slate-100 animate-pulse" />
+                    <div
+                      key={i}
+                      className="h-12 rounded-xl border border-slate-200/70 ft-slot-shimmer"
+                    />
                   ))}
                 </div>
               ) : visibleSlots.length > 0 ? (
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
-                  {visibleSlots.map((slot) => {
+                  {visibleSlots.map((slot, slotIdx) => {
                     const isSelected = selectedSlotIdsSet.has(String(slot.id));
                     const isCustomerBooked = slot.status === "BOOKED" || slot.schedule_state === "BOOKED";
                     const isAdminBlocked =
@@ -1532,10 +1568,17 @@ export const HomePage: React.FC = () => {
 
                     return (
                       <button
-                        key={slot.id}
+                        key={revealSlotsVersion > 0 ? `${slot.id}-r${revealSlotsVersion}` : slot.id}
                         id={`slot-${slot.id}`}
                         type="button"
                         disabled={!isAvail && !isAdminBlocked}
+                        style={
+                          revealSlotsVersion > 0
+                            ? ({
+                                "--ft-reveal-delay": `${Math.min(slotIdx * 15, 300)}ms`,
+                              } as React.CSSProperties)
+                            : undefined
+                        }
                         onClick={() => {
                           if (isAdminBlocked) {
                             setBlockedSlotNotice({
@@ -1563,6 +1606,8 @@ export const HomePage: React.FC = () => {
                                       : slot.status
                         }
                         className={`relative p-1.5 sm:p-2.5 rounded-xl border text-left transition-all duration-150 active:scale-95 select-none flex flex-col justify-between ${
+                          revealSlotsVersion > 0 ? "ft-slot-reveal " : ""
+                        }${
                           isSelected
                             ? isSingleSelection && slotMins < 60
                               ? "bg-[#059669] border-amber-400 text-white shadow-md shadow-emerald-500/25 ring-2 ring-amber-400/50 cursor-pointer"

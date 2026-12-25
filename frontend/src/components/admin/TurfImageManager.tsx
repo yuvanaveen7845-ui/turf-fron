@@ -1,20 +1,17 @@
 import React, { useState, useRef } from "react";
 import {
   Upload,
-  Image as ImageIcon,
   Trash2,
   Star,
   ArrowLeft,
   ArrowRight,
-  Plus,
   Link as LinkIcon,
   Sparkles,
-  CheckCircle2,
-  AlertCircle,
   Eye,
 } from "lucide-react";
 import api from "../../services/api";
 import { resolveImageUrl, handleImageError } from "../../utils/imageUrl";
+import { Modal } from "../ui/Modal";
 
 interface TurfImageManagerProps {
   images: string[];
@@ -166,30 +163,32 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
       {/* Top action row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <label className="block text-xs font-bold text-slate-800">
-            Pitch Gallery & Media ({images.length} photos)
-          </label>
-          <span className="text-[11px] text-slate-500">
-            Upload custom high-res photos from your device, drag & drop, or add image URLs.
+          <span className="block text-xs font-bold text-slate-800">
+            Pitch Gallery &amp; Media ({images.length} photos)
+          </span>
+          <span className="text-[11px] text-slate-600">
+            Upload custom high-res photos from your device, drag &amp; drop, or add image URLs.
           </span>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowUrlInput(!showUrlInput)}
-            className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+            aria-expanded={showUrlInput}
+            className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
           >
-            <LinkIcon className="w-3 h-3 text-slate-500" />
+            <LinkIcon className="w-3 h-3 text-slate-600" aria-hidden="true" />
             <span>{showUrlInput ? "Hide URL" : "+ Add by URL"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowPresets(!showPresets)}
-            className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#059669] text-xs font-bold border border-emerald-200 transition-all cursor-pointer"
+            aria-expanded={showPresets}
+            className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#047857] text-xs font-bold border border-emerald-200 transition-all cursor-pointer"
           >
-            <Sparkles className="w-3 h-3" />
+            <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>Preset Gallery</span>
           </button>
         </div>
@@ -197,18 +196,19 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
 
       {/* URL Input Row */}
       {showUrlInput && (
-        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex gap-2">
+        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-2">
           <input
             type="url"
+            aria-label="Image URL"
             placeholder="Paste image link (e.g. https://...)"
             value={urlInputValue}
             onChange={(e) => setUrlInputValue(e.target.value)}
-            className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#059669] focus:outline-hidden"
+            className="flex-1 min-h-[44px] md:min-h-0 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#047857]"
           />
           <button
             type="button"
             onClick={handleAddUrl}
-            className="px-3 py-1.5 bg-[#059669] text-white rounded-lg text-xs font-bold hover:bg-[#047857] cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-3 py-1.5 bg-[#047857] text-white rounded-lg text-xs font-bold hover:bg-[#065F46] cursor-pointer shrink-0"
           >
             Add Image
           </button>
@@ -219,13 +219,14 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
       {showPresets && (
         <div className="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase text-[#059669] tracking-wider">
+            <span className="text-[11px] font-bold uppercase text-[#047857] tracking-wider">
               Quick Athletic Turf Presets
             </span>
             <button
               type="button"
               onClick={() => setShowPresets(false)}
-              className="text-xs text-slate-400 hover:text-slate-700 cursor-pointer"
+              aria-label="Close preset gallery"
+              className="min-h-[44px] md:min-h-0 px-2 text-xs text-slate-600 hover:text-slate-900 font-bold cursor-pointer"
             >
               ✕ Close
             </button>
@@ -234,13 +235,15 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
             {PRESET_ATHLETIC_PHOTOS.map((preset, idx) => {
               const isAdded = images.includes(preset.url);
               return (
-                <div
+                <button
                   key={idx}
+                  type="button"
+                  disabled={isAdded}
                   onClick={() => !isAdded && handleAddPreset(preset.url)}
-                  className={`relative group rounded-xl overflow-hidden border cursor-pointer transition-all ${
+                  className={`relative group rounded-xl overflow-hidden border text-left transition-all ${
                     isAdded
-                      ? "border-emerald-500 opacity-60 pointer-events-none"
-                      : "border-slate-200 hover:border-emerald-500 hover:shadow-sm"
+                      ? "border-emerald-500 opacity-60 cursor-not-allowed"
+                      : "border-slate-200 hover:border-emerald-500 hover:shadow-sm cursor-pointer"
                   }`}
                 >
                   <img
@@ -251,15 +254,15 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                     crossOrigin="anonymous"
                     onError={(e) => handleImageError(e, preset.tag)}
                   />
-                  <div className="absolute inset-0 bg-slate-900/40 p-1.5 flex flex-col justify-between text-white">
-                    <span className="text-[9px] font-bold bg-black/60 px-1 py-0.5 rounded self-start">
+                  <div className="absolute inset-0 bg-slate-900/50 p-1.5 flex flex-col justify-between text-white">
+                    <span className="text-[9px] font-bold bg-black/70 px-1 py-0.5 rounded self-start">
                       {preset.tag}
                     </span>
                     <span className="text-[10px] font-bold leading-tight line-clamp-1">
                       {isAdded ? "✓ Added" : preset.name}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -274,11 +277,10 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-2 ${
+        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all flex flex-col items-center justify-center space-y-3 ${
           isDragging
-            ? "border-[#059669] bg-[#ECFDF5]/50 scale-[1.01]"
-            : "border-slate-200 hover:border-[#059669] hover:bg-slate-50/70"
+            ? "border-[#047857] bg-[#ECFDF5]/50 scale-[1.01]"
+            : "border-slate-300 hover:border-[#047857] bg-slate-50/40"
         }`}
       >
         <input
@@ -287,14 +289,15 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
           multiple
           accept="image/jpeg,image/png,image/webp,image/gif"
           className="hidden"
+          aria-label="Upload turf images"
           onChange={(e) => {
             if (e.target.files) handleFiles(e.target.files);
           }}
         />
 
-        <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shadow-xs">
+        <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shadow-xs" aria-hidden="true">
           {isUploading ? (
-            <div className="w-6 h-6 border-2 border-[#059669] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-[#047857] border-t-transparent rounded-full animate-spin" />
           ) : (
             <Upload className="w-6 h-6" />
           )}
@@ -304,25 +307,35 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
           <p className="text-xs font-bold text-slate-800">
             {isUploading
               ? "Uploading & processing image files..."
-              : "Drop image files here, or click to browse from device"}
+              : "Drop image files here, or browse from your device"}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-slate-600 mt-0.5">
             Supports JPEG, PNG, WebP (Multi-select enabled, up to 10MB per file)
           </p>
         </div>
+
+        <button
+          type="button"
+          disabled={isUploading}
+          onClick={() => fileInputRef.current?.click()}
+          className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
+        >
+          Browse Image Files
+        </button>
       </div>
 
       {/* Upload Error Banner */}
       {uploadError && (
         <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center justify-between animate-in fade-in duration-200">
           <div className="flex items-center space-x-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true" />
             <span className="font-semibold">{uploadError}</span>
           </div>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="text-rose-500 hover:text-rose-800 text-sm font-bold ml-2 cursor-pointer px-1"
+            aria-label="Dismiss upload error"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center text-rose-600 hover:text-rose-800 text-sm font-bold ml-2 cursor-pointer px-1"
           >
             ✕
           </button>
@@ -336,7 +349,7 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
             Current Images ({images.length}) — First photo is the main cover
           </span>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {images.map((imgUrl, idx) => {
               const isCover = idx === 0;
               return (
@@ -344,14 +357,14 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                   key={idx}
                   className={`group relative rounded-2xl overflow-hidden border bg-white shadow-xs transition-all ${
                     isCover
-                      ? "ring-2 ring-[#059669] border-emerald-500"
+                      ? "ring-2 ring-[#047857] border-emerald-600"
                       : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <img
                     src={resolveImageUrl(imgUrl)}
                     alt={`Turf image ${idx + 1}`}
-                    className="w-full h-24 object-cover"
+                    className="w-full h-28 sm:h-24 object-cover"
                     referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     onError={handleImageError}
@@ -359,8 +372,8 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
 
                   {/* Cover badge */}
                   {isCover ? (
-                    <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#059669] text-white text-[10px] font-extrabold flex items-center space-x-1 shadow-sm">
-                      <Star className="w-2.5 h-2.5 fill-white" />
+                    <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#047857] text-white text-[10px] font-extrabold flex items-center space-x-1 shadow-sm">
+                      <Star className="w-2.5 h-2.5 fill-white" aria-hidden="true" />
                       <span>Main Cover</span>
                     </div>
                   ) : (
@@ -370,14 +383,14 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                         e.stopPropagation();
                         handleSetCover(idx);
                       }}
-                      className="absolute top-1.5 left-1.5 opacity-0 group-hover:opacity-100 px-2 py-0.5 rounded-md bg-black/70 hover:bg-[#059669] text-white text-[10px] font-bold transition-all cursor-pointer"
+                      className="absolute top-1.5 left-1.5 min-h-[32px] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 px-2 py-0.5 rounded-md bg-black/80 hover:bg-[#047857] text-white text-[10px] font-bold transition-all cursor-pointer"
                     >
                       Make Cover
                     </button>
                   )}
 
                   {/* Action overlay buttons */}
-                  <div className="absolute bottom-1.5 right-1.5 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 backdrop-blur-xs p-1 rounded-lg">
+                  <div className="absolute bottom-1.5 right-1.5 flex items-center space-x-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity bg-black/75 backdrop-blur-xs p-1 rounded-lg">
                     {idx > 0 && (
                       <button
                         type="button"
@@ -386,9 +399,10 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                           handleMove(idx, "left");
                         }}
                         title="Move left"
-                        className="p-1 text-white hover:text-emerald-400 cursor-pointer"
+                        aria-label={`Move image ${idx + 1} left`}
+                        className="min-w-[32px] min-h-[32px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-white hover:text-emerald-300 cursor-pointer"
                       >
-                        <ArrowLeft className="w-3 h-3" />
+                        <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     )}
 
@@ -400,9 +414,10 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                           handleMove(idx, "right");
                         }}
                         title="Move right"
-                        className="p-1 text-white hover:text-emerald-400 cursor-pointer"
+                        aria-label={`Move image ${idx + 1} right`}
+                        className="min-w-[32px] min-h-[32px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-white hover:text-emerald-300 cursor-pointer"
                       >
-                        <ArrowRight className="w-3 h-3" />
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     )}
 
@@ -413,9 +428,10 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                         setPreviewImage(imgUrl);
                       }}
                       title="Preview"
-                      className="p-1 text-white hover:text-blue-400 cursor-pointer"
+                      aria-label={`Preview image ${idx + 1}`}
+                      className="min-w-[32px] min-h-[32px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-white hover:text-blue-300 cursor-pointer"
                     >
-                      <Eye className="w-3 h-3" />
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
 
                     <button
@@ -425,9 +441,10 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
                         handleRemove(idx);
                       }}
                       title="Delete"
-                      className="p-1 text-white hover:text-rose-400 cursor-pointer"
+                      aria-label={`Delete image ${idx + 1}`}
+                      className="min-w-[32px] min-h-[32px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-white hover:text-rose-300 cursor-pointer"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -438,36 +455,25 @@ export const TurfImageManager: React.FC<TurfImageManagerProps> = ({
       )}
 
       {/* Lightbox Preview Modal */}
-      {previewImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-xs"
-          onClick={() => setPreviewImage(null)}
-        >
-          <div
-            className="max-w-3xl w-full bg-slate-900 rounded-2xl overflow-hidden p-2 space-y-2 border border-slate-700"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex justify-between items-center px-2 pt-1 text-white">
-              <span className="text-xs font-bold">Image High-Res Preview</span>
-              <button
-                type="button"
-                onClick={() => setPreviewImage(null)}
-                className="text-xs px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-white font-bold cursor-pointer"
-              >
-                ✕ Close
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(previewImage)}
+        onClose={() => setPreviewImage(null)}
+        title="Image High-Res Preview"
+        maxWidth="2xl"
+      >
+        {previewImage && (
+          <div className="bg-slate-900 rounded-2xl overflow-hidden p-2 border border-slate-700">
             <img
               src={resolveImageUrl(previewImage)}
               alt="Preview"
-              className="w-full max-h-[70vh] object-contain rounded-xl"
+              className="w-full max-h-[70vh] object-contain rounded-xl mx-auto"
               referrerPolicy="no-referrer"
               crossOrigin="anonymous"
               onError={handleImageError}
             />
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

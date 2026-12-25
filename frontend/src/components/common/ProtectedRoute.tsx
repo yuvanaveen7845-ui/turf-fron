@@ -26,10 +26,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // Only block render if loading AND we have zero cached user profile to evaluate against
   if (loading && !user) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
-        <div className="w-8 h-8 border-3 border-[#059669] border-t-transparent rounded-full animate-spin mb-3" />
-        <span className="text-xs font-semibold text-slate-400 tracking-wide">Loading workspace...</span>
-      </div>
+      <main
+        className="min-h-[60vh] flex flex-col items-center justify-center p-4"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="w-8 h-8 border-3 border-[#047857] border-t-transparent rounded-full animate-spin mb-3" />
+        <span className="text-xs font-semibold text-slate-600 tracking-wide">Loading workspace...</span>
+      </main>
     );
   }
 

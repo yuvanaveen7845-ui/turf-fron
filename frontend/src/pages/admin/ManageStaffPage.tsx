@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   UserCheck,
   Plus,
@@ -51,6 +51,7 @@ export const ManageStaffPage: React.FC = () => {
   // Staff Deletion State
   const [staffToDelete, setStaffToDelete] = useState<User | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const baseId = useId();
 
   const [formData, setFormData] = useState({
     first_name: "",
@@ -259,6 +260,7 @@ export const ManageStaffPage: React.FC = () => {
               </span>
             ) : (
               <select
+                aria-label={`Change role for ${member.full_name || member.email}`}
                 value={member.role}
                 onChange={(e) => {
                   const newRole = e.target.value as UserRole;
@@ -266,7 +268,7 @@ export const ManageStaffPage: React.FC = () => {
                     setRoleChangeTarget({ user: member, newRole });
                   }
                 }}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border outline-none cursor-pointer ${getRoleBadgeClass(
+                className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-xl text-[11px] font-bold border cursor-pointer ${getRoleBadgeClass(
                   member.role
                 )}`}
               >
@@ -275,11 +277,13 @@ export const ManageStaffPage: React.FC = () => {
               </select>
             )}
             <button
+              type="button"
               onClick={() => setInspectUser(member)}
               title="Inspect permissions"
-              className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+              aria-label={`Inspect permissions for ${member.full_name || member.email}`}
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5" />
+              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         );
@@ -369,12 +373,13 @@ export const ManageStaffPage: React.FC = () => {
             )}
             <Button
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={() => setStaffToDelete(member)}
-              className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 p-1.5 transition-colors"
+              className="text-slate-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-colors"
               title="Remove staff account"
+              aria-label={`Remove staff account ${member.full_name || member.email}`}
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
           </div>
         );
@@ -432,11 +437,12 @@ export const ManageStaffPage: React.FC = () => {
         emptyActionText="Invite Staff"
         onEmptyAction={() => setShowModal(true)}
         headerActions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
+              aria-label="Filter staff by role"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:border-[#059669]"
+              className="min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:border-[#047857]"
             >
               <option value="">All Roles</option>
               <option value="ADMIN">Admin</option>
@@ -444,9 +450,10 @@ export const ManageStaffPage: React.FC = () => {
             </select>
 
             <select
+              aria-label="Filter staff by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:border-[#059669]"
+              className="min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:border-[#047857]"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -699,15 +706,16 @@ export const ManageStaffPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor={`${baseId}-role`} className="block text-xs font-bold text-slate-700 mb-1">
                 Role Clearance
               </label>
               <select
+                id={`${baseId}-role`}
                 value={formData.role}
                 onChange={(e) =>
                   setFormData({ ...formData, role: e.target.value as UserRole })
                 }
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-[#059669]"
+                className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#047857]"
               >
                 <option value="STAFF">Staff (Ground Operations)</option>
                 <option value="ADMIN">Admin (Full Business Control)</option>

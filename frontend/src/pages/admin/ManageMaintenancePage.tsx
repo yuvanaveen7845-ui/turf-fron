@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Wrench,
   Plus,
@@ -34,6 +34,7 @@ export const ManageMaintenancePage: React.FC = () => {
 
   const [conflictWarning, setConflictWarning] = useState<any | null>(null);
   const [checkingConflict, setCheckingConflict] = useState(false);
+  const notesId = useId();
 
   const fetchData = () => {
     setLoading(true);
@@ -188,12 +189,13 @@ export const ManageMaintenancePage: React.FC = () => {
       render: (item: MaintenanceRecord) => (
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={() => setDeletingId(item.id)}
-          className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 p-1.5"
+          className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
           title="Delete & Unlock Slots"
+          aria-label={`Delete maintenance block for ${item.turf_name}`}
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-4 h-4" aria-hidden="true" />
         </Button>
       ),
     },
@@ -370,15 +372,16 @@ export const ManageMaintenancePage: React.FC = () => {
           />
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label htmlFor={notesId} className="block text-xs font-bold text-slate-700 mb-1">
               Ground Crew Notes
             </label>
             <textarea
+              id={notesId}
               rows={2}
               placeholder="Instructions for staff and gate operators..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 

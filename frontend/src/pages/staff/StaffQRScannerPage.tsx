@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useId } from "react";
 import { useSearchParams, useLocation, Link } from "react-router-dom";
 import {
   QrCode,
@@ -96,6 +96,10 @@ export const StaffQRScannerPage: React.FC = () => {
   // File upload scanning
   const [fileScanLoading, setFileScanLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const manualCodeInputId = useId();
+  const overrideBookingInputId = useId();
+  const overrideReasonInputId = useId();
 
   // References to handle scanner lifecycle safely
   const scannerInstanceRef = useRef<Html5Qrcode | null>(null);
@@ -467,8 +471,8 @@ export const StaffQRScannerPage: React.FC = () => {
       {/* Top Header & Context Badges */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               {isAdminView ? "Admin Access & Gate Terminal" : "Ground Operations Gate Terminal"}
             </span>
@@ -486,12 +490,13 @@ export const StaffQRScannerPage: React.FC = () => {
             type="button"
             variant="ghost"
             size="sm"
+            aria-pressed={soundEnabled}
             onClick={toggleSound}
             leftIcon={
               soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-[#059669]" />
+                <Volume2 className="w-4 h-4 text-[#047857]" />
               ) : (
-                <VolumeX className="w-4 h-4 text-slate-400" />
+                <VolumeX className="w-4 h-4 text-slate-500" />
               )
             }
           >
@@ -507,7 +512,7 @@ export const StaffQRScannerPage: React.FC = () => {
               setOverrideError("");
               setShowOverrideModal(true);
             }}
-            leftIcon={<ShieldAlert className="w-4 h-4 text-amber-600" />}
+            leftIcon={<ShieldAlert className="w-4 h-4 text-amber-700" />}
           >
             Manual Override
           </Button>
@@ -515,9 +520,9 @@ export const StaffQRScannerPage: React.FC = () => {
           {isAdminView && (
             <Link
               to="/admin/qr-management"
-              className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-bold text-slate-700 shadow-xs transition"
+              className="inline-flex items-center space-x-1 px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-bold text-slate-700 shadow-xs transition"
             >
-              <QrCode className="w-3.5 h-3.5 text-[#059669]" />
+              <QrCode className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Gate Logs & Passes</span>
             </Link>
           )}
@@ -528,49 +533,49 @@ export const StaffQRScannerPage: React.FC = () => {
       {analytics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+            <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
               Today's Admitted
             </span>
-            <p className="text-2xl font-black text-[#059669]">
+            <p className="text-2xl font-black text-[#047857]">
               {analytics.checked_in_bookings || analytics.today_approved || 0}
             </p>
-            <span className="text-[11px] text-slate-500 font-semibold">
+            <span className="text-[11px] text-slate-600 font-semibold">
               Verified players on turf
             </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+            <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
               Pending Arrivals
             </span>
-            <p className="text-2xl font-black text-amber-600">
+            <p className="text-2xl font-black text-amber-700">
               {analytics.pending_checkins || 0}
             </p>
-            <span className="text-[11px] text-slate-500 font-semibold">
+            <span className="text-[11px] text-slate-600 font-semibold">
               Expected at gate today
             </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+            <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
               Total Scans
             </span>
             <p className="text-2xl font-black text-slate-900">
               {analytics.total_scans_today || 0}
             </p>
-            <span className="text-[11px] text-slate-500 font-semibold">
+            <span className="text-[11px] text-slate-600 font-semibold">
               Admissions + Denials
             </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 block">
+            <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
               Duplicate Blocked
             </span>
-            <p className="text-2xl font-black text-rose-600">
+            <p className="text-2xl font-black text-rose-700">
               {analytics.denied_scans_today || 0}
             </p>
-            <span className="text-[11px] text-slate-500 font-semibold">
+            <span className="text-[11px] text-slate-600 font-semibold">
               Fraud & re-entry blocked
             </span>
           </div>
@@ -589,11 +594,12 @@ export const StaffQRScannerPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              aria-label="Upload QR pass image"
               className="hidden"
               onChange={handleFileScan}
             />
@@ -626,14 +632,16 @@ export const StaffQRScannerPage: React.FC = () => {
         {/* Camera Permission / Device Error Banner */}
         {cameraError && (
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <p className="font-bold">Camera Scanner Notice</p>
               <p className="text-amber-800 mt-0.5">{cameraError}</p>
             </div>
             <button
+              type="button"
+              aria-label="Dismiss camera notice"
               onClick={() => setCameraError("")}
-              className="text-amber-700 hover:text-amber-900 font-bold cursor-pointer"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center text-amber-800 hover:text-amber-950 font-bold cursor-pointer rounded-lg"
             >
               ✕
             </button>
@@ -688,20 +696,20 @@ export const StaffQRScannerPage: React.FC = () => {
                     console.warn("Torch not supported:", e);
                   }
                 }}
-                className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1 ${
+                className={`px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1 ${
                   torchOn
                     ? "bg-amber-400 text-slate-950 font-black shadow-md animate-pulse"
                     : "bg-slate-800 hover:bg-slate-700 text-slate-200"
                 }`}
               >
-                <Zap className="w-3.5 h-3.5" />
+                <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{torchOn ? "Flashlight ON" : "Flashlight"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={stopCamera}
-                className="text-xs text-rose-400 hover:text-rose-300 font-bold underline cursor-pointer"
+                className="text-xs min-h-[44px] md:min-h-0 px-2 text-rose-400 hover:text-rose-300 font-bold underline cursor-pointer"
               >
                 Close Camera
               </button>
@@ -712,18 +720,19 @@ export const StaffQRScannerPage: React.FC = () => {
         {/* Manual Lookup Form */}
         <form onSubmit={handleManualSubmit} className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor={manualCodeInputId} className="block text-xs font-bold text-slate-700 mb-1.5">
               Or Enter Booking Reference Code Manually
             </label>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <QrCode className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <QrCode className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id={manualCodeInputId}
                   type="text"
                   value={inputCode}
                   onChange={(e) => setInputCode(e.target.value)}
                   placeholder="e.g. FT-20260915-ABCD1 or paste QR link"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors uppercase"
+                  className="w-full pl-10 pr-4 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-mono text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors uppercase"
                 />
               </div>
 
@@ -738,7 +747,7 @@ export const StaffQRScannerPage: React.FC = () => {
                 Validate & Admit
               </Button>
             </div>
-            <span className="text-[11px] text-slate-500 mt-1 block">
+            <span className="text-[11px] text-slate-600 mt-1 block">
               Accepts Booking Reference (with or without #), Pass Tokens, or Confirmation URLs
             </span>
           </div>
@@ -752,11 +761,11 @@ export const StaffQRScannerPage: React.FC = () => {
               <div className="p-6 sm:p-7 rounded-3xl bg-[#ECFDF5] border-2 border-emerald-300 shadow-pitch-card space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex items-center space-x-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#059669] text-white flex items-center justify-center shadow-md shrink-0">
-                      <CheckCircle2 className="w-7 h-7" />
+                    <div className="w-12 h-12 rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-md shrink-0">
+                      <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#059669] block">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#047857] block">
                         ADMISSION APPROVED • {validationResult.reason_code === "MANUAL_OVERRIDE" ? "OVERRIDE" : "VERIFIED"}
                       </span>
                       <h3 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -765,7 +774,7 @@ export const StaffQRScannerPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <span className="px-3 py-1 rounded-full bg-white text-[#059669] border border-emerald-200 text-xs font-black uppercase self-start">
+                  <span className="px-3 py-1 rounded-full bg-white text-[#047857] border border-emerald-200 text-xs font-black uppercase self-start">
                     Admitted at {validationResult.booking?.checked_in_at || "Now"}
                   </span>
                 </div>
@@ -773,7 +782,7 @@ export const StaffQRScannerPage: React.FC = () => {
                 {/* Booking Spec Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-white rounded-2xl border border-emerald-200 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
                       Arena Pitch
                     </span>
                     <span className="font-bold text-slate-900">
@@ -782,7 +791,7 @@ export const StaffQRScannerPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
                       Slot Timing
                     </span>
                     <span className="font-bold text-slate-900">
@@ -791,7 +800,7 @@ export const StaffQRScannerPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
                       Booking Reference
                     </span>
                     <span className="font-mono font-bold text-slate-900">
@@ -800,14 +809,14 @@ export const StaffQRScannerPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
                       Payment Status
                     </span>
                     <span
                       className={`font-bold ${
                         validationResult.booking?.payment_status === "PAID"
-                          ? "text-[#059669]"
-                          : "text-amber-600"
+                          ? "text-[#047857]"
+                          : "text-amber-700"
                       }`}
                     >
                       {validationResult.booking?.payment_status || "PAID"}
@@ -955,7 +964,7 @@ export const StaffQRScannerPage: React.FC = () => {
                   {/* Booking & Financial Details */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-white/90 rounded-2xl border border-amber-200 text-xs">
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 block">
                         Customer
                       </span>
                       <span className="font-bold text-slate-900">
@@ -964,7 +973,7 @@ export const StaffQRScannerPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 block">
                         Arena Pitch
                       </span>
                       <span className="font-bold text-slate-900">
@@ -973,7 +982,7 @@ export const StaffQRScannerPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 block">
                         Slot Timing
                       </span>
                       <span className="font-bold text-slate-900">
@@ -982,10 +991,10 @@ export const StaffQRScannerPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 block">
                         Total / Balance
                       </span>
-                      <span className="font-black text-amber-700">
+                      <span className="font-black text-amber-800">
                         ₹{Number(validationResult.balance_due || 0).toLocaleString("en-IN")} due
                       </span>
                     </div>
@@ -1111,26 +1120,26 @@ export const StaffQRScannerPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-4 shadow-pitch-card">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center space-x-2">
-            <h3 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900">
               Recent Gate Admissions Feed
-            </h3>
+            </h2>
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
           </div>
           {isAdminView ? (
             <Link
               to="/admin/qr-management"
-              className="text-xs text-[#059669] hover:underline font-bold inline-flex items-center gap-1"
+              className="text-xs text-[#047857] hover:underline font-bold inline-flex items-center gap-1 py-1"
             >
               <span>Full Audit Logs</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           ) : (
             <Link
               to="/staff/logs"
-              className="text-xs text-[#059669] hover:underline font-bold inline-flex items-center gap-1"
+              className="text-xs text-[#047857] hover:underline font-bold inline-flex items-center gap-1 py-1"
             >
               <span>Shift Logs</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -1142,7 +1151,7 @@ export const StaffQRScannerPage: React.FC = () => {
             ))}
           </div>
         ) : recentLogs.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4 text-center">
+          <p className="text-xs text-slate-600 py-4 text-center">
             No gate admissions recorded yet today.
           </p>
         ) : (
@@ -1156,19 +1165,19 @@ export const StaffQRScannerPage: React.FC = () => {
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                       log.decision === "ALLOW"
-                        ? "bg-emerald-100 text-[#059669]"
-                        : "bg-red-100 text-red-600"
+                        ? "bg-emerald-100 text-[#047857]"
+                        : "bg-red-100 text-red-700"
                     }`}
                   >
                     {log.decision === "ALLOW" ? (
-                      <Check className="w-4 h-4" />
+                      <Check className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <XCircle className="w-4 h-4" />
+                      <XCircle className="w-4 h-4" aria-hidden="true" />
                     )}
                   </div>
                   <div>
                     <p className="font-bold text-slate-900">{log.customer_name || "Player"}</p>
-                    <p className="text-slate-500 font-mono text-[11px]">
+                    <p className="text-slate-600 font-mono text-[11px]">
                       #{log.booking_id} • {log.turf_name}
                     </p>
                   </div>
@@ -1180,7 +1189,7 @@ export const StaffQRScannerPage: React.FC = () => {
                   </span>
                   <span
                     className={`text-[10px] font-bold uppercase ${
-                      log.decision === "ALLOW" ? "text-[#059669]" : "text-red-600"
+                      log.decision === "ALLOW" ? "text-[#047857]" : "text-red-700"
                     }`}
                   >
                     {log.reason_code ? log.reason_code.replace(/_/g, " ") : log.decision}
@@ -1204,30 +1213,32 @@ export const StaffQRScannerPage: React.FC = () => {
           </p>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label htmlFor={overrideBookingInputId} className="block text-xs font-bold text-slate-700 mb-1">
               Booking Reference Code
             </label>
             <input
+              id={overrideBookingInputId}
               type="text"
               required
               value={overrideBookingId}
               onChange={(e) => setOverrideBookingId(e.target.value)}
               placeholder="e.g. FT-20260915-XXXXX"
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:bg-white focus:border-[#059669] outline-none uppercase"
+              className="w-full p-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-mono text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-[#047857] uppercase"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label htmlFor={overrideReasonInputId} className="block text-xs font-bold text-slate-700 mb-1">
               Override Justification Reason
             </label>
             <textarea
+              id={overrideReasonInputId}
               required
               rows={3}
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="e.g. Early arrival approved by Operations Manager for tournament warmup..."
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:border-[#059669] outline-none"
+              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-[#047857]"
             />
           </div>
 

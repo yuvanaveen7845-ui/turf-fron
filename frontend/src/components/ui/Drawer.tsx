@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 export interface DrawerProps {
   isOpen: boolean;
   onClose: () => void;
   title?: React.ReactNode;
+  ariaLabel?: string;
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -13,10 +14,14 @@ export interface DrawerProps {
   showCloseButton?: boolean;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])';
+
 export const Drawer: React.FC<DrawerProps> = ({
   isOpen,
   onClose,
   title,
+  ariaLabel,
   description,
   children,
   footer,
@@ -26,29 +31,43 @@ export const Drawer: React.FC<DrawerProps> = ({
 }) => {
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const descId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    previousActiveElement.current = document.activeElement as HTMLElement;
+    previousActiveElement.current = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
 
       if (e.key === "Tab" && drawerRef.current) {
-        const focusableElements = drawerRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusableElements.length === 0) return;
+        const focusableElements =
+          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (focusableElements.length === 0) {
+          e.preventDefault();
+          drawerRef.current.focus();
+          return;
+        }
 
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
 
         if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
+          if (
+            document.activeElement === firstElement ||
+            document.activeElement === drawerRef.current
+          ) {
             e.preventDefault();
             lastElement.focus();
           }
@@ -65,21 +84,24 @@ export const Drawer: React.FC<DrawerProps> = ({
     window.addEventListener("keydown", handleKeyDown);
 
     const timer = setTimeout(() => {
-      if (drawerRef.current) {
-        const focusable = drawerRef.current.querySelector<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        focusable?.focus();
+      if (drawerRef.current && !drawerRef.current.contains(document.activeElement)) {
+        const focusable =
+          drawerRef.current.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (focusable) {
+          focusable.focus();
+        } else {
+          drawerRef.current.focus();
+        }
       }
     }, 50);
 
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      previousActiveElement.current?.focus();
+      previousActiveElement.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -98,9 +120,14 @@ export const Drawer: React.FC<DrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      className={`fixed inset-0 z-50 overflow-hidden flex ${
+        position === "left" ? "justify-start" : "justify-end"
+      }`}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={!title ? ariaLabel || "Side panel" : undefined}
+      aria-describedby={description ? descId : undefined}
     >
       {/* Backdrop */}
       <div
@@ -113,19 +140,32 @@ export const Drawer: React.FC<DrawerProps> = ({
       <div
         ref={drawerRef}
         tabIndex={-1}
-        className={`relative z-10 w-full ${sizeStyles[size]} bg-white shadow-2xl border-l border-slate-200 flex flex-col h-full outline-none ${slideAnimation}`}
+        className={`relative z-10 w-full ${sizeStyles[size]} bg-white shadow-2xl ${
+          position === "left" ? "border-r" : "border-l"
+        } border-slate-200 flex flex-col h-full outline-none ${slideAnimation}`}
       >
         {/* Header */}
         {(title || showCloseButton) && (
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0 bg-[#F8FAFC]">
             <div className="flex-1 min-w-0">
-              {title && (
-                <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug truncate">
-                  {title}
-                </div>
-              )}
+              {title &&
+                (typeof title === "string" ? (
+                  <h2
+                    id={titleId}
+                    className="text-base sm:text-lg font-bold text-slate-900 leading-snug truncate"
+                  >
+                    {title}
+                  </h2>
+                ) : (
+                  <div
+                    id={titleId}
+                    className="text-base sm:text-lg font-bold text-slate-900 leading-snug truncate"
+                  >
+                    {title}
+                  </div>
+                ))}
               {description && (
-                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                <p id={descId} className="text-xs text-slate-600 mt-0.5 truncate">
                   {description}
                 </p>
               )}
@@ -133,23 +173,26 @@ export const Drawer: React.FC<DrawerProps> = ({
 
             {showCloseButton && (
               <button
+                type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
                 title="Close panel"
                 aria-label="Close panel"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             )}
           </div>
         )}
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-6 space-y-6">
+          {children}
+        </div>
 
         {/* Optional Sticky Footer */}
         {footer && (
-          <div className="px-6 py-4 border-t border-slate-100 bg-[#F8FAFC] shrink-0">
+          <div className="px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-100 bg-[#F8FAFC] shrink-0">
             {footer}
           </div>
         )}

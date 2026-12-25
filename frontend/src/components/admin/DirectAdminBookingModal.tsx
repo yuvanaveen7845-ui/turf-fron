@@ -191,14 +191,14 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
       onClose={onClose}
       title={
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0" aria-hidden="true">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-base font-black text-slate-900 leading-tight">
+            <h2 className="text-base font-black text-slate-900 leading-tight">
               Direct Slot Booking
-            </h3>
-            <p className="text-[11px] text-slate-500 font-medium">
+            </h2>
+            <p className="text-[11px] text-slate-600 font-medium">
               Instant Reserve & Pay for {turf.name}
             </p>
           </div>
@@ -216,11 +216,11 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
 
         {/* Match Duration Selection Presets */}
         <div className="space-y-1.5 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl">
-          <div className="flex items-center justify-between">
-            <label className="block font-bold text-slate-800 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="block font-bold text-slate-800 text-xs">
               Select Match Duration
-            </label>
-            <span className="text-[10px] font-semibold text-slate-500">
+            </span>
+            <span className="text-[10px] font-semibold text-slate-600">
               {is30MinPitch ? "Supports 90m, 150m, etc." : "Full Hours"}
             </span>
           </div>
@@ -231,10 +231,11 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
                 <button
                   key={p.mins}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setPreferredDuration(p.mins)}
-                  className={`py-2 px-1 rounded-xl text-center border font-bold transition-all cursor-pointer relative ${
+                  className={`min-h-[44px] md:min-h-0 py-2 px-1 rounded-xl text-center border font-bold transition-all cursor-pointer relative ${
                     isSelected
-                      ? "bg-[#059669] text-white border-[#059669] shadow-xs"
+                      ? "bg-[#047857] text-white border-[#047857] shadow-xs"
                       : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -243,7 +244,7 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
                       className={`absolute -top-1 -right-1 text-[8px] font-black px-1 rounded-full border ${
                         isSelected
                           ? "bg-amber-400 text-slate-950 border-amber-300"
-                          : "bg-emerald-100 text-emerald-800 border-emerald-200"
+                          : "bg-emerald-100 text-emerald-900 border-emerald-200"
                       }`}
                     >
                       {p.badge}
@@ -252,7 +253,7 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
                   <div className="text-xs leading-none">{p.mins}m</div>
                   <div
                     className={`text-[9px] mt-0.5 ${
-                      isSelected ? "text-emerald-100" : "text-slate-400"
+                      isSelected ? "text-emerald-100" : "text-slate-600"
                     }`}
                   >
                     {p.sub}
@@ -264,27 +265,27 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
         </div>
 
         {/* Selected Session Information Header */}
-        <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl flex items-center justify-between">
-          <div className="space-y-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl flex items-center justify-between gap-2">
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
               Selected Session
             </div>
-            <div className="font-black text-slate-900 text-sm flex items-center space-x-1.5">
+            <div className="font-black text-slate-900 text-sm flex flex-wrap items-center gap-x-1.5">
               <span>{turf.name}</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[#059669]">
+              <span className="text-slate-400">•</span>
+              <span className="text-[#047857]">
                 {sessionStart} - {sessionEnd}
               </span>
             </div>
-            <div className="text-[11px] text-slate-500">
-              Date: <strong className="text-slate-700">{date}</strong> •{" "}
-              <span className="font-bold text-[#059669]">
+            <div className="text-[11px] text-slate-600">
+              Date: <strong className="text-slate-800">{date}</strong> •{" "}
+              <span className="font-bold text-[#047857]">
                 {totalDurationMins} mins ({chainedSlots.length} slot{chainedSlots.length > 1 ? "s" : ""})
               </span>
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-right shrink-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
               Total Fee
             </div>
             <div className="text-lg font-black text-slate-900 font-mono">
@@ -295,41 +296,35 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
 
         {/* Customer Information Form */}
         <div className="space-y-3">
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">
-              Customer / Team Name <span className="text-rose-500">*</span>
-            </label>
-            <Input
-              type="text"
-              placeholder="e.g. Vignesh (Thunder FC)"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              required
-              autoFocus
-              className="text-xs"
-            />
-          </div>
+          <Input
+            label="Customer / Team Name"
+            isRequired
+            type="text"
+            placeholder="e.g. Vignesh (Thunder FC)"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            required
+            autoFocus
+            className="text-xs"
+          />
 
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">
-              Customer Mobile Number <span className="text-rose-500">*</span>
-            </label>
-            <Input
-              type="tel"
-              placeholder="10-digit number e.g. 98422 12345"
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-              required
-              className="text-xs font-mono"
-            />
-          </div>
+          <Input
+            label="Customer Mobile Number"
+            isRequired
+            type="tel"
+            placeholder="10-digit number e.g. 98422 12345"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            required
+            className="text-xs font-mono"
+          />
 
           {/* Payment Mode Selector */}
           <div>
-            <label className="block font-bold text-slate-700 mb-1.5">
+            <span className="block font-bold text-slate-700 mb-1.5">
               Payment Settlement Mode
-            </label>
-            <div className="grid grid-cols-3 gap-2">
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {[
                 { id: "CASH", label: "💵 Paid Cash", sub: "Desk Cash" },
                 { id: "UPI", label: "📱 Paid UPI", sub: "Spot QR" },
@@ -338,15 +333,16 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={paymentMode === m.id}
                   onClick={() => setPaymentMode(m.id as any)}
-                  className={`p-2.5 rounded-xl border text-center transition cursor-pointer ${
+                  className={`min-h-[44px] md:min-h-0 p-2.5 rounded-xl border text-center transition cursor-pointer ${
                     paymentMode === m.id
-                      ? "bg-emerald-50 text-[#059669] border-[#059669] ring-2 ring-emerald-500/20 font-bold shadow-2xs"
+                      ? "bg-emerald-50 text-[#047857] border-[#047857] ring-2 ring-emerald-500/20 font-bold shadow-2xs"
                       : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 font-medium"
                   }`}
                 >
                   <div className="text-xs">{m.label}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{m.sub}</div>
+                  <div className="text-[10px] text-slate-600 mt-0.5">{m.sub}</div>
                 </button>
               ))}
             </div>
@@ -368,16 +364,16 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
               : `Reserve & Settle ₹${Number(totalFee).toLocaleString("en-IN")}`}
           </Button>
 
-          <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 if (onBlockSlot) onBlockSlot();
               }}
-              className="text-slate-500 hover:text-slate-800 text-[11px] font-semibold flex items-center space-x-1 cursor-pointer"
+              className="min-h-[44px] md:min-h-0 text-slate-600 hover:text-slate-900 text-[11px] font-semibold flex items-center space-x-1 cursor-pointer"
             >
-              <Lock className="w-3 h-3 text-slate-400" />
+              <Lock className="w-3 h-3 text-slate-500" aria-hidden="true" />
               <span>Block Slot Instead</span>
             </button>
 
@@ -388,10 +384,10 @@ export const DirectAdminBookingModal: React.FC<DirectAdminBookingModalProps> = (
                   onClose();
                   onOpenAdvancedWizard();
                 }}
-                className="text-[#059669] hover:underline text-[11px] font-bold flex items-center space-x-1 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 text-[#047857] hover:underline text-[11px] font-bold flex items-center space-x-1 cursor-pointer"
               >
                 <span>Advanced 4-Step Wizard</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
               </button>
             )}
           </div>

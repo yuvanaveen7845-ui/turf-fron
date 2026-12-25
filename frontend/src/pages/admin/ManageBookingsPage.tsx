@@ -97,12 +97,13 @@ export const ManageBookingsPage: React.FC = () => {
       header: "Booking ID",
       sortable: true,
       render: (b: Booking) => (
-        <span
+        <button
+          type="button"
           onClick={() => openDrawer(b)}
-          className="font-mono font-bold text-slate-900 text-xs sm:text-sm hover:text-[#059669] cursor-pointer"
+          className="min-h-[44px] md:min-h-0 font-mono font-bold text-slate-900 text-xs sm:text-sm hover:text-[#047857] cursor-pointer text-left"
         >
           #{b.booking_id || b.id}
-        </span>
+        </button>
       ),
     },
     {
@@ -113,7 +114,7 @@ export const ManageBookingsPage: React.FC = () => {
           <div className="font-bold text-slate-900">
             {b.turf_details?.name || "Friends Turf Arena"}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-slate-600">
             {b.turf_details?.sport_type || "Pitch"}
           </div>
         </div>
@@ -127,15 +128,15 @@ export const ManageBookingsPage: React.FC = () => {
           <p className="font-bold text-slate-900">
             {b.customer_details?.full_name || "Customer"}
           </p>
-          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+          <div className="text-[11px] text-slate-600 flex items-center gap-1 mt-0.5">
             {b.customer_details?.phone ? (
               <a
                 href={`tel:${b.customer_details.phone.replace(/[^0-9+]/g, "")}`}
                 onClick={(e) => e.stopPropagation()}
-                className="text-[#059669] hover:underline hover:text-[#047857] font-semibold inline-flex items-center gap-1"
+                className="min-h-[44px] md:min-h-0 text-[#047857] hover:underline hover:text-[#065F46] font-semibold inline-flex items-center gap-1"
                 title="Click to dial customer"
               >
-                <Phone className="w-3 h-3" />
+                <Phone className="w-3 h-3" aria-hidden="true" />
                 <span>{b.customer_details.phone}</span>
               </a>
             ) : (
@@ -151,11 +152,11 @@ export const ManageBookingsPage: React.FC = () => {
       render: (b: Booking) => (
         <div>
           <p className="font-semibold text-slate-800 flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-[#059669]" />
+            <Calendar className="w-3 h-3 text-[#047857]" aria-hidden="true" />
             <span>{b.date}</span>
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-slate-400" />
+          <p className="text-[11px] text-slate-600 mt-0.5 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-500" aria-hidden="true" />
             <span>{b.start_time?.slice(0, 5)} - {b.end_time?.slice(0, 5)}</span>
           </p>
         </div>
@@ -172,11 +173,11 @@ export const ManageBookingsPage: React.FC = () => {
               ₹{Number(b.final_amount).toLocaleString("en-IN")}
             </span>
             {balance > 0 ? (
-              <p className="text-[10px] text-amber-600 font-bold">
+              <p className="text-[10px] text-amber-700 font-bold">
                 Due: ₹{balance.toLocaleString("en-IN")}
               </p>
             ) : (
-              <p className="text-[10px] text-[#059669] font-semibold">Fully Settled</p>
+              <p className="text-[10px] text-[#047857] font-semibold">Fully Settled</p>
             )}
           </div>
         );
@@ -238,14 +239,14 @@ export const ManageBookingsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Operational Booking Ledger</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Match Bookings
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Real-time ledger of player reservations, offline payments, slot adjustments, and pass status
           </p>
         </div>
@@ -256,7 +257,7 @@ export const ManageBookingsPage: React.FC = () => {
             size="md"
             onClick={() => handleExportFollowup("this_week")}
             isLoading={exportingFollowup}
-            leftIcon={<FileSpreadsheet className="w-4 h-4 text-emerald-600" />}
+            leftIcon={<FileSpreadsheet className="w-4 h-4 text-[#047857]" />}
             title="Export strictly 4 columns: Date, Time, Who/Customer, Name"
           >
             Export Follow-Up (This Week)
@@ -269,7 +270,7 @@ export const ManageBookingsPage: React.FC = () => {
               setPaymentBookingId(undefined);
               setIsOfflinePaymentOpen(true);
             }}
-            leftIcon={<DollarSign className="w-4 h-4 text-[#059669]" />}
+            leftIcon={<DollarSign className="w-4 h-4 text-[#047857]" />}
           >
             Record Payment
           </Button>
@@ -290,11 +291,13 @@ export const ManageBookingsPage: React.FC = () => {
         {["ALL", "CONFIRMED", "CHECKED_IN", "PENDING", "CANCELLED"].map((st) => (
           <button
             key={st}
+            type="button"
+            aria-pressed={statusFilter === st}
             onClick={() => setStatusFilter(st)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               statusFilter === st
-                ? "bg-[#059669] text-white shadow-2xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "bg-[#047857] text-white shadow-2xs"
+                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
             }`}
           >
             {st.replace("_", " ")}

@@ -65,10 +65,11 @@ export const BookingConfirmationPage: React.FC = () => {
   if (!passData) {
     return (
       <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
+        <h1 className="text-xl font-extrabold text-slate-900">Match Pass Not Found</h1>
         <p className="text-slate-600 font-semibold">No active match pass session found.</p>
         <Link
           to="/"
-          className="px-5 py-2.5 rounded-xl bg-[#059669] text-white font-bold text-xs inline-flex items-center space-x-1.5 shadow-sm"
+          className="min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs inline-flex items-center space-x-1.5 shadow-sm"
         >
           <span>Browse Turf Grounds</span>
         </Link>
@@ -93,28 +94,28 @@ export const BookingConfirmationPage: React.FC = () => {
       <div className="text-center space-y-3 print:hidden">
         <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full border shadow-sm animate-bounce ${
           balanceDue <= 0
-            ? "bg-[#ECFDF5] text-[#059669] border-emerald-200"
-            : "bg-amber-50 text-amber-700 border-amber-200"
+            ? "bg-[#ECFDF5] text-[#047857] border-emerald-200"
+            : "bg-amber-50 text-amber-800 border-amber-200"
         }`}>
-          <CheckCircle className="w-8 h-8" />
+          <CheckCircle className="w-8 h-8" aria-hidden="true" />
         </div>
         <div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
             {heroTitle}
           </h1>
-          <div className="mt-1 flex items-center justify-center gap-2">
-            <span className="text-2xl font-black text-[#059669] font-mono">
+          <div className="mt-1 flex items-center justify-center gap-2 flex-wrap">
+            <span className="text-2xl font-black text-[#047857] font-mono">
               ₹{paidAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Paid
             </span>
             {balanceDue > 0 && (
-              <span className="text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+              <span className="text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                 ₹{balanceDue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Due at Desk
               </span>
             )}
           </div>
           <div className="inline-flex items-center space-x-2 mt-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-mono font-bold text-slate-700">
             <span>Booking Reference:</span>
-            <span className="text-[#059669] font-black">{bookingRef}</span>
+            <span className="text-[#047857] font-black">{bookingRef}</span>
           </div>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -137,7 +138,7 @@ export const BookingConfirmationPage: React.FC = () => {
               const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
               window.open(whatsappUrl, "_blank");
             }}
-            className="inline-flex items-center justify-center font-black text-xs px-4 py-2 rounded-xl gap-1.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm shadow-emerald-600/30 active:scale-95 transition-all cursor-pointer"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center font-black text-xs px-4 py-2 rounded-xl gap-1.5 bg-[#15803D] hover:bg-[#166534] text-white shadow-sm shadow-emerald-600/30 active:scale-95 transition-all cursor-pointer"
           >
             <span>Invite Squad on WhatsApp</span>
           </button>
@@ -155,16 +156,16 @@ export const BookingConfirmationPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => navigate(`/print/receipt/${bookingRef}?autoprint=true`)}
-            leftIcon={<Receipt className="w-4 h-4 text-[#059669]" />}
+            leftIcon={<Receipt className="w-4 h-4 text-[#047857]" />}
           >
             Official Tax Invoice
           </Button>
 
           <Link
             to="/my-bookings"
-            className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center space-x-1.5 shadow-sm transition"
+            className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center space-x-1.5 shadow-sm transition"
           >
-            <Calendar className="w-4 h-4 text-blue-600" />
+            <Calendar className="w-4 h-4 text-blue-600" aria-hidden="true" />
             <span>My Bookings</span>
           </Link>
         </div>
@@ -178,18 +179,18 @@ export const BookingConfirmationPage: React.FC = () => {
       {/* Google Rate Tab / Card */}
       <div className="max-w-2xl mx-auto bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
         <div className="flex items-center space-x-3.5 text-center sm:text-left">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
-            <Star className="w-6 h-6 fill-white" />
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
+            <Star className="w-6 h-6 fill-white" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center justify-center sm:justify-start space-x-1 mb-0.5">
               {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
               ))}
               <span className="text-xs font-black text-slate-800 ml-1">4.9 / 5.0 Google Rating</span>
             </div>
-            <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">Rate Friends Turf on Google</h3>
-            <p className="text-[11px] text-slate-500">Your rating helps fellow athletes and sports lovers in Tiruppur discover our grounds.</p>
+            <h2 className="text-xs sm:text-sm font-extrabold text-slate-900">Rate Friends Turf on Google</h2>
+            <p className="text-[11px] text-slate-600">Your rating helps fellow athletes and sports lovers in Tiruppur discover our grounds.</p>
           </div>
         </div>
 
@@ -197,11 +198,11 @@ export const BookingConfirmationPage: React.FC = () => {
           href={company.google_review_url || "https://maps.google.com/?q=Friends+Turf+Tiruppur"}
           target="_blank"
           rel="noopener noreferrer"
-          className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-md shadow-amber-500/25 transition flex items-center space-x-1.5 shrink-0 cursor-pointer active:scale-95"
+          className="min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-extrabold text-xs shadow-md shadow-amber-500/25 transition flex items-center space-x-1.5 shrink-0 cursor-pointer active:scale-95"
         >
-          <Star className="w-3.5 h-3.5 fill-white" />
+          <Star className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
           <span>Rate on Google</span>
-          <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
+          <ExternalLink className="w-3.5 h-3.5 ml-0.5" aria-hidden="true" />
         </a>
       </div>
 
@@ -209,18 +210,18 @@ export const BookingConfirmationPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200 max-w-2xl mx-auto print:hidden">
         <Link
           to="/"
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#059669] transition-colors"
+          className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#047857] transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Book Another Session</span>
         </Link>
 
         <Link
           to="/my-bookings"
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#059669] hover:text-[#047857] transition-colors"
+          className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1.5 text-xs font-bold text-[#047857] hover:text-[#065F46] transition-colors"
         >
           <span>View All My Bookings</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
 

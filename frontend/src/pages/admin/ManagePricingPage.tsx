@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId } from "react";
 import {
   Sliders,
   PlusCircle,
@@ -147,6 +147,7 @@ export const ManagePricingPage: React.FC = () => {
   const [simDuration, setSimDuration] = useState("60");
   const [simResult, setSimResult] = useState<any | null>(null);
   const [simulating, setSimulating] = useState(false);
+  const baseId = useId();
 
   // Fetch Rules, Turfs & Conflicts
   const fetchRules = () => {
@@ -918,9 +919,10 @@ export const ManagePricingPage: React.FC = () => {
           {/* Controls: Pitch & Date Picker */}
           <div className="flex flex-wrap items-center gap-2">
             <select
+              aria-label="Select turf pitch"
               value={selectedTurfId}
               onChange={(e) => setSelectedTurfId(e.target.value)}
-              className="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-2 focus:ring-[#059669] focus:outline-hidden cursor-pointer"
+              className="min-h-[44px] md:min-h-0 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-2 focus:ring-[#047857] cursor-pointer"
             >
               {turfs.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -933,33 +935,36 @@ export const ManagePricingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => changeDateBy(-1)}
-                className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors cursor-pointer"
                 title="Previous Day"
+                aria-label="Previous Day"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <input
                 type="date"
+                aria-label="Select pricing date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="px-2 py-1 bg-transparent border-none text-xs font-bold text-[#0F172A] focus:outline-hidden"
+                className="min-h-[44px] md:min-h-0 px-2 py-1 bg-transparent border-none text-xs font-bold text-[#0F172A]"
               />
 
               <button
                 type="button"
                 onClick={() => changeDateBy(1)}
-                className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors cursor-pointer"
                 title="Next Day"
+                aria-label="Next Day"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setSelectedDate(new Date().toISOString().split("T")[0])}
-              className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer"
+              className="min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer"
             >
               Today
             </button>
@@ -968,33 +973,35 @@ export const ManagePricingPage: React.FC = () => {
 
         {/* View Granularity Switcher & Quick Batch Tool */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/80 w-fit">
+          <div className="flex flex-wrap items-center p-1 bg-slate-100 rounded-xl border border-slate-200/80 w-full sm:w-fit gap-1">
             <button
               type="button"
+              aria-pressed={timelineGranularity === "1HOUR"}
               onClick={() => setTimelineGranularity("1HOUR")}
-              className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 timelineGranularity === "1HOUR"
                   ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-[#059669]" />
+              <Clock className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>1-Hour Blocks (Recommended)</span>
-              <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-[#059669] text-[10px] font-black">
+              <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-[#047857] text-[10px] font-black">
                 {hourlyBlocks.length}
               </span>
             </button>
 
             <button
               type="button"
+              aria-pressed={timelineGranularity === "30MIN"}
               onClick={() => setTimelineGranularity("30MIN")}
-              className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 timelineGranularity === "30MIN"
                   ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
               <span>30-Min Micro Intervals</span>
               <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">
                 {slotData?.slots?.length || 0}
@@ -1014,9 +1021,9 @@ export const ManagePricingPage: React.FC = () => {
                 setBatchScope("DATE_ONLY");
                 setBatchModalOpen(true);
               }}
-              className="inline-flex items-center space-x-1.5 px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 font-bold text-xs rounded-xl border border-amber-200/80 shadow-2xs transition-all cursor-pointer"
+              className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1.5 px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 font-bold text-xs rounded-xl border border-amber-200/80 shadow-2xs transition-all cursor-pointer"
             >
-              <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+              <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" aria-hidden="true" />
               <span>Quick Range Surge (e.g. 6 PM - 11 PM)</span>
             </button>
           </div>
@@ -1112,14 +1119,15 @@ export const ManagePricingPage: React.FC = () => {
               <button
                 key={tab.key}
                 type="button"
+                aria-pressed={sessionFilter === tab.key}
                 onClick={() => setSessionFilter(tab.key)}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] md:min-h-0 flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   sessionFilter === tab.key
-                    ? "bg-[#059669] text-white shadow-xs"
+                    ? "bg-[#047857] text-white shadow-xs"
                     : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${sessionFilter === tab.key ? "text-white" : "text-slate-500"}`} />
+                <Icon className={`w-3.5 h-3.5 ${sessionFilter === tab.key ? "text-white" : "text-slate-600"}`} aria-hidden="true" />
                 <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
@@ -1159,15 +1167,16 @@ export const ManagePricingPage: React.FC = () => {
                 const isDiscounted = block.diff < 0;
 
                 return (
-                  <div
+                  <button
                     key={block.id}
+                    type="button"
                     onClick={() => openHourlyBlockAdjuster(block)}
-                    className={`group relative p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3.5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 ${
+                    className={`w-full text-left group relative p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3.5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 ${
                       isSurged
                         ? "border-amber-300 bg-amber-50/20 hover:border-amber-500 hover:bg-amber-50/30"
                         : isDiscounted
                         ? "border-emerald-300 bg-emerald-50/20 hover:border-emerald-500 hover:bg-emerald-50/30"
-                        : "border-slate-200/90 bg-white hover:border-[#059669] hover:bg-slate-50/50"
+                        : "border-slate-200/90 bg-white hover:border-[#047857] hover:bg-slate-50/50"
                     }`}
                   >
                     <div>
@@ -1251,11 +1260,11 @@ export const ManagePricingPage: React.FC = () => {
                     </div>
 
                     {/* Bottom Action Hint */}
-                    <div className="pt-2.5 border-t border-slate-100/90 flex items-center justify-between text-[11px] font-bold text-[#059669] group-hover:text-[#047857]">
+                    <div className="pt-2.5 border-t border-slate-100/90 flex items-center justify-between text-[11px] font-bold text-[#047857] group-hover:text-[#065F46]">
                       <span>Adjust 1-Hour Rate</span>
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1278,15 +1287,16 @@ export const ManagePricingPage: React.FC = () => {
                 const isDiscounted = diff < 0;
 
                 return (
-                  <div
+                  <button
                     key={slot.id}
+                    type="button"
                     onClick={() => openSlotAdjuster(slot)}
-                    className={`group relative p-3.5 rounded-2xl border bg-white transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-2xs hover:shadow-md hover:-translate-y-0.5 ${
+                    className={`w-full text-left group relative p-3.5 rounded-2xl border bg-white transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-2xs hover:shadow-md hover:-translate-y-0.5 ${
                       isSurged
                         ? "border-amber-300 hover:border-amber-500 hover:bg-amber-50/20"
                         : isDiscounted
                         ? "border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50/20"
-                        : "border-slate-200/90 hover:border-[#059669] hover:bg-slate-50/50"
+                        : "border-slate-200/90 hover:border-[#047857] hover:bg-slate-50/50"
                     }`}
                   >
                     <div>
@@ -1333,11 +1343,11 @@ export const ManagePricingPage: React.FC = () => {
                     </div>
 
                     {/* Bottom Action Hint */}
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#059669] group-hover:text-[#047857]">
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#047857] group-hover:text-[#065F46]">
                       <span>Adjust Rate</span>
-                      <Edit3 className="w-3 h-3" />
+                      <Edit3 className="w-3 h-3" aria-hidden="true" />
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1510,29 +1520,31 @@ export const ManagePricingPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDuplicateRule(rule)}
-                        className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all cursor-pointer"
                         title="Duplicate Policy"
+                        aria-label={`Duplicate ${rule.name}`}
                       >
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => openEditModal(rule)}
-                        className="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-[#059669] hover:bg-[#ECFDF5] rounded-lg transition-all cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-[#047857] hover:bg-[#ECFDF5] rounded-lg transition-all cursor-pointer"
                         title="Edit Policy"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Edit</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setDeletingRuleId(rule.id)}
-                        className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
                         title="Delete Policy"
+                        aria-label={`Delete ${rule.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -1548,21 +1560,22 @@ export const ManagePricingPage: React.FC = () => {
         {/* Simulator Card */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex items-center space-x-2 text-[#0F172A]">
-            <Calculator className="w-5 h-5 text-[#059669]" />
-            <h3 className="text-base font-bold">Instant Price Simulator</h3>
+            <Calculator className="w-5 h-5 text-[#047857]" aria-hidden="true" />
+            <h2 className="text-base font-bold">Instant Price Simulator</h2>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Test how combined policies, surges, and discounts resolve for any booking combination.
           </p>
 
           <form onSubmit={handleSimulate} className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Target Pitch</label>
+                <label htmlFor={`${baseId}-sim-turf`} className="block text-xs font-bold text-slate-700 mb-1">Target Pitch</label>
                 <select
+                  id={`${baseId}-sim-turf`}
                   value={simTurf}
                   onChange={(e) => setSimTurf(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#047857]"
                 >
                   {turfs.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -1573,33 +1586,36 @@ export const ManagePricingPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Test Date</label>
+                <label htmlFor={`${baseId}-sim-date`} className="block text-xs font-bold text-slate-700 mb-1">Test Date</label>
                 <input
+                  id={`${baseId}-sim-date`}
                   type="date"
                   value={simDate}
                   onChange={(e) => setSimDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#047857]"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Start Time</label>
+                <label htmlFor={`${baseId}-sim-time`} className="block text-xs font-bold text-slate-700 mb-1">Start Time</label>
                 <input
+                  id={`${baseId}-sim-time`}
                   type="time"
                   value={simTime}
                   onChange={(e) => setSimTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#047857]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Duration</label>
+                <label htmlFor={`${baseId}-sim-dur`} className="block text-xs font-bold text-slate-700 mb-1">Duration</label>
                 <select
+                  id={`${baseId}-sim-dur`}
                   value={simDuration}
                   onChange={(e) => setSimDuration(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#059669]"
+                  className="w-full min-h-[44px] md:min-h-0 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#0F172A] shadow-xs focus:ring-1 focus:ring-[#047857]"
                 >
                   <option value="60">60 Minutes (1 hr)</option>
                   <option value="90">90 Minutes (1.5 hr)</option>
@@ -1611,7 +1627,7 @@ export const ManagePricingPage: React.FC = () => {
             <button
               type="submit"
               disabled={simulating}
-              className="w-full py-3 bg-[#059669] hover:bg-[#047857] text-white font-bold rounded-xl text-xs shadow-sm transition-all cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 py-3 bg-[#047857] hover:bg-[#065F46] text-white font-bold rounded-xl text-xs shadow-sm transition-all cursor-pointer"
             >
               {simulating ? "Calculating..." : "Calculate Price Breakdown"}
             </button>
@@ -1620,18 +1636,18 @@ export const ManagePricingPage: React.FC = () => {
           {simResult && (
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-2 text-xs">
               <div className="flex items-center justify-between font-medium">
-                <span className="text-slate-500">Standard Base Rate:</span>
+                <span className="text-slate-600">Standard Base Rate:</span>
                 <span className="font-mono font-bold text-[#0F172A]">₹{Math.round(simResult.base_hourly_price)}</span>
               </div>
 
               <div className="flex items-center justify-between font-medium">
-                <span className="text-slate-500">Net Policy Adjustment:</span>
+                <span className="text-slate-600">Net Policy Adjustment:</span>
                 <span
                   className={`font-mono font-bold ${
                     simResult.adjustment_applied > 0
-                      ? "text-amber-600"
+                      ? "text-amber-700"
                       : simResult.adjustment_applied < 0
-                      ? "text-[#059669]"
+                      ? "text-[#047857]"
                       : "text-slate-600"
                   }`}
                 >
@@ -1642,7 +1658,7 @@ export const ManagePricingPage: React.FC = () => {
 
               <div className="flex items-center justify-between font-extrabold text-sm pt-2 border-t border-slate-200 text-[#0F172A]">
                 <span>Final Customer Price:</span>
-                <span className="font-mono text-[#059669] text-base">₹{Math.round(simResult.final_price).toLocaleString("en-IN")}</span>
+                <span className="font-mono text-[#047857] text-base">₹{Math.round(simResult.final_price).toLocaleString("en-IN")}</span>
               </div>
             </div>
           )}
@@ -1651,8 +1667,8 @@ export const ManagePricingPage: React.FC = () => {
         {/* Conflicts Card */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex items-center space-x-2 text-[#0F172A]">
-            <AlertTriangle className="w-5 h-5 text-amber-500" />
-            <h3 className="text-base font-bold">Policy Conflict Telemetry</h3>
+            <AlertTriangle className="w-5 h-5 text-amber-600" aria-hidden="true" />
+            <h2 className="text-base font-bold">Policy Conflict Telemetry</h2>
           </div>
           <p className="text-xs text-slate-500">
             Identifies overlapping policies on the same day and hours, verifying priority resolution.
@@ -1909,6 +1925,7 @@ export const ManagePricingPage: React.FC = () => {
       <Modal
         isOpen={slotAdjustModalOpen}
         onClose={handleCloseSlotAdjustModal}
+        ariaLabel={isBlockMode ? "Adjust 1-Hour Match Rate" : "Adjust 30-Min Slot Rate"}
         maxWidth="md"
       >
         <div className="space-y-5">
@@ -2326,6 +2343,7 @@ export const ManagePricingPage: React.FC = () => {
       <Modal
         isOpen={batchModalOpen}
         onClose={() => setBatchModalOpen(false)}
+        ariaLabel="Quick Range Pricing Surge"
         maxWidth="md"
       >
         <div className="space-y-5">

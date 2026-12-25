@@ -14,8 +14,9 @@ import {
   Phone,
   X,
   Info,
-  RefreshCw,
 } from "lucide-react";
+import { LiveSyncPill } from "./LiveSyncPill";
+import { Modal } from "../ui/Modal";
 import {
   fetchEdgeJson,
   readCachedSchedule,
@@ -163,41 +164,33 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
     <div className="bg-white rounded-2xl border border-slate-200 shadow-pitch-card overflow-hidden">
       {/* 1. Header with Title & Date Switcher */}
       <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#F8FAFC]/50">
-        <div>
+        <div className="min-w-0 max-w-full">
           <div className="inline-flex items-center flex-wrap gap-2">
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Live Ground Schedule</span>
             </div>
-            {isSyncingLive && (
-              <span
-                role="status"
-                aria-live="polite"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80"
-              >
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                <span>Syncing live availability...</span>
-              </span>
-            )}
+            <LiveSyncPill isSyncing={isSyncingLive} />
           </div>
-          <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
             Today & Upcoming Pitch Availability
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Real-time slots across all arenas at {company.name}.
           </p>
         </div>
 
         {/* Date & Time of Day Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Quick Date buttons */}
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
             <button
               type="button"
+              aria-pressed={selectedDate === todayStr}
               onClick={() => setSelectedDate(todayStr)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 selectedDate === todayStr
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -205,10 +198,11 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={selectedDate === tomorrowStr}
               onClick={() => setSelectedDate(tomorrowStr)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 selectedDate === tomorrowStr
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -218,20 +212,22 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
 
           <input
             type="date"
+            aria-label="Select schedule date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
             min={todayStr}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white shadow-sm focus:border-[#059669] outline-none cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white shadow-sm focus:border-[#047857] cursor-pointer"
           />
 
           {/* Time Filter */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs">
+          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl bg-slate-100 p-1 text-xs gap-1 sm:gap-0">
             <button
               type="button"
+              aria-pressed={selectedTimeFilter === "ALL"}
               onClick={() => setSelectedTimeFilter("ALL")}
-              className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 selectedTimeFilter === "ALL"
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -239,10 +235,11 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={selectedTimeFilter === "MORNING"}
               onClick={() => setSelectedTimeFilter("MORNING")}
-              className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 selectedTimeFilter === "MORNING"
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -250,10 +247,11 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={selectedTimeFilter === "AFTERNOON"}
               onClick={() => setSelectedTimeFilter("AFTERNOON")}
-              className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 selectedTimeFilter === "AFTERNOON"
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -261,10 +259,11 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={selectedTimeFilter === "NIGHT"}
               onClick={() => setSelectedTimeFilter("NIGHT")}
-              className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 selectedTimeFilter === "NIGHT"
-                  ? "bg-white text-[#059669] shadow-sm"
+                  ? "bg-white text-[#047857] shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -321,19 +320,19 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-xs font-extrabold uppercase tracking-wide">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-extrabold uppercase tracking-wide">
                           {turf.sport_type}
                         </span>
-                        <h4 className="text-base sm:text-lg font-bold text-slate-900">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900">
                           {turf.name}
-                        </h4>
+                        </h3>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1 flex items-center space-x-2">
+                      <p className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-x-2">
                         <span>{turf.dimensions}</span>
-                        <span>•</span>
+                        <span aria-hidden="true">•</span>
                         <span>{turf.surface_spec ? turf.surface_spec.split(" ")[0] : "50mm"} Turf</span>
-                        <span>•</span>
-                        <span className="text-[#059669] font-bold">
+                        <span aria-hidden="true">•</span>
+                        <span className="text-[#047857] font-bold">
                           {availableCount} slots open
                         </span>
                       </p>
@@ -341,17 +340,17 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
 
                     <div className="flex items-center space-x-3 self-end sm:self-auto">
                       <div className="text-right">
-                        <span className="text-xs text-slate-400 font-semibold block">Base Rate</span>
+                        <span className="text-xs text-slate-600 font-semibold block">Base Rate</span>
                         <span className="text-base font-extrabold text-slate-900">
                           ₹{Number(turf.base_price).toLocaleString("en-IN")}/hr
                         </span>
                       </div>
                       <Link
                         to={`/?turf=${turf.id}`}
-                        className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center space-x-1 transition-colors shadow-sm"
+                        className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs flex items-center space-x-1 transition-colors shadow-sm"
                       >
                         <span>View Pitch</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
@@ -359,25 +358,25 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
                   {/* Slot Pills Horizontal Scrollable / Wrap Strip */}
                   <div className="pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                         Available Time Slots ({availableCount} Open)
                       </span>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500">
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
                         <span className="flex items-center space-x-1">
-                          <span className="w-2 h-2 rounded-full bg-[#059669]" />
+                          <span className="w-2 h-2 rounded-full bg-[#047857]" aria-hidden="true" />
                           <span>Available</span>
                         </span>
                         <span className="flex items-center space-x-1">
-                          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" aria-hidden="true" />
                           <span>In Session</span>
                         </span>
                         <span className="flex items-center space-x-1">
-                          <span className="w-2 h-2 rounded-full bg-slate-300" />
+                          <span className="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
                           <span>Booked</span>
                         </span>
                         <span className="flex items-center space-x-1">
-                          <span className="w-2 h-2 rounded-full bg-slate-200" />
-                          <span className="line-through text-slate-400">Past</span>
+                          <span className="w-2 h-2 rounded-full bg-slate-300" aria-hidden="true" />
+                          <span className="line-through text-slate-600">Past</span>
                         </span>
                       </div>
                     </div>
@@ -434,18 +433,18 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
                                       ? `Slot time has ended (${formatTimeSlot(slot.start_time)})`
                                       : slot.status
                             }
-                            className={`group px-3 py-2 rounded-xl text-left transition-all text-xs font-semibold ${
+                            className={`group min-h-[44px] sm:min-h-0 px-3 py-2 rounded-xl text-left transition-all text-xs font-semibold ${
                               isAvail
-                                ? "bg-emerald-50 hover:bg-[#059669] hover:text-white border border-emerald-200 text-[#059669] hover:shadow-emerald-glow cursor-pointer"
+                                ? "bg-emerald-50 hover:bg-[#047857] hover:text-white border border-emerald-200 text-[#047857] hover:shadow-emerald-glow cursor-pointer"
                                 : isBlocked
                                   ? "bg-slate-700 hover:bg-slate-800 border border-slate-800 text-white cursor-pointer shadow-2xs ring-1 ring-slate-600"
                                   : isOngoing
                                     ? "bg-amber-50/90 border border-amber-300 text-amber-900 cursor-not-allowed shadow-2xs"
                                     : isPast
-                                      ? "bg-slate-100/70 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60 line-through"
+                                      ? "bg-slate-100/80 border border-slate-200 text-slate-600 cursor-not-allowed opacity-80 line-through"
                                       : isLocked
-                                        ? "bg-amber-50 border border-amber-200 text-amber-800 cursor-not-allowed opacity-80"
-                                        : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed line-through"
+                                        ? "bg-amber-50 border border-amber-200 text-amber-900 cursor-not-allowed opacity-90"
+                                        : "bg-slate-100 border border-slate-200 text-slate-600 cursor-not-allowed line-through"
                             }`}
                           >
                             <div className="font-bold whitespace-nowrap flex items-center">
@@ -476,104 +475,92 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
       </div>
 
       {/* 3. Footer Strip */}
-      <div className="p-4 bg-[#F8FAFC] border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <div className="p-4 bg-[#F8FAFC] border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-2">
         <span className="flex items-center space-x-1.5 font-medium">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
           <span>Direct booking with guaranteed 5-minute checkout lock</span>
         </span>
         <Link
           to="/"
-          className="font-bold text-[#059669] hover:underline flex items-center space-x-1"
+          className="font-bold text-[#047857] hover:underline flex items-center space-x-1 min-h-[44px] sm:min-h-0"
         >
           <span>See all pitches & detailed specs</span>
-          <ArrowRight className="w-3 h-3" />
+          <ArrowRight className="w-3 h-3" aria-hidden="true" />
         </Link>
       </div>
 
       {/* Blocked Slot Details Modal */}
-      {blockedSlotNotice && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setBlockedSlotNotice(null)}
-        >
-          <div
-            className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-white">Reserved Slot Details</h3>
-                  <p className="text-[11px] text-slate-400">Turf Management Hold / Maintenance</p>
-                </div>
+      <Modal
+        isOpen={Boolean(blockedSlotNotice)}
+        onClose={() => setBlockedSlotNotice(null)}
+        maxWidth="md"
+        title={
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-slate-900 text-slate-200 flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">Reserved Slot Details</h2>
+              <p className="text-[11px] text-slate-600 font-medium">Turf Management Hold / Maintenance</p>
+            </div>
+          </div>
+        }
+      >
+        {blockedSlotNotice && (
+          <div className="space-y-4">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+              <div className="flex justify-between items-center text-xs gap-2">
+                <span className="text-slate-600 font-medium">Pitch / Ground:</span>
+                <span className="font-extrabold text-slate-900 text-right">{blockedSlotNotice.turfName}</span>
               </div>
+              <div className="flex justify-between items-center text-xs gap-2">
+                <span className="text-slate-600 font-medium">Slot Time:</span>
+                <span className="font-black text-[#047857]">
+                  {formatTimeSlot(blockedSlotNotice.slot.start_time)} - {formatTimeSlot(blockedSlotNotice.slot.end_time)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs gap-2">
+                <span className="text-slate-600 font-medium">Date:</span>
+                <span className="font-bold text-slate-800">{blockedSlotNotice.date}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs gap-2">
+                <span className="text-slate-600 font-medium">Status:</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-600" aria-hidden="true" />
+                  MANAGEMENT RESERVED
+                </span>
+              </div>
+            </div>
+
+            <div className="text-xs text-slate-700 leading-relaxed bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex gap-2.5">
+              <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-bold text-amber-900 mb-0.5">Why is this slot blocked?</p>
+                <p className="text-[11px] text-amber-900">
+                  This slot is temporarily reserved by turf management for routine pitch grooming, floodlight checks, private coaching academy sessions, or scheduled maintenance.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-1 space-y-2">
+              <a
+                href={`tel:${company.phone || "+919361989494"}`}
+                className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-2 transition cursor-pointer"
+              >
+                <Phone className="w-4 h-4" aria-hidden="true" />
+                <span>Call Reception to Inquire: {company.phone || "+91 93619 89494"}</span>
+              </a>
               <button
                 type="button"
                 onClick={() => setBlockedSlotNotice(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer rounded-xl hover:bg-slate-100"
               >
-                <X className="w-4 h-4" />
+                Close Details
               </button>
             </div>
-
-            <div className="p-5 space-y-4">
-              <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 font-medium">Pitch / Ground:</span>
-                  <span className="font-extrabold text-slate-900">{blockedSlotNotice.turfName}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 font-medium">Slot Time:</span>
-                  <span className="font-black text-[#059669]">
-                    {formatTimeSlot(blockedSlotNotice.slot.start_time)} - {formatTimeSlot(blockedSlotNotice.slot.end_time)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 font-medium">Date:</span>
-                  <span className="font-bold text-slate-800">{blockedSlotNotice.date}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 font-medium">Status:</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
-                    MANAGEMENT RESERVED
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-xs text-slate-600 leading-relaxed bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex gap-2.5">
-                <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold text-amber-900 mb-0.5">Why is this slot blocked?</p>
-                  <p className="text-[11px] text-amber-800">
-                    This slot is temporarily reserved by turf management for routine pitch grooming, floodlight checks, private coaching academy sessions, or scheduled maintenance.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-1 space-y-2">
-                <a
-                  href={`tel:${company.phone || "+919361989494"}`}
-                  className="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-2 transition cursor-pointer"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Call Reception to Inquire: {company.phone || "+91 93619 89494"}</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setBlockedSlotNotice(null)}
-                  className="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer"
-                >
-                  Close Details
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

@@ -159,6 +159,7 @@ const AdminSettingsPage = lazyWithRetry(() =>
 );
 
 import { FriendsTurfLoadingScreen } from "./components/common/FriendsTurfLoadingScreen";
+import { AppSplashScreen } from "./components/common/AppSplashScreen";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import { QuickActionAnywhere } from "./components/common/QuickActionAnywhere";
 import { PwaInstallPrompt } from "./components/common/PwaInstallPrompt";
@@ -173,7 +174,9 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <BrowserRouter>
+    <>
+      <AppSplashScreen />
+      <BrowserRouter>
       <ScrollToTop />
       <BusinessSettingsProvider>
         <AuthProvider>
@@ -454,6 +457,7 @@ export const App: React.FC = () => {
       </AuthProvider>
       </BusinessSettingsProvider>
     </BrowserRouter>
+    </>
   );
 };
 

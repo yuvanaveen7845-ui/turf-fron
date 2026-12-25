@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Sparkles, CheckCircle2, AlertTriangle, Radio, Activity, Eye } from "lucide-react";
+import { Sparkles, CheckCircle2, AlertTriangle, Radio, Activity } from "lucide-react";
 
 export type DRSStatus = "idle" | "verifying" | "success" | "error";
 
@@ -20,7 +20,6 @@ export const CricketDRSVerificationAnimation: React.FC<CricketDRSProps> = ({
   errorMessage,
   onAnimationComplete,
 }) => {
-  const [frame, setFrame] = useState(0);
   const [bailsFlew, setBailsFlew] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -154,6 +153,8 @@ export const CricketDRSVerificationAnimation: React.FC<CricketDRSProps> = ({
 
         {/* Telemetry Status Pill */}
         <div
+          role="status"
+          aria-live="polite"
           className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 border transition-all duration-300 ${
             status === "success"
               ? "bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
@@ -288,7 +289,7 @@ export const CricketDRSVerificationAnimation: React.FC<CricketDRSProps> = ({
                 const isLit =
                   status === "success" ||
                   status === "error" ||
-                  (status === "verifying" && (idx <= frame % 3 || true)) ||
+                  status === "verifying" ||
                   enteredCount > idx * 2;
 
                 return (
@@ -359,7 +360,7 @@ export const CricketDRSVerificationAnimation: React.FC<CricketDRSProps> = ({
               {status === "verifying" ? "SNICKO: ACTIVE" : status === "success" ? "EDGE: CONFIRMED" : "IDLE"}
             </span>
           </div>
-          <canvas ref={canvasRef} width={260} height={32} className="w-full h-8" />
+          <canvas ref={canvasRef} width={260} height={32} className="w-full h-8" aria-hidden="true" />
         </div>
 
         {/* Telemetry Tracking Data */}

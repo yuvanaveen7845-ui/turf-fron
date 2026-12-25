@@ -26,14 +26,14 @@ export const AccessDeniedPage: React.FC = () => {
       : "/";
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
+    <main className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full bg-white border border-slate-200 p-8 rounded-3xl shadow-pitch-card text-center space-y-6">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-50 border border-red-200 text-red-600 shadow-sm">
-          <ShieldAlert className="w-8 h-8" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-50 border border-red-200 text-red-700 shadow-sm">
+          <ShieldAlert className="w-8 h-8" aria-hidden="true" />
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-red-600">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-red-700">
             {isSuspended
               ? "Account Suspended"
               : isFeatureDisabled
@@ -62,7 +62,7 @@ export const AccessDeniedPage: React.FC = () => {
 
         <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-left space-y-2">
           <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5 text-[#059669]" />
+            <Mail className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
             <span>Authorized Operations Only</span>
           </p>
           <p className="text-[11px] text-slate-600 leading-normal">
@@ -74,31 +74,31 @@ export const AccessDeniedPage: React.FC = () => {
           {user ? (
             <Link
               to={dashboardUrl}
-              className="flex-1 py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-emerald-glow transition-all cursor-pointer"
+              className="flex-1 py-3 px-4 min-h-[44px] md:min-h-0 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-emerald-glow transition-all cursor-pointer"
             >
-              <LayoutDashboard className="w-4 h-4" />
+              <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
               <span>Return to Dashboard</span>
             </Link>
           ) : (
             <Link
               to="/login"
               onClick={() => logout()}
-              className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-2 transition-colors cursor-pointer border border-slate-200"
+              className="flex-1 py-3 px-4 min-h-[44px] md:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-2 transition-colors cursor-pointer border border-slate-200"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-4 h-4" aria-hidden="true" />
               <span>Try Another Account</span>
             </Link>
           )}
 
           <Link
             to="/"
-            className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-2 transition-colors cursor-pointer border border-slate-200"
+            className="flex-1 py-3 px-4 min-h-[44px] md:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-2 transition-colors cursor-pointer border border-slate-200"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

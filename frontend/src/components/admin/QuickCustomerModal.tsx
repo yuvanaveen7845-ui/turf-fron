@@ -88,8 +88,8 @@ export const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
         )}
 
         {successMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#059669] rounded-xl flex items-center space-x-2 font-bold">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-[#047857] rounded-xl flex items-center space-x-2 font-bold">
+            <CheckCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}

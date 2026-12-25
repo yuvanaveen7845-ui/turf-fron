@@ -50,25 +50,25 @@ export class ChunkErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[60vh] flex items-center justify-center p-4">
+        <main className="min-h-[60vh] flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 text-center shadow-lg space-y-5">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#ECFDF5] border border-emerald-200/60 flex items-center justify-center text-[#059669]">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#ECFDF5] border border-emerald-200/60 flex items-center justify-center text-[#047857]">
               {this.state.isChunkError ? (
-                <Sparkles className="w-7 h-7 animate-pulse text-[#059669]" />
+                <Sparkles className="w-7 h-7 animate-pulse text-[#047857]" aria-hidden="true" />
               ) : (
-                <RefreshCw className="w-7 h-7 text-[#059669]" />
+                <RefreshCw className="w-7 h-7 text-[#047857]" aria-hidden="true" />
               )}
             </div>
 
             <div className="space-y-2">
-              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full">
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#047857] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full">
                 {this.state.isChunkError ? "Live Update Ready" : "Notice"}
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                 {this.state.isChunkError
                   ? "A New Version is Available"
                   : "Unable to Load Screen"}
-              </h2>
+              </h1>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {this.state.isChunkError
                   ? "We just deployed fresh turf scheduling enhancements to the platform. Refresh to load the newest version."
@@ -77,14 +77,15 @@ export class ChunkErrorBoundary extends Component<Props, State> {
             </div>
 
             <button
+              type="button"
               onClick={this.handleReload}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-md transition-all duration-200 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-md transition-all duration-200 cursor-pointer"
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
               <span>Refresh Friends Turf</span>
             </button>
           </div>
-        </div>
+        </main>
       );
     }
 

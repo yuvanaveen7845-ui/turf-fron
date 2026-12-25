@@ -56,6 +56,7 @@ export const FriendsTurfLogo: React.FC<FriendsTurfLogoProps> = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-[62%] h-[62%]"
+          aria-hidden="true"
         >
           {/* Turf Shield Outline */}
           <path
@@ -87,7 +88,7 @@ export const FriendsTurfLogo: React.FC<FriendsTurfLogoProps> = ({
                 isWhite ? "text-white" : isPrint || isMono ? "text-slate-950" : "text-slate-900"
               }`}
             >
-              {firstName} <span className={isWhite ? "text-emerald-200" : "text-[#059669]"}>{restName}</span>
+              {firstName} <span className={isWhite ? "text-emerald-200" : "text-[#047857]"}>{restName}</span>
             </span>
           </div>
 
@@ -97,8 +98,8 @@ export const FriendsTurfLogo: React.FC<FriendsTurfLogoProps> = ({
                 isWhite
                   ? "text-emerald-100"
                   : isPrint || isMono
-                  ? "text-slate-500"
-                  : "text-slate-400"
+                  ? "text-slate-600"
+                  : "text-slate-600"
               }`}
             >
               Sports Complex • {company.address.split(",")[0] || "Tiruppur"}

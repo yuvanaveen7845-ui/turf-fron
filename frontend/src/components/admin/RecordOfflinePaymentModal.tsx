@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   CreditCard,
   Search,
@@ -55,6 +55,7 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [receiptData, setReceiptData] = useState<any | null>(null);
+  const baseId = useId();
 
   // Load preselected booking if provided
   useEffect(() => {
@@ -179,16 +180,16 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
         {/* Success / Receipt Screen */}
         {receiptData ? (
           <div className="p-5 bg-[#F0FDF4] border border-emerald-200 rounded-2xl space-y-4 text-center">
-            <div className="w-12 h-12 bg-emerald-100 text-[#059669] rounded-2xl flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-12 h-12 bg-emerald-100 text-[#047857] rounded-2xl flex items-center justify-center mx-auto shadow-sm" aria-hidden="true">
               <CheckCircle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-slate-900">
                 Payment Recorded Successfully!
-              </h3>
+              </h2>
               <p className="text-xs text-slate-600 mt-1">
                 Receipt #{receiptData.payment?.payment_id || "OFFLINE-REC"} •{" "}
-                <span className="font-bold text-[#059669]">
+                <span className="font-bold text-[#047857]">
                   ₹{Number(receiptData.payment?.amount || amount).toLocaleString("en-IN")} ({paymentMethod})
                 </span>
               </p>
@@ -196,33 +197,33 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
 
             <div className="bg-white p-3.5 rounded-xl border border-emerald-100 text-left space-y-1.5 font-medium text-slate-700">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-500">Booking Reference:</span>
+                <span className="text-slate-600">Booking Reference:</span>
                 <strong className="font-mono text-slate-900">
                   #{receiptData.booking?.booking_number || selectedBooking?.booking_id || selectedBooking?.id}
                 </strong>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-slate-500">New Booking Status:</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-[#059669]">
+                <span className="text-slate-600">New Booking Status:</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-[#047857]">
                   {receiptData.booking?.status || "CONFIRMED"}
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-slate-500">Remaining Balance:</span>
+                <span className="text-slate-600">Remaining Balance:</span>
                 <strong className="font-mono text-slate-900">
                   ₹{Number(receiptData.booking?.balance_due || 0).toLocaleString("en-IN")}
                 </strong>
               </div>
             </div>
 
-            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800 text-left flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
+            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-900 text-left flex items-center space-x-2">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" aria-hidden="true" />
               <span>
                 Match Pass QR is now activated! Player can present their pass at the entrance gate scanner to check in and access the turf.
               </span>
             </div>
 
-            <div className="pt-2 flex justify-center space-x-3">
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
               <Button
                 variant="outline"
                 size="sm"
@@ -235,7 +236,7 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                 Record Another Payment
               </Button>
               <Button variant="primary" size="sm" onClick={onClose}>
-                Done & Close
+                Done &amp; Close
               </Button>
             </div>
           </div>
@@ -244,21 +245,22 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
             {/* Step 1: Select Booking */}
             {!selectedBooking ? (
               <div className="space-y-2">
-                <label className="block font-bold text-slate-700">
+                <label htmlFor={`${baseId}-search`} className="block font-bold text-slate-700">
                   Step 1: Find Customer Booking
                 </label>
                 <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
+                    id={`${baseId}-search`}
                     type="text"
                     placeholder="Search by Booking ID, Customer name, Phone, or Pitch..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
                     autoFocus
                   />
                   {isSearching && (
-                    <span className="text-[10px] text-slate-400 absolute right-3 top-3 animate-pulse">
+                    <span className="text-[10px] text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 animate-pulse">
                       Searching...
                     </span>
                   )}
@@ -268,30 +270,31 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                 {searchResults.length > 0 && (
                   <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 max-h-48 overflow-y-auto bg-white shadow-lg">
                     {searchResults.map((b) => (
-                      <div
+                      <button
                         key={b.id}
+                        type="button"
                         onClick={() => handleSelectBooking(b)}
-                        className="p-3 hover:bg-emerald-50/60 cursor-pointer flex items-center justify-between transition"
+                        className="w-full min-h-[44px] p-3 hover:bg-emerald-50/60 cursor-pointer flex items-center justify-between text-left gap-2 transition"
                       >
-                        <div>
-                          <div className="font-bold text-slate-900">
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 truncate">
                             #{b.booking_id || b.id} • {b.customer_details?.full_name || "Guest"}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-slate-600 truncate">
                             {b.turf_details?.name || "Pitch"} • {b.date} ({b.start_time?.slice(0, 5)})
                           </div>
                         </div>
-                        <div className="text-right">
-                          <span className="font-mono font-bold text-[#059669]">
+                        <div className="text-right shrink-0">
+                          <span className="font-mono font-bold text-[#047857]">
                             ₹{Number(b.final_amount).toLocaleString("en-IN")}
                           </span>
                           {Number(b.balance_due) > 0 && (
-                            <div className="text-[10px] text-amber-600 font-bold">
+                            <div className="text-[10px] text-amber-700 font-bold">
                               Due: ₹{Number(b.balance_due).toLocaleString("en-IN")}
                             </div>
                           )}
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -299,44 +302,44 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
             ) : (
               /* Selected Booking Summary Card */
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase text-[#059669] tracking-wider">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-extrabold uppercase text-[#047857] tracking-wider">
                     Selected Match Booking
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedBooking(null)}
-                    className="text-[11px] text-slate-500 hover:text-rose-600 font-bold transition"
+                    className="min-h-[44px] md:min-h-0 px-2 text-[11px] text-slate-600 hover:text-rose-700 font-bold transition cursor-pointer"
                   >
                     Change Booking
                   </button>
                 </div>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h4 className="font-black text-slate-900 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-black text-slate-900 text-sm">
                       #{selectedBooking.booking_id || selectedBooking.id} •{" "}
                       {selectedBooking.customer_details?.full_name || "Guest"}
-                    </h4>
+                    </h3>
                     <p className="text-[11px] text-slate-600 mt-0.5">
                       {selectedBooking.turf_details?.name || "Pitch"} • {selectedBooking.date} at{" "}
                       {selectedBooking.start_time?.slice(0, 5)} - {selectedBooking.end_time?.slice(0, 5)}
                     </p>
                     {selectedBooking.customer_details?.phone && (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-600">
                         Phone: {selectedBooking.customer_details.phone}
                       </p>
                     )}
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                  <div className="text-right shrink-0">
+                    <span className="text-[10px] text-slate-600 uppercase font-bold block">
                       Amount Due
                     </span>
                     {Number(selectedBooking.balance_due ?? (selectedBooking.amount_paid ? 0 : selectedBooking.final_amount)) > 0 ? (
-                      <span className="text-base font-black text-amber-600 font-mono">
+                      <span className="text-base font-black text-amber-700 font-mono">
                         ₹{Number(selectedBooking.balance_due ?? selectedBooking.final_amount).toLocaleString("en-IN")}
                       </span>
                     ) : (
-                      <span className="inline-block mt-0.5 text-[11px] font-black text-[#059669] bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="inline-block mt-0.5 text-[11px] font-black text-[#047857] bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
                         ✓ Fully Paid
                       </span>
                     )}
@@ -348,11 +351,11 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
             {/* Step 2: Payment Method */}
             {selectedBooking && Number(selectedBooking.balance_due ?? (selectedBooking.amount_paid ? 0 : selectedBooking.final_amount)) <= 0 ? (
               <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                <CheckCircle className="w-6 h-6 text-[#059669] mx-auto" />
+                <CheckCircle className="w-6 h-6 text-[#047857] mx-auto" aria-hidden="true" />
                 <p className="font-bold text-slate-900 text-xs">
                   This booking is already 100% settled.
                 </p>
-                <p className="text-slate-500 text-[11px]">
+                <p className="text-slate-600 text-[11px]">
                   Total paid: ₹{Number(selectedBooking.amount_paid || selectedBooking.final_amount).toLocaleString("en-IN")} • No remaining balance due.
                 </p>
                 <div className="pt-2">
@@ -364,10 +367,10 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
             ) : selectedBooking && (
               <>
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-700">
+                  <span className="block font-bold text-slate-700">
                     How was the payment received?
-                  </label>
-                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     {([
                       { id: "CASH",          label: "Cash",       Icon: Banknote },
                       { id: "UPI",           label: "UPI / QR",   Icon: QrCode },
@@ -378,29 +381,30 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                       <button
                         key={m.id}
                         type="button"
+                        aria-pressed={paymentMethod === m.id}
                         onClick={() => setPaymentMethod(m.id as any)}
-                        className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-xl font-bold text-[11px] text-center border transition cursor-pointer ${
+                        className={`min-h-[44px] flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-xl font-bold text-[11px] text-center border transition cursor-pointer ${
                           paymentMethod === m.id
-                            ? "bg-emerald-50 text-[#059669] border-[#059669] ring-2 ring-emerald-500/20"
-                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-800"
+                            ? "bg-emerald-50 text-[#047857] border-[#047857] ring-2 ring-emerald-500/20"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
                         }`}
                       >
-                        <m.Icon className="w-4 h-4" />
+                        <m.Icon className="w-4 h-4" aria-hidden="true" />
                         {m.label}
                       </button>
                     ))}
                   </div>
 
                   {paymentMethod === "UPI" && isAdmin && (
-                    <div className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl mt-2 animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl mt-2 animate-in fade-in duration-150">
                       <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-900">
-                        <QrCode className="w-4 h-4 text-[#059669]" />
+                        <QrCode className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
                         <span>Present official Counter UPI QR to player</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowUPIQR(true)}
-                        className="px-2.5 py-1 bg-[#059669] hover:bg-[#047857] text-white text-[11px] font-bold rounded-lg transition shadow-2xs cursor-pointer"
+                        className="min-h-[44px] md:min-h-0 px-3 py-1.5 bg-[#047857] hover:bg-[#065F46] text-white text-[11px] font-bold rounded-lg transition shadow-2xs cursor-pointer shrink-0"
                       >
                         Show QR Code
                       </button>
@@ -432,8 +436,8 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                 </div>
 
                 {/* Quick Quickfill Buttons */}
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-500 font-semibold">Quick Set:</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] text-slate-600 font-semibold">Quick Set:</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -443,7 +447,7 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                         )
                       )
                     }
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-[11px] font-bold text-slate-700 cursor-pointer"
+                    className="min-h-[44px] md:min-h-0 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-[11px] font-bold text-slate-700 cursor-pointer"
                   >
                     Full Balance (₹{selectedBooking.balance_due ?? selectedBooking.final_amount ?? 0})
                   </button>
@@ -460,7 +464,7 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
                         )
                       )
                     }
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-[11px] font-bold text-slate-700 cursor-pointer"
+                    className="min-h-[44px] md:min-h-0 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-[11px] font-bold text-slate-700 cursor-pointer"
                   >
                     50% Advance
                   </button>
@@ -468,15 +472,16 @@ export const RecordOfflinePaymentModal: React.FC<RecordOfflinePaymentModalProps>
 
                 {/* Internal Notes */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label htmlFor={`${baseId}-notes`} className="block font-bold text-slate-700 mb-1">
                     Internal Front-Desk Note (Optional)
                   </label>
                   <input
+                    id={`${baseId}-notes`}
                     type="text"
                     placeholder="e.g. Collected cash at entrance desk from captain"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+                    className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-[#047857]"
                   />
                 </div>
 

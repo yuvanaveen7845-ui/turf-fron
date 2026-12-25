@@ -18,7 +18,7 @@
 
     --text-primary: #0F172A;
     --text-secondary: #475569;
-    --text-muted: #94A3B8;
+    --text-muted: #64748B;
 
     --border-subtle: #F1F5F9;
     --border-default: #E2E8F0;
@@ -34,7 +34,45 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
+}
+
+/* Global accessible keyboard focus indicator */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+/* Touch target helpers (mobile-only >= 44px, preserving desktop density at md+) */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.touch-target-y {
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  .touch-target {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .touch-target-y {
+    min-height: 0;
+  }
+}
+
+/* Scrollbar-free horizontal strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom scrollbars */
@@ -91,6 +129,118 @@
   to   { transform: scaleX(0); }
 }
 
+/* ─── GPU-Composited Entry Splash & Loading Animations ─── */
+@keyframes ft-splash-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes ft-splash-ring {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes ft-splash-glow {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ft-splash-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(210%);
+  }
+}
+
+.ft-splash-breathe {
+  animation: ft-splash-breathe 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.ft-splash-ring {
+  animation: ft-splash-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ft-splash-ring-delay {
+  animation-delay: 0.8s;
+}
+
+.ft-splash-glow {
+  animation: ft-splash-glow 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ft-splash-sweep {
+  animation: ft-splash-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+/* ─── Perceived-Speed Slot Shimmer & Staggered Reveal (#4) ─── */
+@keyframes ft-slot-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ft-slot-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ft-slot-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+
+.ft-slot-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(16, 185, 129, 0.14) 50%,
+    transparent 100%
+  );
+  animation: ft-slot-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.ft-slot-reveal {
+  animation: ft-slot-reveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--ft-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
 .shadow-pitch-card {
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
 }
@@ -141,7 +291,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--brand-primary);
+  color: var(--brand-primary-hover);
 }
 
 /* Accessibility: Respect Reduced-Motion Preferences */
@@ -206,7 +356,9 @@
   .print\:hidden,
   [class*="print:hidden"],
   .no-print,
-  .fixed {
+  .fixed,
+  #ft-boot-splash,
+  .ft-app-splash {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;

@@ -10,13 +10,80 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Friends Turf" />
     <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="preload" as="image" href="/logo.webp" type="image/webp" fetchpriority="high" />
     <title>Friends Turf — Premier Sports Arena & Pitch Booking</title>
     <meta name="description" content="Book FIFA-grade artificial football turfs, cricket boxes, and badminton courts with instant QR match passes and dynamic pricing." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      #ft-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        height: 100dvh;
+        width: 100%;
+        padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 16px) env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 16px);
+        background: radial-gradient(ellipse at center, rgba(6, 78, 59, 0.58) 0%, #0F172A 58%, #020617 100%);
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      #ft-boot-splash-card {
+        width: clamp(80px, 22vw, 100px);
+        height: clamp(80px, 22vw, 100px);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid rgba(52, 211, 153, 0.5);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #ft-boot-splash-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #ft-boot-splash-title {
+        font-size: clamp(20px, 5.6vw, 26px);
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        margin: 0;
+      }
+      #ft-boot-splash-title span {
+        color: #34D399;
+      }
+      @media print {
+        #ft-boot-splash {
+          display: none !important;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#059669] selection:text-white">
+  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#047857] selection:text-white">
+    <div id="ft-boot-splash" role="status" aria-label="Loading Friends Turf">
+      <div id="ft-boot-splash-card">
+        <picture>
+          <source srcset="/logo.webp" type="image/webp" />
+          <img src="/logo.png" alt="Friends Turf" width="96" height="96" decoding="sync" />
+        </picture>
+      </div>
+      <p id="ft-boot-splash-title">FRIENDS <span>TURF</span></p>
+    </div>
+    <script>
+      if (window.location.pathname.indexOf('/print') === 0) {
+        var el = document.getElementById('ft-boot-splash');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -237,14 +237,14 @@ export const AdminSchedulePage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Master Live Matrix</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Schedule & Operations Grid
+            Schedule &amp; Operations Grid
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             Click any open slot to book, or click any match to manage payments, rescheduling, and check-ins
           </p>
         </div>
@@ -255,7 +255,7 @@ export const AdminSchedulePage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => setIsBlockSlotOpen(true)}
-            leftIcon={<Lock className="w-3.5 h-3.5 text-amber-500" />}
+            leftIcon={<Lock className="w-3.5 h-3.5 text-amber-600" />}
           >
             Block Slot
           </Button>
@@ -264,7 +264,7 @@ export const AdminSchedulePage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => setIsPriceChangeOpen(true)}
-            leftIcon={<Sliders className="w-3.5 h-3.5 text-purple-500" />}
+            leftIcon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
           >
             Change Price
           </Button>
@@ -285,38 +285,44 @@ export const AdminSchedulePage: React.FC = () => {
 
       {/* Date Navigation & Controls Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 rounded-3xl p-4 shadow-2xs">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={() => changeDateBy(-1)}
-            className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition cursor-pointer text-slate-600"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition cursor-pointer text-slate-700"
             title="Previous Day"
+            aria-label="Previous Day"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <div className="flex items-center space-x-2 px-3 py-1.5 border border-slate-200 rounded-xl bg-[#F8FAFC]">
-            <CalendarIcon className="w-4 h-4 text-[#059669]" />
+          <div className="flex items-center space-x-2 px-3 py-1.5 min-h-[44px] md:min-h-0 border border-slate-200 rounded-xl bg-[#F8FAFC]">
+            <CalendarIcon className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
             <input
               type="date"
+              aria-label="Select schedule date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer"
+              className="bg-transparent text-xs font-bold text-slate-800 cursor-pointer focus-visible:outline-none"
             />
           </div>
 
           <button
+            type="button"
             onClick={() => changeDateBy(1)}
-            className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition cursor-pointer text-slate-600"
+            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition cursor-pointer text-slate-700"
             title="Next Day"
+            aria-label="Next Day"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
+            type="button"
             onClick={() => setSelectedDate(new Date().toISOString().split("T")[0])}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
               isToday
-                ? "bg-[#059669] text-white shadow-emerald-glow"
+                ? "bg-[#047857] text-white shadow-emerald-glow"
                 : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
             }`}
           >
@@ -326,36 +332,38 @@ export const AdminSchedulePage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Timeline View Granularity Toggle */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600">
+          <div className="flex flex-wrap items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-bold text-slate-700 gap-1">
             <button
               type="button"
+              aria-pressed={granularity === "30MIN"}
               onClick={() => setGranularity("30MIN")}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 flex items-center space-x-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer ${
                 granularity === "30MIN"
-                  ? "bg-white text-[#059669] shadow-xs font-extrabold"
+                  ? "bg-white text-[#047857] shadow-xs font-extrabold"
                   : "hover:text-slate-900"
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-[#059669]" />
+              <Clock className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>30-Min Timeline</span>
             </button>
             <button
               type="button"
+              aria-pressed={granularity === "60MIN"}
               onClick={() => setGranularity("60MIN")}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 flex items-center space-x-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer ${
                 granularity === "60MIN"
-                  ? "bg-white text-[#059669] shadow-xs font-extrabold"
+                  ? "bg-white text-[#047857] shadow-xs font-extrabold"
                   : "hover:text-slate-900"
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-slate-500" />
+              <LayoutGrid className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
               <span>1-Hour Summary</span>
             </button>
           </div>
 
           {isToday && (
-            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-xs font-extrabold">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-extrabold">
+              <span className="w-2 h-2 rounded-full bg-[#047857] animate-pulse" aria-hidden="true" />
               <span>Live Active</span>
             </div>
           )}
@@ -424,15 +432,16 @@ export const AdminSchedulePage: React.FC = () => {
             </div>
           </div>
         ) : scheduleData.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-xs">
+          <div className="p-12 text-center text-slate-600 text-xs">
             No active pitch facilities found.
           </div>
         ) : (
           <div className="overflow-x-auto relative w-full">
+            <h2 className="sr-only">Live Pitch Schedule Matrix</h2>
             <table className="w-full text-left border-separate border-spacing-0">
               <thead>
-                <tr className="bg-slate-50 text-[11px] font-extrabold text-slate-500 uppercase">
-                  <th className="p-4 sticky left-0 bg-slate-100 z-40 w-52 min-w-[210px] max-w-[210px] border-r border-b border-slate-200 shadow-[3px_0_6px_-2px_rgba(0,0,0,0.1)] select-none">
+                <tr className="bg-slate-50 text-[11px] font-extrabold text-slate-600 uppercase">
+                  <th className="p-2.5 sm:p-4 sticky left-0 bg-slate-100 z-40 w-32 min-w-[128px] max-w-[136px] sm:w-52 sm:min-w-[210px] sm:max-w-[210px] border-r border-b border-slate-200 shadow-[3px_0_6px_-2px_rgba(0,0,0,0.1)] select-none">
                     Pitch Facility
                   </th>
                   {hoursHeader.map((timeHeader) => {
@@ -450,22 +459,22 @@ export const AdminSchedulePage: React.FC = () => {
                         ref={isNowSlot ? nowColRef : undefined}
                         className={`p-2.5 text-center min-w-[90px] border-r border-b transition ${
                           isNowSlot
-                            ? "bg-[#059669] text-white font-black shadow-md border-emerald-600"
+                            ? "bg-[#047857] text-white font-black shadow-md border-emerald-700"
                             : isFullHour
                             ? "border-slate-200 text-slate-800 bg-slate-50 font-bold"
-                            : "border-slate-100 text-slate-500 bg-slate-50/60 font-semibold"
+                            : "border-slate-100 text-slate-600 bg-slate-50/60 font-semibold"
                         }`}
                       >
                         {isNowSlot ? (
                           <div className="flex items-center justify-center space-x-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" aria-hidden="true" />
                             <span>{timeHeader} • NOW</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center leading-tight">
                             <span>{timeHeader}</span>
                             {granularity === "30MIN" && (
-                              <span className="text-[8px] tracking-widest text-slate-400 font-normal uppercase mt-0.5">
+                              <span className="text-[8px] tracking-widest text-slate-500 font-normal uppercase mt-0.5">
                                 {timeHeader.slice(0, 2) >= "12" ? "PM" : "AM"}
                               </span>
                             )}
@@ -479,12 +488,12 @@ export const AdminSchedulePage: React.FC = () => {
               <tbody className="text-xs">
                 {scheduleData.map(({ turf, slots }) => (
                   <tr key={turf.id} className="hover:bg-slate-50/50">
-                    <td className="p-4 sticky left-0 bg-white border-r border-b border-slate-200 z-30 w-52 min-w-[210px] max-w-[210px] shadow-[3px_0_6px_-2px_rgba(0,0,0,0.1)] select-none">
-                      <div className="font-bold text-slate-900 leading-snug">{turf.name}</div>
-                      <div className="text-[11px] text-[#059669] font-bold">
+                    <td className="p-2.5 sm:p-4 sticky left-0 bg-white border-r border-b border-slate-200 z-30 w-32 min-w-[128px] max-w-[136px] sm:w-52 sm:min-w-[210px] sm:max-w-[210px] shadow-[3px_0_6px_-2px_rgba(0,0,0,0.1)] select-none">
+                      <div className="font-bold text-slate-900 leading-snug truncate">{turf.name}</div>
+                      <div className="text-[11px] text-[#047857] font-bold truncate">
                         {turf.sport_type} • ₹{turf.base_price}/hr
                       </div>
-                      <div className="text-[10px] text-slate-400 font-medium mt-0.5">
+                      <div className="text-[10px] text-slate-600 font-medium mt-0.5">
                         {turf.slot_duration_minutes || 60}m base slots
                       </div>
                     </td>
@@ -722,14 +731,14 @@ export const AdminSchedulePage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleSlotClick(turf, s1)}
-                                  className="py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200/80 text-[9px] font-black transition text-slate-700 cursor-pointer shadow-2xs"
+                                  className="min-h-[32px] md:min-h-0 py-1 rounded-lg bg-white hover:bg-[#047857] hover:text-white border border-emerald-200/80 text-[9px] font-black transition text-slate-700 cursor-pointer shadow-2xs"
                                 >
                                   :00
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleSlotClick(turf, s2)}
-                                  className="py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200/80 text-[9px] font-black transition text-slate-700 cursor-pointer shadow-2xs"
+                                  className="min-h-[32px] md:min-h-0 py-1 rounded-lg bg-white hover:bg-[#047857] hover:text-white border border-emerald-200/80 text-[9px] font-black transition text-slate-700 cursor-pointer shadow-2xs"
                                 >
                                   :30
                                 </button>

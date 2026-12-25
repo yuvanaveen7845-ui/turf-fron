@@ -102,15 +102,15 @@ export const ManageTurfsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Complete Arena Customization</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Turf Pitches & Arenas
+            Turf Pitches &amp; Arenas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Full control over turf photos (device upload & URL), surface specs, floodlights, dugouts, pricing, and operating rules.
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Full control over turf photos (device upload &amp; URL), surface specs, floodlights, dugouts, pricing, and operating rules.
           </p>
         </div>
 
@@ -198,16 +198,16 @@ export const ManageTurfsPage: React.FC = () => {
                 {/* Content Details */}
                 <div className="p-5 space-y-3">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-base font-extrabold text-slate-900 line-clamp-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-base font-extrabold text-slate-900 line-clamp-1">
                         {turf.name}
-                      </h3>
-                      <div className="flex items-center space-x-1.5">
+                      </h2>
+                      <div className="flex items-center space-x-1.5 shrink-0">
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                             turf.is_active
-                              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-                              : "text-amber-700 bg-amber-50 border-amber-200"
+                              ? "text-[#047857] bg-emerald-50 border-emerald-200"
+                              : "text-amber-800 bg-amber-50 border-amber-200"
                           }`}
                         >
                           {turf.is_active ? "● Open" : "○ Closed"}
@@ -216,38 +216,39 @@ export const ManageTurfsPage: React.FC = () => {
                           type="button"
                           onClick={() => setTurfToDelete(turf)}
                           title="Delete Turf"
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                          aria-label={`Delete ${turf.name}`}
+                          className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+                    <p className="text-xs text-slate-600 line-clamp-2 mt-1">
                       {turf.description || `${turf.surface_spec} • Capacity: ${turf.capacity} athletes`}
                     </p>
                   </div>
 
                   {/* Specs Matrix */}
                   <div className="space-y-1.5 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Surface:</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500">Surface:</span>
                       <span className="font-bold text-slate-800 line-clamp-1">{turf.surface_spec}</span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Dimensions:</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500">Dimensions:</span>
                       <span className="font-bold text-slate-800">{turf.dimensions || "Standard"}</span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Lighting:</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500">Lighting:</span>
                       <span className="font-bold text-slate-800 line-clamp-1">{turf.lighting_spec}</span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Hours:</span>
-                      <span className="font-bold text-[#059669]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500">Hours:</span>
+                      <span className="font-bold text-[#047857]">
                         {turf.operating_hours_start?.slice(0, 5)} - {turf.operating_hours_end?.slice(0, 5)}
                       </span>
                     </div>

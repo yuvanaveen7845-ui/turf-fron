@@ -165,22 +165,23 @@ export const ManageCustomersPage: React.FC = () => {
         const displayName = user.full_name || (user.phone ? `Player (${user.phone.slice(-4)})` : user.email.split("@")[0]);
         const isSynthetic = user.email.includes("@friendsturf.local");
         return (
-          <div
+          <button
+            type="button"
             onClick={() => openCrmProfile(user)}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="w-full min-h-[44px] md:min-h-0 flex items-center gap-2.5 cursor-pointer group text-left"
           >
-            <div className="w-8 h-8 shrink-0 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center font-bold text-xs uppercase shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center font-bold text-xs uppercase shadow-2xs group-hover:scale-105 transition-transform" aria-hidden="true">
               {displayName[0]?.toUpperCase() || "P"}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-[#059669] transition-colors truncate" title={displayName}>
+              <div className="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-[#047857] transition-colors truncate" title={displayName}>
                 {displayName}
               </div>
-              <div className="text-[11px] text-slate-400 truncate" title={user.email}>
+              <div className="text-[11px] text-slate-600 truncate" title={user.email}>
                 {isSynthetic ? "Walk-in Guest" : user.email}
               </div>
             </div>
-          </div>
+          </button>
         );
       },
     },
@@ -285,32 +286,35 @@ export const ManageCustomersPage: React.FC = () => {
         <div className="flex items-center justify-end gap-1">
           {/* Book Match */}
           <button
+            type="button"
             onClick={() => {
               setBookingCustomerId(user.id);
               setIsNewBookingOpen(true);
             }}
             title="Book a match for this customer"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50/50 text-[#059669] hover:bg-[#059669] hover:text-white text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/50 text-[#047857] hover:bg-[#047857] hover:text-white text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
           >
-            <PlusCircle className="w-3 h-3" />
+            <PlusCircle className="w-3 h-3" aria-hidden="true" />
             <span>Book</span>
           </button>
           {/* CRM Profile */}
           <button
+            type="button"
             onClick={() => openCrmProfile(user)}
             title="Open 360 CRM profile"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
           >
-            <UserCircle2 className="w-3 h-3 text-slate-500" />
+            <UserCircle2 className="w-3 h-3 text-slate-600" aria-hidden="true" />
             <span>CRM</span>
           </button>
           {/* Adjust Wallet */}
           <button
+            type="button"
             onClick={() => handleOpenAdjust(user)}
             title="Adjust wallet balance"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-2xs"
           >
-            <SlidersHorizontal className="w-3 h-3 text-slate-500" />
+            <SlidersHorizontal className="w-3 h-3 text-slate-600" aria-hidden="true" />
             <span>Adjust</span>
           </button>
         </div>
@@ -527,19 +531,20 @@ export const ManageCustomersPage: React.FC = () => {
             {/* Internal Staff Notes Section */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">
-                  Internal Staff & Admin Notes ({crmCustomer.notes?.length || 0})
-                </h4>
+                <h3 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">
+                  Internal Staff &amp; Admin Notes ({crmCustomer.notes?.length || 0})
+                </h3>
               </div>
 
               {/* Add Note Form */}
-              <form onSubmit={handleAddNote} className="flex gap-2">
+              <form onSubmit={handleAddNote} className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
+                  aria-label="Confidential customer note"
                   placeholder="Add confidential customer note (e.g. VIP player, prefer pitch 1 evening)..."
                   value={newNoteText}
                   onChange={(e) => setNewNoteText(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+                  className="flex-1 min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-[#047857]"
                 />
                 <Button type="submit" variant="primary" size="sm" isLoading={noteSubmitting}>
                   Add Note
@@ -556,23 +561,24 @@ export const ManageCustomersPage: React.FC = () => {
                     >
                       <div>
                         <p className="text-xs text-slate-800 font-medium">{n.note}</p>
-                        <div className="text-[10px] text-slate-400 mt-1">
-                          By <strong className="text-slate-600">{n.created_by_name || "Staff"}</strong> •{" "}
+                        <div className="text-[10px] text-slate-600 mt-1">
+                          By <strong className="text-slate-700">{n.created_by_name || "Staff"}</strong> •{" "}
                           {new Date(n.created_at).toLocaleString()}
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteNote(n.id)}
-                        className="text-slate-400 hover:text-rose-600 transition-colors p-1"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center text-slate-500 hover:text-rose-700 transition-colors p-1 cursor-pointer"
                         title="Delete note"
+                        aria-label="Delete note"
                       >
                         ✕
                       </button>
                     </div>
                   ))
                 ) : (
-                  <div className="text-slate-400 italic text-center py-2 bg-slate-50 rounded-xl">
+                  <div className="text-slate-600 italic text-center py-2 bg-slate-50 rounded-xl">
                     No confidential notes recorded for this customer yet.
                   </div>
                 )}
@@ -581,12 +587,12 @@ export const ManageCustomersPage: React.FC = () => {
 
             {/* Recent Match Bookings */}
             <div className="space-y-2">
-              <h4 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">
+              <h3 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">
                 Recent Bookings History ({crmCustomer.recent_bookings?.length || 0})
-              </h4>
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-200">
+              </h3>
+              <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[480px]">
+                  <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-600 border-b border-slate-200">
                     <tr>
                       <th className="p-2.5">Booking Ref</th>
                       <th className="p-2.5">Pitch</th>
@@ -599,26 +605,26 @@ export const ManageCustomersPage: React.FC = () => {
                     {crmCustomer.recent_bookings && crmCustomer.recent_bookings.length > 0 ? (
                       crmCustomer.recent_bookings.map((b: any) => (
                         <tr key={b.id} className="hover:bg-slate-50/50">
-                          <td className="p-2.5 font-mono font-bold text-slate-800">
+                          <td className="p-2.5 font-mono font-bold text-slate-800 whitespace-nowrap">
                             #{b.booking_id || b.id}
                           </td>
                           <td className="p-2.5 font-medium text-slate-700">
                             {b.turf_details?.name || "Turf Arena"}
                           </td>
-                          <td className="p-2.5 text-slate-500">
+                          <td className="p-2.5 text-slate-600 whitespace-nowrap">
                             {b.date} • {b.start_time?.slice(0, 5)}
                           </td>
-                          <td className="p-2.5 font-mono font-bold text-slate-900">
+                          <td className="p-2.5 font-mono font-bold text-slate-900 whitespace-nowrap">
                             ₹{parseFloat(b.total_amount || 0).toLocaleString("en-IN")}
                           </td>
                           <td className="p-2.5">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                 b.status === "CONFIRMED"
-                                  ? "bg-emerald-50 text-[#059669]"
+                                  ? "bg-emerald-50 text-[#047857]"
                                   : b.status === "CANCELLED"
-                                  ? "bg-rose-50 text-rose-600"
-                                  : "bg-amber-50 text-amber-600"
+                                  ? "bg-rose-50 text-rose-700"
+                                  : "bg-amber-50 text-amber-800"
                               }`}
                             >
                               {b.status}
@@ -628,7 +634,7 @@ export const ManageCustomersPage: React.FC = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={5} className="p-4 text-center text-slate-400">
+                        <td colSpan={5} className="p-4 text-center text-slate-600">
                           No booking history found for this account.
                         </td>
                       </tr>

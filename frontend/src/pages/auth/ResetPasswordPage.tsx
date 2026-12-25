@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
 import {
@@ -27,6 +27,9 @@ export const ResetPasswordPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+
+  const newPasswordId = useId();
+  const confirmPasswordId = useId();
 
   // Password validation checks
   const hasMinLength = password.length >= 6;
@@ -75,7 +78,7 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
       <div className="w-full max-w-6xl min-h-screen lg:min-h-[720px] bg-white lg:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Hero Showcase Panel (Desktop only / 50%) */}
         <div className="hidden lg:flex lg:col-span-6 xl:col-span-6 relative overflow-hidden bg-slate-950 flex-col justify-between p-10 xl:p-12 text-white">
@@ -119,9 +122,9 @@ export const ResetPasswordPage: React.FC = () => {
               <span>Account Credentials</span>
             </div>
 
-            <h1 className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
+            <p className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
               Create Your New Security Password.
-            </h1>
+            </p>
 
             <p className="text-sm text-slate-300 leading-relaxed max-w-md">
               Choose a strong, unique password to safeguard your turf reservation history, wallet balance, and team rosters.
@@ -178,7 +181,7 @@ export const ResetPasswordPage: React.FC = () => {
               <img src="/logo.png" alt="Friends Turf" className="w-9 h-9 object-contain" />
               <span className="text-base font-extrabold text-slate-900">FRIENDS TURF</span>
             </Link>
-            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+            <span className="text-xs font-bold text-[#047857] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
               Set Password
             </span>
           </div>
@@ -186,12 +189,12 @@ export const ResetPasswordPage: React.FC = () => {
           <div className="w-full max-w-md mx-auto space-y-6 my-auto">
             {/* Header */}
             <div className="space-y-2">
-              <span className="text-xs font-extrabold text-[#059669] tracking-widest uppercase">
+              <span className="text-xs font-extrabold text-[#047857] tracking-widest uppercase">
                 Security Update
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                 Set new password
-              </h2>
+              </h1>
               <p className="text-sm text-slate-600">
                 Create a strong password with at least 6 characters for your Friends Turf account.
               </p>
@@ -223,51 +226,57 @@ export const ResetPasswordPage: React.FC = () => {
             {token && !success && (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor={newPasswordId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     New Password
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id={newPasswordId}
                       type={showPassword ? "text" : "password"}
                       required
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="At least 6 characters"
-                      className="w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 transition-all font-medium"
+                      className="w-full pl-11 pr-12 py-3 min-h-[44px] md:min-h-0 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10 transition-all font-medium"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer p-1"
+                      aria-label={showPassword ? "Hide new password" : "Show new password"}
+                      aria-pressed={showPassword}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor={confirmPasswordId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     Confirm New Password
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id={confirmPasswordId}
                       type={showConfirmPassword ? "text" : "password"}
                       required
                       minLength={6}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-type new password"
-                      className="w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 transition-all font-medium"
+                      className="w-full pl-11 pr-12 py-3 min-h-[44px] md:min-h-0 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10 transition-all font-medium"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer p-1"
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      aria-pressed={showConfirmPassword}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg"
                     >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
@@ -275,7 +284,7 @@ export const ResetPasswordPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer mt-2"
+                  className="w-full py-3.5 px-4 min-h-[44px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer mt-2"
                 >
                   {loading ? (
                     <div className="flex items-center space-x-2">
@@ -296,13 +305,13 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="space-y-6 text-center">
                 <div className="p-6 rounded-2xl bg-[#ECFDF5] border border-emerald-200 space-y-4 text-left">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-[#059669] flex items-center justify-center">
-                      <CheckCircle2 className="w-6 h-6 text-[#059669]" />
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-[#047857] flex items-center justify-center">
+                      <CheckCircle2 className="w-6 h-6 text-[#047857]" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-slate-900">
+                      <h2 className="text-base font-bold text-slate-900">
                         Password Updated!
-                      </h3>
+                      </h2>
                       <p className="text-xs text-slate-600">Your account credentials have been updated</p>
                     </div>
                   </div>
@@ -314,10 +323,10 @@ export const ResetPasswordPage: React.FC = () => {
 
                 <Link
                   to="/login"
-                  className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all cursor-pointer"
+                  className="w-full py-3.5 px-4 min-h-[44px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all cursor-pointer"
                 >
                   <span>Sign In With New Password</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
             )}
@@ -325,13 +334,13 @@ export const ResetPasswordPage: React.FC = () => {
 
           {/* Bottom Security / Compliance Badge */}
           <div className="pt-6 border-t border-slate-100 text-center">
-            <div className="inline-flex items-center space-x-1.5 text-[11px] text-slate-500">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+            <div className="inline-flex items-center space-x-1.5 text-[11px] text-slate-600">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>Protected by 256-Bit SSL Encryption</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

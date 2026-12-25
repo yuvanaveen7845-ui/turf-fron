@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId } from "react";
 import {
   Calendar,
   Clock,
@@ -72,6 +72,7 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successBooking, setSuccessBooking] = useState<any | null>(null);
+  const baseId = useId();
 
   // Load Turfs
   useEffect(() => {
@@ -349,13 +350,13 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
         {/* Success Screen */}
         {successBooking ? (
           <div className="p-6 bg-[#F0FDF4] border border-emerald-200 rounded-2xl space-y-4 text-center">
-            <div className="w-12 h-12 bg-emerald-100 text-[#059669] rounded-2xl flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-12 h-12 bg-emerald-100 text-[#047857] rounded-2xl flex items-center justify-center mx-auto shadow-sm" aria-hidden="true">
               <CheckCircle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900">
+              <h2 className="text-lg font-black text-slate-900">
                 Match Booking Confirmed!
-              </h3>
+              </h2>
               <p className="text-xs text-slate-600 mt-1">
                 Ref <strong className="font-mono text-slate-900">#{successBooking.booking_id || successBooking.id}</strong> •{" "}
                 {selectedTurf?.name} • {date}
@@ -364,24 +365,24 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
 
             <div className="bg-white p-4 rounded-xl border border-emerald-100 text-left space-y-2 text-slate-700">
               <div className="flex justify-between">
-                <span className="text-slate-500">Player Name:</span>
+                <span className="text-slate-600">Player Name:</span>
                 <strong className="text-slate-900">
                   {selectedCustomer?.full_name || newCustomerName || "Walk-In Guest"}
                 </strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Venue Pitch:</span>
+                <span className="text-slate-600">Venue Pitch:</span>
                 <strong className="text-slate-900">{selectedTurf?.name}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Total Booking Amount:</span>
-                <strong className="text-[#059669] font-mono text-sm">
+                <span className="text-slate-600">Total Booking Amount:</span>
+                <strong className="text-[#047857] font-mono text-sm">
                   ₹{Number(priceData?.final_amount || selectedTurf?.base_price || 0).toLocaleString("en-IN")}
                 </strong>
               </div>
             </div>
 
-            <div className="pt-2 flex justify-center space-x-3">
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
               <Button
                 variant="outline"
                 size="sm"
@@ -394,14 +395,14 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                 + Create Another Booking
               </Button>
               <Button variant="primary" size="sm" onClick={onClose}>
-                Done & Close
+                Done &amp; Close
               </Button>
             </div>
           </div>
         ) : (
           <div>
             {/* Step Progress Pills */}
-            <div className="flex items-center justify-between gap-1 p-1.5 bg-slate-100 rounded-2xl mb-4 text-[11px] font-bold">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1.5 bg-slate-100 rounded-2xl mb-4 text-[11px] font-bold">
               {[
                 { s: 1, label: "1. Player" },
                 { s: 2, label: "2. Pitch" },
@@ -411,13 +412,14 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                 <button
                   key={item.s}
                   type="button"
+                  aria-current={step === item.s ? "step" : undefined}
                   onClick={() => setStep(item.s as any)}
-                  className={`flex-1 py-1.5 rounded-xl transition cursor-pointer ${
+                  className={`min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-xl transition cursor-pointer ${
                     step === item.s
-                      ? "bg-[#059669] text-white shadow-sm"
+                      ? "bg-[#047857] text-white shadow-sm"
                       : step > item.s
-                      ? "bg-emerald-100 text-[#059669]"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-emerald-100 text-[#047857]"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {item.label}
@@ -428,21 +430,23 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
             {/* Step 1: Customer */}
             {step === 1 && (
               <div className="space-y-4">
-                <div className="flex bg-slate-100 p-1 rounded-xl">
+                <div className="flex bg-slate-100 p-1 rounded-xl gap-1">
                   <button
                     type="button"
+                    aria-pressed={customerMode === "SEARCH"}
                     onClick={() => setCustomerMode("SEARCH")}
-                    className={`flex-1 py-1.5 rounded-lg font-bold transition ${
-                      customerMode === "SEARCH" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"
+                    className={`flex-1 min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-lg font-bold transition cursor-pointer ${
+                      customerMode === "SEARCH" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
                     }`}
                   >
                     Search Existing Player
                   </button>
                   <button
                     type="button"
+                    aria-pressed={customerMode === "NEW"}
                     onClick={() => setCustomerMode("NEW")}
-                    className={`flex-1 py-1.5 rounded-lg font-bold transition ${
-                      customerMode === "NEW" ? "bg-white text-[#059669] shadow-xs" : "text-slate-500"
+                    className={`flex-1 min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-lg font-bold transition cursor-pointer ${
+                      customerMode === "NEW" ? "bg-white text-[#047857] shadow-xs" : "text-slate-600"
                     }`}
                   >
                     + New Player / Walk-In
@@ -453,24 +457,25 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                   <div className="space-y-2">
                     <input
                       type="text"
+                      aria-label="Search player name, phone, or email"
                       placeholder="Search player name, phone, or email..."
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+                      className="w-full min-h-[44px] md:min-h-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
                     />
 
                     {selectedCustomer && (
-                      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
-                        <div>
-                          <strong className="text-slate-900">{selectedCustomer.full_name || selectedCustomer.email}</strong>
-                          <div className="text-[11px] text-slate-600">
+                      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <strong className="text-slate-900 block truncate">{selectedCustomer.full_name || selectedCustomer.email}</strong>
+                          <div className="text-[11px] text-slate-600 truncate">
                             {selectedCustomer.phone} • {selectedCustomer.email}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSelectedCustomer(null)}
-                          className="text-xs text-slate-500 hover:text-rose-600 font-bold"
+                          className="min-h-[44px] md:min-h-0 px-2 text-xs text-slate-600 hover:text-rose-700 font-bold cursor-pointer shrink-0"
                         >
                           Change
                         </button>
@@ -478,21 +483,22 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                     )}
 
                     {customerSearchResults.length > 0 && !selectedCustomer && (
-                      <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-36 overflow-y-auto">
+                      <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-40 overflow-y-auto">
                         {customerSearchResults.map((c) => (
-                          <div
+                          <button
                             key={c.id}
+                            type="button"
                             onClick={() => setSelectedCustomer(c)}
-                            className="p-2.5 hover:bg-slate-50 cursor-pointer flex justify-between items-center"
+                            className="w-full min-h-[44px] p-2.5 hover:bg-slate-50 cursor-pointer flex justify-between items-center text-left gap-2"
                           >
-                            <div>
-                              <div className="font-bold text-slate-900">{c.full_name || c.email}</div>
-                              <div className="text-[11px] text-slate-500">{c.phone || "No phone"}</div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 truncate">{c.full_name || c.email}</div>
+                              <div className="text-[11px] text-slate-600">{c.phone || "No phone"}</div>
                             </div>
-                            <span className="text-[10px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold text-[#047857] bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
                               Select
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -541,16 +547,18 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
             {/* Step 2: Turf */}
             {step === 2 && (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto p-0.5">
                   {turfs.map((t) => {
                     const isSelected = selectedTurf?.id === t.id;
                     return (
-                      <div
+                      <button
                         key={t.id}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => setSelectedTurf(t)}
-                        className={`p-3.5 rounded-2xl border transition cursor-pointer ${
+                        className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-50/80 border-[#059669] ring-2 ring-emerald-500/20"
+                            ? "bg-emerald-50/80 border-[#047857] ring-2 ring-emerald-500/20"
                             : "bg-white border-slate-200 hover:border-slate-300"
                         }`}
                       >
@@ -558,13 +566,13 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                           <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                             {t.sport_type}
                           </span>
-                          <span className="font-mono font-black text-[#059669] text-xs">
+                          <span className="font-mono font-black text-[#047857] text-xs">
                             ₹{t.base_price}/hr
                           </span>
                         </div>
-                        <h4 className="font-bold text-slate-900 text-sm mt-1.5">{t.name}</h4>
-                        <p className="text-[11px] text-slate-500">{t.surface_spec || "FIFA Synthetic Turf"}</p>
-                      </div>
+                        <h3 className="font-bold text-slate-900 text-sm mt-1.5">{t.name}</h3>
+                        <p className="text-[11px] text-slate-600">{t.surface_spec || "FIFA Synthetic Turf"}</p>
+                      </button>
                     );
                   })}
                 </div>
@@ -589,18 +597,19 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
             {/* Step 3: Time Slot */}
             {step === 3 && (
               <div className="space-y-4">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                   <div className="flex-1">
-                    <label className="block font-bold text-slate-700 mb-1">Match Date</label>
+                    <label htmlFor={`${baseId}-date`} className="block font-bold text-slate-700 mb-1">Match Date</label>
                     <input
+                      id={`${baseId}-date`}
                       type="date"
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]"
+                      className="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-[#047857]"
                     />
                   </div>
-                  <div className="pt-5">
-                    <span className="text-[11px] font-bold text-slate-500">
+                  <div className="sm:pb-2">
+                    <span className="text-[11px] font-bold text-slate-600">
                       {selectedTurf?.name}
                     </span>
                   </div>
@@ -608,11 +617,11 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
 
                 {/* Match Duration Selector */}
                 <div className="space-y-1.5 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl">
-                  <div className="flex items-center justify-between">
-                    <label className="block font-bold text-slate-800 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block font-bold text-slate-800 text-xs">
                       Target Match Duration
-                    </label>
-                    <span className="text-[10px] font-semibold text-slate-500">
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-600">
                       {is30MinPitch ? "30-min intervals (90m, 150m supported)" : "60-min intervals"}
                     </span>
                   </div>
@@ -623,48 +632,49 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                         <button
                           key={p.mins}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => handleDurationPresetClick(p.mins)}
-                          className={`py-2 px-1.5 rounded-xl text-center border font-bold transition-all cursor-pointer relative ${
+                          className={`min-h-[44px] md:min-h-0 py-2 px-1.5 rounded-xl text-center border font-bold transition-all cursor-pointer relative ${
                             isSelected
-                              ? "bg-[#059669] text-white border-[#059669] shadow-xs"
+                              ? "bg-[#047857] text-white border-[#047857] shadow-xs"
                               : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
                           }`}
                         >
                           {p.badge && (
                             <span className={`absolute -top-1 -right-1 text-[8px] font-black px-1 rounded-full border ${
-                              isSelected ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-emerald-100 text-emerald-800 border-emerald-200"
+                              isSelected ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-emerald-100 text-emerald-900 border-emerald-200"
                             }`}>
                               {p.badge}
                             </span>
                           )}
                           <div className="text-xs leading-none">{p.mins}m</div>
-                          <div className={`text-[9px] mt-0.5 ${isSelected ? "text-emerald-100" : "text-slate-400"}`}>
+                          <div className={`text-[9px] mt-0.5 ${isSelected ? "text-emerald-100" : "text-slate-600"}`}>
                             {p.sub}
                           </div>
                         </button>
                       );
                     })}
                   </div>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[10px] text-slate-600">
                     💡 Select a duration above, then click any open slot below to auto-fill consecutive intervals.
                   </p>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block font-bold text-slate-700">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span className="block font-bold text-slate-700">
                       Available Time Slots ({availableSlots.filter((s) => s.is_available).length} Open)
-                    </label>
+                    </span>
                     {totalDurationMins > 0 && (
-                      <span className="text-[11px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="text-[11px] font-bold text-[#047857] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                         {totalDurationMins} Mins ({totalDurationMins / 60} hrs • {selectedSlotIds.length} slots)
                       </span>
                     )}
                   </div>
                   {slotsLoading ? (
-                    <div className="p-8 text-center text-slate-400 animate-pulse">Loading slots...</div>
+                    <div className="p-8 text-center text-slate-600 animate-pulse">Loading slots...</div>
                   ) : (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-44 overflow-y-auto p-1">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto p-1">
                       {availableSlots.map((slot) => {
                         const isAvailable = slot.is_available;
                         const isOngoing = slot.is_ongoing || slot.slot_state === "ONGOING";
@@ -674,15 +684,16 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                             key={slot.id}
                             type="button"
                             disabled={!isAvailable}
+                            aria-pressed={isSelected}
                             onClick={() => toggleSlot(slot.id)}
-                            className={`p-2 rounded-xl text-center border font-bold transition ${
+                            className={`min-h-[44px] md:min-h-0 p-2 rounded-xl text-center border font-bold transition ${
                               isSelected
-                                ? "bg-[#059669] text-white border-[#059669] shadow-sm cursor-pointer"
+                                ? "bg-[#047857] text-white border-[#047857] shadow-sm cursor-pointer"
                                 : isAvailable
-                                ? "bg-emerald-50 text-[#059669] border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                                ? "bg-emerald-50 text-[#047857] border-emerald-200 hover:bg-emerald-100 cursor-pointer"
                                 : isOngoing
                                 ? "bg-amber-50 text-amber-900 border-amber-300 cursor-not-allowed"
-                                : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60 line-through"
+                                : "bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed opacity-70 line-through"
                             }`}
                           >
                             <div className="text-xs">{slot.start_time.slice(0, 5)}</div>
@@ -697,9 +708,9 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                 </div>
 
                 {priceData && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold uppercase text-[#059669]">Calculated Amount</span>
+                      <span className="text-[10px] font-bold uppercase text-[#047857]">Calculated Amount</span>
                       <div className="text-base font-black text-slate-900 font-mono">
                         ₹{Number(priceData.final_amount).toLocaleString("en-IN")}
                       </div>
@@ -708,7 +719,7 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                       <span className="text-xs font-bold text-slate-700 block">
                         {totalDurationMins} Mins ({totalDurationMins / 60} hrs)
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[10px] text-slate-600">
                         {selectedSlotIds.length} Selected Slot{selectedSlotIds.length > 1 ? "s" : ""}
                       </span>
                     </div>
@@ -736,8 +747,8 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
             {step === 4 && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-700">Select Payment Terms</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <span className="block font-bold text-slate-700">Select Payment Terms</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       { id: "PAID_CASH", label: "💵 Paid Cash (Desk)", desc: "Collect cash now" },
                       { id: "PAID_UPI", label: "📱 Paid UPI (Spot)", desc: "Direct QR scan paid" },
@@ -747,15 +758,16 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                       <button
                         key={p.id}
                         type="button"
+                        aria-pressed={paymentOption === p.id}
                         onClick={() => setPaymentOption(p.id as any)}
-                        className={`p-3 rounded-xl text-left border transition cursor-pointer ${
+                        className={`min-h-[44px] p-3 rounded-xl text-left border transition cursor-pointer ${
                           paymentOption === p.id
-                            ? "bg-emerald-50 text-[#059669] border-[#059669] ring-2 ring-emerald-500/20"
+                            ? "bg-emerald-50 text-[#047857] border-[#047857] ring-2 ring-emerald-500/20"
                             : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                         }`}
                       >
                         <div className="font-bold text-xs">{p.label}</div>
-                        <div className="text-[10px] text-slate-500 mt-0.5">{p.desc}</div>
+                        <div className="text-[10px] text-slate-600 mt-0.5">{p.desc}</div>
                       </button>
                     ))}
                   </div>
@@ -763,7 +775,7 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
 
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                   <div className="font-bold text-slate-900 text-xs">Summary Review:</div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-700">
                     <div>Player: <strong>{selectedCustomer?.full_name || newCustomerName}</strong></div>
                     <div>Pitch: <strong>{selectedTurf?.name}</strong></div>
                     <div>Date: <strong>{date}</strong></div>
@@ -771,7 +783,7 @@ export const NewBookingWizardModal: React.FC<NewBookingWizardModalProps> = ({
                   </div>
                   <div className="pt-2 flex justify-between items-center border-t border-slate-200">
                     <span className="font-bold text-slate-700">Total Booking Price:</span>
-                    <span className="text-base font-black text-[#059669] font-mono">
+                    <span className="text-base font-black text-[#047857] font-mono">
                       ₹{Number(priceData?.final_amount || 0).toLocaleString("en-IN")}
                     </span>
                   </div>

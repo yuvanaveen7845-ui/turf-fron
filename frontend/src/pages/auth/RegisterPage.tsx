@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -38,6 +38,12 @@ export const RegisterPage: React.FC = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const firstNameId = useId();
+  const lastNameId = useId();
+  const emailId = useId();
+  const phoneId = useId();
+  const passwordId = useId();
 
   // Real-time existence checks
   const emailAvailability = useUserAvailability("email");
@@ -199,7 +205,7 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-0 lg:p-6 sm:p-4 font-sans">
       <div className="w-full max-w-6xl min-h-screen lg:min-h-[760px] bg-white lg:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Hero Showcase Panel (Desktop only / 50%) */}
         <div className="hidden lg:flex lg:col-span-6 xl:col-span-6 relative overflow-hidden bg-slate-950 flex-col justify-between p-10 xl:p-12 text-white">
@@ -243,9 +249,9 @@ export const RegisterPage: React.FC = () => {
               <span>Instant Player Pass & Member Privileges</span>
             </div>
 
-            <h1 className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
+            <p className="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
               Join Tiruppur's #1 Premier Athletic Arena.
-            </h1>
+            </p>
 
             <p className="text-sm text-slate-300 leading-relaxed max-w-md">
               Register in 30 seconds to lock weekend pitch slots, manage your squad passes, and activate instant QR optical gate check-ins.
@@ -253,10 +259,10 @@ export const RegisterPage: React.FC = () => {
 
             {/* Privileges Card */}
             <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 space-y-3 max-w-md">
-              <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center space-x-2">
+              <p className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center space-x-2">
                 <Sparkles className="w-4 h-4" />
                 <span>Player Membership Perks</span>
-              </h3>
+              </p>
               <div className="space-y-2 text-xs text-white/90">
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -299,15 +305,15 @@ export const RegisterPage: React.FC = () => {
               <img src="/logo.png" alt="Friends Turf" className="w-10 h-10 object-contain" />
               <div>
                 <span className="font-black text-slate-900 text-sm tracking-tight block">FRIENDS TURF</span>
-                <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider block">Player Sign Up</span>
+                <span className="text-[10px] text-[#047857] font-bold uppercase tracking-wider block">Player Sign Up</span>
               </div>
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200/80 active:scale-95 shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200/80 active:scale-95 shadow-xs"
               aria-label="Return to Home"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />
+              <ArrowLeft className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
               <span>Return</span>
             </Link>
           </div>
@@ -316,25 +322,25 @@ export const RegisterPage: React.FC = () => {
           <div className="hidden lg:flex items-center justify-between pb-4 mb-2">
             <Link
               to="/"
-              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#059669] transition-colors group"
+              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#047857] transition-colors group"
               aria-label="Return to Home"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#059669] group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-[#047857] group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
               <span>Return to Home</span>
             </Link>
-            <span className="text-[11px] font-semibold text-slate-400">Join Arena Club</span>
+            <span className="text-[11px] font-semibold text-slate-500">Join Arena Club</span>
           </div>
 
           <div className="max-w-md w-full mx-auto space-y-5">
             {/* Header */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-bold text-[#059669] uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#047857] uppercase tracking-wider block">
                 Create Free Account
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Player Registration
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600">
                 Unlock locked pitch bookings, digital match passes, and member perks.
               </p>
             </div>
@@ -401,66 +407,69 @@ export const RegisterPage: React.FC = () => {
               {/* Names row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label htmlFor={firstNameId} className="block text-xs font-bold text-slate-700">
                     First Name
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id={firstNameId}
                       type="text"
                       required
                       name="first_name"
                       value={formData.first_name}
                       onChange={handleChange}
                       placeholder="Alex"
-                      className="w-full pl-10 pr-3 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors"
+                      className="w-full pl-10 pr-3 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label htmlFor={lastNameId} className="block text-xs font-bold text-slate-700">
                     Last Name
                   </label>
                   <input
+                    id={lastNameId}
                     type="text"
                     name="last_name"
                     value={formData.last_name}
                     onChange={handleChange}
                     placeholder="Hunter"
-                    className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors"
                   />
                 </div>
               </div>
 
               {/* Email with real-time check */}
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">
+                <label htmlFor={emailId} className="block text-xs font-bold text-slate-700">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
+                    id={emailId}
                     type="email"
                     required
                     name="email"
                     value={formData.email}
                     onChange={handleEmailChange}
                     placeholder="alex@example.com"
-                    className={`w-full pl-10 pr-10 py-2.5 bg-[#F8FAFC] border rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white transition-colors ${
+                    className={`w-full pl-10 pr-10 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white transition-colors ${
                       emailAvailability.exists
                         ? "border-amber-400 focus:border-amber-500"
-                        : "border-slate-200 focus:border-[#059669]"
+                        : "border-slate-200 focus:border-[#047857]"
                     }`}
                   />
                   {emailAvailability.checking && (
-                    <div className="absolute right-3.5 top-3.5">
-                      <div className="w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                      <div className="w-3.5 h-3.5 border-2 border-[#047857] border-t-transparent rounded-full animate-spin" />
                     </div>
                   )}
                   {!emailAvailability.checking && emailAvailability.exists === false && (
-                    <div className="absolute right-3.5 top-3 text-emerald-600">
-                      <CheckCircle2 className="w-4 h-4" />
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#047857]">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                     </div>
                   )}
                 </div>
@@ -469,28 +478,29 @@ export const RegisterPage: React.FC = () => {
               {/* Phone with Indian Format & Real-time check */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Indian Mobile Number <span className="text-rose-500">*</span>
+                  <label htmlFor={phoneId} className="block text-xs font-bold text-slate-700">
+                    Indian Mobile Number <span className="text-rose-600" aria-hidden="true">*</span>
                   </label>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-slate-500 font-mono">
                     {formData.phone.length}/10 Digits
                   </span>
                 </div>
                 <div className="relative">
                   <div
-                    className={`flex rounded-xl border bg-[#F8FAFC] focus-within:bg-white transition-colors overflow-hidden ${
+                    className={`flex min-h-[44px] md:min-h-0 rounded-xl border bg-[#F8FAFC] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#047857]/20 transition-colors overflow-hidden ${
                       phoneAvailability.exists
                         ? "border-amber-400 focus-within:border-amber-500"
                         : isPhoneValid
-                        ? "border-emerald-500 focus-within:border-[#059669]"
-                        : "border-slate-200 focus-within:border-[#059669]"
+                        ? "border-emerald-500 focus-within:border-[#047857]"
+                        : "border-slate-200 focus-within:border-[#047857]"
                     }`}
                   >
                     <div className="flex items-center space-x-1.5 px-3 bg-slate-100/90 border-r border-slate-200 text-xs font-bold text-slate-700 select-none">
-                      <span className="text-base leading-none">🇮🇳</span>
+                      <span className="text-base leading-none" aria-hidden="true">🇮🇳</span>
                       <span>+91</span>
                     </div>
                     <input
+                      id={phoneId}
                       type="tel"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -500,58 +510,61 @@ export const RegisterPage: React.FC = () => {
                       value={formData.phone}
                       onChange={handlePhoneChange}
                       placeholder="98765 43210"
-                      className="w-full px-3.5 py-2.5 bg-transparent text-sm text-slate-900 font-semibold placeholder-slate-400 focus:outline-none tracking-wide"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] md:min-h-0 bg-transparent text-sm text-slate-900 font-semibold placeholder-slate-500 focus:outline-none tracking-wide"
                     />
                     {phoneAvailability.checking && (
                       <div className="flex items-center pr-3">
-                        <div className="w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-3.5 h-3.5 border-2 border-[#047857] border-t-transparent rounded-full animate-spin" />
                       </div>
                     )}
                     {!phoneAvailability.checking && phoneAvailability.exists === false && isPhoneValid && (
-                      <div className="flex items-center pr-3 text-emerald-600">
-                        <CheckCircle2 className="w-4 h-4" />
+                      <div className="flex items-center pr-3 text-[#047857]">
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] pt-0.5">
                   {phoneAvailability.exists ? (
-                    <span className="text-amber-600 font-bold">
+                    <span className="text-amber-700 font-bold">
                       Account with this mobile already exists.{" "}
                       <Link to="/login" className="underline font-black">Sign in</Link>
                     </span>
                   ) : formData.phone.length === 10 ? (
-                    <span className={isPhoneValid ? "text-emerald-600 font-bold" : "text-rose-500 font-bold"}>
+                    <span className={isPhoneValid ? "text-[#047857] font-bold" : "text-rose-700 font-bold"}>
                       {isPhoneValid ? "✓ Valid 10-digit Indian mobile number" : "Invalid prefix (must start with 6, 7, 8, or 9)"}
                     </span>
                   ) : (
-                    <span className="text-slate-400">10-digit Indian mobile number</span>
+                    <span className="text-slate-600">10-digit Indian mobile number</span>
                   )}
                 </div>
               </div>
 
               {/* Password with live requirements */}
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">
+                <label htmlFor={passwordId} className="block text-xs font-bold text-slate-700">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
+                    id={passwordId}
                     type={showPassword ? "text" : "password"}
                     required
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="Create secure password"
-                    className="w-full pl-10 pr-10 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] transition-colors"
+                    className="w-full pl-10 pr-12 py-2.5 min-h-[44px] md:min-h-0 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-[#047857] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                   </button>
                 </div>
 
@@ -559,20 +572,20 @@ export const RegisterPage: React.FC = () => {
                 {formData.password && (
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-[11px] mt-1.5">
                     <div className="grid grid-cols-2 gap-1">
-                      <div className={`flex items-center space-x-1.5 ${passwordChecks.length ? "text-emerald-600 font-bold" : "text-slate-500"}`}>
-                        {passwordChecks.length ? <Check className="w-3 h-3 text-emerald-600" /> : <X className="w-3 h-3 text-slate-400" />}
+                      <div className={`flex items-center space-x-1.5 ${passwordChecks.length ? "text-[#047857] font-bold" : "text-slate-600"}`}>
+                        {passwordChecks.length ? <Check className="w-3 h-3 text-[#047857]" aria-hidden="true" /> : <X className="w-3 h-3 text-slate-500" aria-hidden="true" />}
                         <span>8+ Characters</span>
                       </div>
-                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasUpper ? "text-emerald-600 font-bold" : "text-slate-500"}`}>
-                        {passwordChecks.hasUpper ? <Check className="w-3 h-3 text-emerald-600" /> : <X className="w-3 h-3 text-slate-400" />}
+                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasUpper ? "text-[#047857] font-bold" : "text-slate-600"}`}>
+                        {passwordChecks.hasUpper ? <Check className="w-3 h-3 text-[#047857]" aria-hidden="true" /> : <X className="w-3 h-3 text-slate-500" aria-hidden="true" />}
                         <span>Uppercase (A-Z)</span>
                       </div>
-                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasLower ? "text-emerald-600 font-bold" : "text-slate-500"}`}>
-                        {passwordChecks.hasLower ? <Check className="w-3 h-3 text-emerald-600" /> : <X className="w-3 h-3 text-slate-400" />}
+                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasLower ? "text-[#047857] font-bold" : "text-slate-600"}`}>
+                        {passwordChecks.hasLower ? <Check className="w-3 h-3 text-[#047857]" aria-hidden="true" /> : <X className="w-3 h-3 text-slate-500" aria-hidden="true" />}
                         <span>Lowercase (a-z)</span>
                       </div>
-                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasNumber ? "text-emerald-600 font-bold" : "text-slate-500"}`}>
-                        {passwordChecks.hasNumber ? <Check className="w-3 h-3 text-emerald-600" /> : <X className="w-3 h-3 text-slate-400" />}
+                      <div className={`flex items-center space-x-1.5 ${passwordChecks.hasNumber ? "text-[#047857] font-bold" : "text-slate-600"}`}>
+                        {passwordChecks.hasNumber ? <Check className="w-3 h-3 text-[#047857]" aria-hidden="true" /> : <X className="w-3 h-3 text-slate-500" aria-hidden="true" />}
                         <span>Number (0-9)</span>
                       </div>
                     </div>
@@ -581,16 +594,18 @@ export const RegisterPage: React.FC = () => {
               </div>
 
               {/* Terms Agreement */}
-              <div className="flex items-start space-x-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="terms"
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-300 text-[#059669] focus:ring-[#059669]"
-                />
-                <label htmlFor="terms" className="text-xs text-slate-600 leading-snug">
-                  I agree to the <Link to="/terms" className="text-[#059669] font-bold hover:underline">Terms of Service</Link> and <Link to="/privacy" className="text-[#059669] font-bold hover:underline">Privacy Policy</Link>.
+              <div className="pt-1">
+                <label htmlFor="terms" className="min-h-[44px] md:min-h-0 flex items-center space-x-2 text-xs text-slate-600 leading-snug cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="terms"
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#047857] focus:ring-[#047857] shrink-0"
+                  />
+                  <span>
+                    I agree to the <Link to="/terms" className="text-[#047857] font-bold hover:underline">Terms of Service</Link> and <Link to="/privacy" className="text-[#047857] font-bold hover:underline">Privacy Policy</Link>.
+                  </span>
                 </label>
               </div>
 
@@ -598,14 +613,14 @@ export const RegisterPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || !agreedToTerms || emailAvailability.exists === true || phoneAvailability.exists === true}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+                className="w-full py-3.5 px-4 min-h-[44px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-sm shadow-emerald-glow flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 {loading ? (
                   <span>Creating Account...</span>
                 ) : (
                   <>
                     <span>Complete Player Registration</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -614,7 +629,7 @@ export const RegisterPage: React.FC = () => {
             {/* Sign In Link */}
             <p className="text-center text-xs text-slate-600 pt-1">
               Already have an account?{" "}
-              <Link to={`/login${location.search}`} state={location.state} className="text-[#059669] font-bold hover:underline">
+              <Link to={`/login${location.search}`} state={location.state} className="text-[#047857] font-bold hover:underline">
                 Sign In here
               </Link>
             </p>
@@ -622,13 +637,13 @@ export const RegisterPage: React.FC = () => {
 
           {/* Security & Compliance Footer */}
           <div className="pt-6 mt-6 border-t border-slate-100 text-center">
-            <div className="flex items-center justify-center space-x-2 text-[11px] text-slate-400 font-semibold">
-              <Shield className="w-3.5 h-3.5 text-[#059669]" />
+            <div className="flex items-center justify-center space-x-2 text-[11px] text-slate-500 font-semibold">
+              <Shield className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
               <span>256-Bit SSL Encrypted • Instant Phone Verification</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

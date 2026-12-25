@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ChevronDown, HelpCircle, Shield, CheckCircle2 } from "lucide-react";
+import React, { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 interface FAQItem {
   question: string;
@@ -42,6 +42,7 @@ const FAQS: FAQItem[] = [
 
 export const MatchDayFAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const baseId = useId();
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -51,7 +52,7 @@ export const MatchDayFAQ: React.FC = () => {
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
       <div className="text-center space-y-2">
-        <span className="text-[11px] font-bold text-[#059669] uppercase tracking-wider">
+        <span className="text-[11px] font-bold text-[#047857] uppercase tracking-wider">
           Player Guidelines & Rules
         </span>
         <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
@@ -66,6 +67,8 @@ export const MatchDayFAQ: React.FC = () => {
       <div className="space-y-3">
         {FAQS.map((faq, idx) => {
           const isOpen = openIndex === idx;
+          const triggerId = `${baseId}-faq-trigger-${idx}`;
+          const panelId = `${baseId}-faq-panel-${idx}`;
           return (
             <div
               key={idx}
@@ -76,33 +79,42 @@ export const MatchDayFAQ: React.FC = () => {
               }`}
             >
               <button
+                id={triggerId}
                 type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
                 onClick={() => toggle(idx)}
-                className="w-full px-6 py-4.5 flex items-center justify-between text-left gap-4 cursor-pointer"
+                className="w-full min-h-[44px] px-4 sm:px-6 py-4 sm:py-4.5 flex items-center justify-between text-left gap-4 cursor-pointer"
               >
                 <div className="flex items-center space-x-3">
                   <span
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-colors ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-colors ${
                       isOpen
-                        ? "bg-[#059669] text-white"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-[#047857] text-white"
+                        : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {idx + 1}
                   </span>
-                  <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
                     {faq.question}
-                  </h4>
+                  </h3>
                 </div>
                 <ChevronDown
-                  className={`w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ${
-                    isOpen ? "rotate-180 text-[#059669]" : ""
+                  className={`w-5 h-5 text-slate-600 transition-transform duration-200 shrink-0 ${
+                    isOpen ? "rotate-180 text-[#047857]" : ""
                   }`}
+                  aria-hidden="true"
                 />
               </button>
 
               {isOpen && (
-                <div className="px-6 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100 bg-slate-50/40">
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  className="px-4 sm:px-6 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100 bg-slate-50/40"
+                >
                   <p className="pl-9">{faq.answer}</p>
                 </div>
               )}

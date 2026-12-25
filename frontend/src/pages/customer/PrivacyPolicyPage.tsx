@@ -46,12 +46,12 @@ export const PrivacyPolicyPage: React.FC = () => {
     <div className="min-h-screen bg-[#F8FAFC] py-8 sm:py-12 animate-in fade-in duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Navigation Breadcrumb / Back Link */}
-        <div className="flex items-center justify-between print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-[#059669] transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center space-x-2 text-xs font-bold text-slate-600 hover:text-[#047857] transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
 
@@ -66,7 +66,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             </Button>
             <Link
               to="/terms"
-              className="text-xs font-extrabold text-[#059669] hover:underline"
+              className="min-h-[44px] md:min-h-0 inline-flex items-center text-xs font-extrabold text-[#047857] hover:underline"
             >
               View Terms of Service →
             </Link>
@@ -101,41 +101,41 @@ export const PrivacyPolicyPage: React.FC = () => {
         {/* Privacy at a Glance Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-bold">
-              <Lock className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center font-bold">
+              <Lock className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Zero Card Data Storage</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">Zero Card Data Storage</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Credit card numbers, CVVs, and UPI PINs are processed directly by RBI-authorized Razorpay.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-              <KeyRound className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+              <KeyRound className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Encrypted Gate Tokens</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">Encrypted Gate Tokens</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Match Pass QR codes are opaque SHA-256 tokens that cannot be forged or reverse-engineered.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-              <Eye className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+              <Eye className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">No Data Selling</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">No Data Selling</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               We never sell, rent, or lease your phone number or match records to advertisers or third-parties.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-              <UserCheck className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+              <UserCheck className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h4 className="text-xs font-black text-slate-900">Full Data Control</h4>
-            <p className="text-[11px] text-slate-500 leading-snug">
+            <h2 className="text-xs font-black text-slate-900">Full Data Control</h2>
+            <p className="text-[11px] text-slate-600 leading-snug">
               Request full export or permanent erasure of your account history anytime via our portal.
             </p>
           </div>
@@ -146,10 +146,10 @@ export const PrivacyPolicyPage: React.FC = () => {
           {/* Sticky Sidebar Navigation */}
           <div className="hidden lg:block lg:col-span-4 sticky top-24 space-y-4 print:hidden">
             <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 px-3 py-2">
+              <h2 className="text-xs font-black uppercase tracking-wider text-slate-600 px-3 py-2">
                 Privacy Sections
-              </h3>
-              <nav className="space-y-0.5">
+              </h2>
+              <nav aria-label="Privacy policy sections" className="space-y-0.5">
                 {sections.map((sec) => (
                   <a
                     key={sec.id}
@@ -157,12 +157,12 @@ export const PrivacyPolicyPage: React.FC = () => {
                     onClick={() => setActiveSection(sec.id)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                       activeSection === sec.id
-                        ? "bg-[#ECFDF5] text-[#059669]"
+                        ? "bg-[#ECFDF5] text-[#047857]"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
                     <span>{sec.label}</span>
-                    <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+                    <ChevronRight className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />
                   </a>
                 ))}
               </nav>
@@ -171,10 +171,10 @@ export const PrivacyPolicyPage: React.FC = () => {
             {/* Data Protection Help Card */}
             <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 text-white space-y-3 shadow-sm border border-slate-800">
               <div className="flex items-center space-x-2">
-                <FileCheck className="w-4 h-4 text-emerald-400" />
-                <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                <FileCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <h3 className="text-xs font-black text-white uppercase tracking-wider">
                   Privacy Compliance Desk
-                </h4>
+                </h3>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 For data access, GDPR/DPDPA requests, or to update account details:
@@ -393,7 +393,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 text-slate-700">
                 <p><strong>Grievance & Privacy Officer:</strong> Friends Turf Legal & Compliance</p>
                 <p><strong>Address:</strong> Near Sirupooluvapatti, Kamatchepuram, Tiruppur, Tamil Nadu 641603</p>
-                <p><strong>Email:</strong> <a href="mailto:privacy@friendsturf.com" className="text-[#059669] font-bold underline">privacy@friendsturf.com</a></p>
+                <p><strong>Email:</strong> <a href="mailto:privacy@friendsturf.com" className="text-[#047857] font-bold underline">privacy@friendsturf.com</a></p>
                 <p><strong>Direct Helpline:</strong> +91 93619 89494 / +91 93639 89494</p>
               </div>
             </section>

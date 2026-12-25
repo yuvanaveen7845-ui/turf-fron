@@ -23,15 +23,18 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div className="py-14 sm:py-20 px-4 text-center max-w-md mx-auto space-y-4 animate-in fade-in duration-200">
-      <div className="w-14 h-14 rounded-3xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center mx-auto shadow-sm">
-        {icon || <FolderOpen className="w-7 h-7 text-[#059669]" />}
+      <div
+        className="w-14 h-14 rounded-3xl bg-emerald-50 border border-emerald-100 text-[#047857] flex items-center justify-center mx-auto shadow-sm"
+        aria-hidden="true"
+      >
+        {icon || <FolderOpen className="w-7 h-7 text-[#047857]" />}
       </div>
 
       <div className="space-y-1.5">
         <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
           {title}
         </h3>
-        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {description}
         </p>
       </div>

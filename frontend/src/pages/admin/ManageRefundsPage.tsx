@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId } from "react";
 import {
   RotateCcw,
   Search,
@@ -58,6 +58,7 @@ export const ManageRefundsPage: React.FC = () => {
   const [refundReason, setRefundReason] = useState("Customer cancellation refund");
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
+  const baseId = useId();
 
   const fetchData = async () => {
     setLoading(true);
@@ -589,22 +590,24 @@ export const ManageRefundsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white border border-slate-200 shadow-xs">
         <div className="flex-1 flex flex-wrap items-center gap-3">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search refunds by Refund ID, Booking Ref, or Customer"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Refund ID, Booking Ref, Customer..."
-              className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 outline-none focus:bg-white focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-[#047857]"
             />
           </div>
 
           {/* Status Filter */}
           <select
+            aria-label="Filter refunds by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#059669]"
+            className="min-h-[44px] md:min-h-0 px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#047857]"
           >
             <option value="">All Statuses</option>
             <option value="COMPLETED">Completed</option>
@@ -614,9 +617,10 @@ export const ManageRefundsPage: React.FC = () => {
 
           {/* Destination Filter */}
           <select
+            aria-label="Filter refunds by destination"
             value={destinationFilter}
             onChange={(e) => setDestinationFilter(e.target.value)}
-            className="px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#059669]"
+            className="min-h-[44px] md:min-h-0 px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#047857]"
           >
             <option value="">All Destinations</option>
             <option value="WALLET">Turf Wallet (Instant)</option>
@@ -625,7 +629,7 @@ export const ManageRefundsPage: React.FC = () => {
           </select>
 
           {/* Date Range Tabs */}
-          <div className="inline-flex p-1 bg-slate-100 rounded-xl">
+          <div className="flex flex-wrap p-1 bg-slate-100 rounded-xl gap-1">
             {[
               { id: "ALL", label: "All Time" },
               { id: "TODAY", label: "Today" },
@@ -634,8 +638,10 @@ export const ManageRefundsPage: React.FC = () => {
             ].map((d) => (
               <button
                 key={d.id}
+                type="button"
+                aria-pressed={dateRangeFilter === d.id}
                 onClick={() => setDateRangeFilter(d.id as any)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                   dateRangeFilter === d.id
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -649,13 +655,14 @@ export const ManageRefundsPage: React.FC = () => {
 
         {(statusFilter || destinationFilter || searchQuery || dateRangeFilter !== "ALL") && (
           <button
+            type="button"
             onClick={() => {
               setStatusFilter("");
               setDestinationFilter("");
               setSearchQuery("");
               setDateRangeFilter("ALL");
             }}
-            className="text-xs font-bold text-rose-600 hover:underline cursor-pointer shrink-0"
+            className="min-h-[44px] md:min-h-0 text-xs font-bold text-rose-700 hover:underline cursor-pointer shrink-0"
           >
             Reset Filters
           </button>
@@ -823,11 +830,12 @@ export const ManageRefundsPage: React.FC = () => {
 
           {/* Identifier Input with Lookup Button */}
           <div className="space-y-1">
-            <label className="block font-bold text-slate-700">
+            <label htmlFor={`${baseId}-lookup`} className="block font-bold text-slate-700">
               {lookupType === "BOOKING" ? "Enter Booking ID / Reference *" : "Enter Payment Record ID *"}
             </label>
-            <div className="flex space-x-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
+                id={`${baseId}-lookup`}
                 type="text"
                 required
                 value={lookupIdentifier}
@@ -836,13 +844,13 @@ export const ManageRefundsPage: React.FC = () => {
                   setLookupError("");
                 }}
                 placeholder={lookupType === "BOOKING" ? "e.g. FT-26-824629 or numeric ID" : "e.g. PAY-12345678"}
-                className="flex-1 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-mono uppercase font-bold text-slate-900 outline-none focus:bg-white focus:border-[#059669]"
+                className="flex-1 min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-mono uppercase font-bold text-slate-900 focus:bg-white focus:border-[#047857]"
               />
               <button
                 type="button"
                 onClick={handleLookupBooking}
                 disabled={lookingUp || !lookupIdentifier.trim()}
-                className="px-4 py-2.5 bg-[#059669] hover:bg-[#047857] text-white font-bold rounded-xl text-xs transition disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-2.5 bg-[#047857] hover:bg-[#065F46] text-white font-bold rounded-xl text-xs transition disabled:opacity-50 cursor-pointer shrink-0"
               >
                 {lookingUp ? "Verifying..." : "Verify & Load"}
               </button>
@@ -889,10 +897,11 @@ export const ManageRefundsPage: React.FC = () => {
 
           {/* Refund Amount Input & Quick Pills */}
           <div className="space-y-1.5">
-            <label className="block font-bold text-slate-700">
+            <label htmlFor={`${baseId}-amt`} className="block font-bold text-slate-700">
               Refund Amount to Issue (₹) *
             </label>
             <input
+              id={`${baseId}-amt`}
               type="number"
               required
               min="1"
@@ -901,7 +910,7 @@ export const ManageRefundsPage: React.FC = () => {
               value={refundAmount}
               onChange={(e) => setRefundAmount(e.target.value)}
               placeholder="e.g. 1652.00"
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-bold text-slate-900 outline-none focus:bg-white focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:border-[#047857]"
             />
             {lookedUpData && lookedUpData.maxRefundable > 0 && (
               <div className="flex gap-2">
@@ -977,16 +986,17 @@ export const ManageRefundsPage: React.FC = () => {
 
           {/* Refund Reason */}
           <div className="space-y-1.5">
-            <label className="block font-bold text-slate-700">
+            <label htmlFor={`${baseId}-reason`} className="block font-bold text-slate-700">
               Cancellation / Refund Justification *
             </label>
             <input
+              id={`${baseId}-reason`}
               type="text"
               required
               value={refundReason}
               onChange={(e) => setRefundReason(e.target.value)}
               placeholder="Reason for issuing refund..."
-              className="w-full p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-slate-900 outline-none focus:bg-white focus:border-[#059669]"
+              className="w-full min-h-[44px] md:min-h-0 p-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#047857]"
             />
             <div className="flex flex-wrap gap-1.5">
               {[

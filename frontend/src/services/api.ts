@@ -78,6 +78,67 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Public GET endpoints that can safely be retried without Authorization if a stored JWT is stale/expired
+const PUBLIC_GET_PREFIXES = [
+  "/turfs/",
+  "/auth/settings/",
+  "/auth/features/",
+  "/reviews/",
+  "/promotions/active/",
+];
+
+const isPublicGetRequest = (config: any): boolean => {
+  if (config?.method?.toLowerCase() !== "get") return false;
+  const rawUrl = String(config.url || "");
+  const path = rawUrl.split("?")[0];
+  return PUBLIC_GET_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix));
+};
+
+const clearAuthStorage = () => {
+  localStorage.removeItem("ft_access_token");
+  localStorage.removeItem("ft_refresh_token");
+  localStorage.removeItem("ft_user");
+  window.dispatchEvent(new CustomEvent("ft_auth_unauthorized"));
+};
+
+// Single-flight refresh lock so concurrent 401s only trigger one /auth/refresh/ call
+let inFlightRefreshPromise: Promise<string | null> | null = null;
+
+const refreshAccessToken = (): Promise<string | null> => {
+  if (inFlightRefreshPromise) return inFlightRefreshPromise;
+
+  const refreshToken = localStorage.getItem("ft_refresh_token");
+  if (!refreshToken) {
+    clearAuthStorage();
+    return Promise.resolve(null);
+  }
+
+  const baseURL = (api.defaults.baseURL || "/api").replace(/\/+$/, "");
+  inFlightRefreshPromise = axios
+    .post(`${baseURL}/auth/refresh/`, { refresh: refreshToken })
+    .then((res) => {
+      const newAccess = res.data?.access;
+      if (!newAccess) {
+        clearAuthStorage();
+        return null;
+      }
+      localStorage.setItem("ft_access_token", newAccess);
+      if (res.data?.refresh) {
+        localStorage.setItem("ft_refresh_token", res.data.refresh);
+      }
+      return newAccess as string;
+    })
+    .catch(() => {
+      clearAuthStorage();
+      return null;
+    })
+    .finally(() => {
+      inFlightRefreshPromise = null;
+    });
+
+  return inFlightRefreshPromise;
+};
+
 // Cache interceptor on response
 api.interceptors.response.use(
   (response) => {
@@ -104,30 +165,40 @@ api.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    // Don't attempt to refresh if the failed request was the login/refresh endpoint itself
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !originalRequest.url?.includes("/auth/login") &&
-      !originalRequest.url?.includes("/auth/refresh")
-    ) {
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
+    const url = String(originalRequest.url || "");
+    const isAuthEndpoint =
+      url.includes("/auth/login") ||
+      url.includes("/auth/register") ||
+      url.includes("/auth/google") ||
+      url.includes("/auth/refresh");
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem("ft_refresh_token");
-      if (refreshToken) {
-        try {
-          const baseURL = api.defaults.baseURL || "/api";
-          const res = await axios.post(`${baseURL}/auth/refresh/`, {
-            refresh: refreshToken,
-          });
-          const newAccess = res.data.access;
-          localStorage.setItem("ft_access_token", newAccess);
+      const hadAuthHeader = Boolean(
+        originalRequest.headers?.Authorization || localStorage.getItem("ft_access_token")
+      );
+
+      if (hadAuthHeader) {
+        const newAccess = await refreshAccessToken();
+        if (newAccess) {
+          originalRequest.headers = originalRequest.headers || {};
           originalRequest.headers.Authorization = `Bearer ${newAccess}`;
           return api(originalRequest);
-        } catch (refreshErr) {
-          localStorage.removeItem("ft_access_token");
-          localStorage.removeItem("ft_refresh_token");
-          localStorage.removeItem("ft_user");
-          window.dispatchEvent(new CustomEvent("ft_auth_unauthorized"));
+        }
+
+        // Token was invalid/expired and refresh failed — retry public GETs anonymously
+        if (isPublicGetRequest(originalRequest)) {
+          if (typeof originalRequest.headers?.delete === "function") {
+            originalRequest.headers.delete("Authorization");
+          } else if (originalRequest.headers) {
+            delete originalRequest.headers.Authorization;
+            delete originalRequest.headers.authorization;
+          }
+          return api(originalRequest);
         }
       }
     }

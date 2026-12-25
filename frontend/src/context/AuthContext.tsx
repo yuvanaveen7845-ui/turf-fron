@@ -55,6 +55,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener("ft_auth_unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("ft_auth_unauthorized", handleUnauthorized);
+  }, []);
+
+  useEffect(() => {
     const token = localStorage.getItem("ft_access_token");
     if (token) {
       refreshProfile().finally(() => setLoading(false));

@@ -40,6 +40,13 @@ import { MatchDayFAQ } from "../../components/common/MatchDayFAQ";
 import { AmenityGrid } from "../../components/common/AmenityGrid";
 import { resolveImageUrl, handleImageError } from "../../utils/imageUrl";
 import { LocationModal } from "../../components/common/LocationModal";
+import {
+  fetchEdgeJson,
+  readCachedSchedule,
+  readCachedTurfSlots,
+  writeCachedSchedule,
+  writeCachedTurfSlots,
+} from "../../services/edgeApi";
 
 const InstagramIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -131,6 +138,7 @@ export const HomePage: React.FC = () => {
 
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
+  const [isSyncingLive, setIsSyncingLive] = useState(false);
   const [availableSlotsCount, setAvailableSlotsCount] = useState<number>(0);
   const [isFastFill, setIsFastFill] = useState<boolean>(false);
   const [selectedSlotIds, setSelectedSlotIds] = useState<string[]>([]);
@@ -213,13 +221,15 @@ export const HomePage: React.FC = () => {
     });
   }, [advanceDays]);
 
-  // In-memory SWR client-side cache for instant 0ms date switching
+  // In-memory SWR client-side cache + request sequence guards to prevent stale race overwrites
   const slotsCacheRef = useRef<
     Map<string, { slots: TimeSlot[]; count: number; isFastFill: boolean; timestamp: number }>
   >(new Map());
   const scheduleCacheRef = useRef<Map<string, { countMap: Record<string, number>; timestamp: number }>>(
     new Map()
   );
+  const slotRequestSeqRef = useRef(0);
+  const scheduleRequestSeqRef = useRef(0);
 
   // Helper: check if a slot is genuinely selectable (open, not booked, not blocked, not held, not past)
   const isSlotSelectable = (s: TimeSlot): boolean => {
@@ -234,20 +244,30 @@ export const HomePage: React.FC = () => {
     return Boolean(s.is_available && !isCustomerBooked && !isAdminBlocked && !isHeld && !isPast);
   };
 
-  // Fetch slots for active turf (with SWR client cache)
+  // Fetch slots for active turf (two-tier: 0ms localStorage -> parallel Cloudflare Worker SWR sync)
   const fetchSlots = (turfId: string | number, date: string, options?: { force?: boolean }) => {
     if (!turfId) return;
     const cacheKey = `${turfId}:${date}`;
-    const cached = slotsCacheRef.current.get(cacheKey);
-    const now = Date.now();
+    const memCached = slotsCacheRef.current.get(cacheKey);
+    const localCached = !options?.force ? readCachedTurfSlots(date, turfId) : null;
+    const cached =
+      !options?.force && memCached
+        ? {
+            slots: memCached.slots,
+            available_slots_count: memCached.count,
+            is_fast_fill: memCached.isFastFill,
+          }
+        : localCached;
 
-    // Instant SWR rendering if cached
-    if (cached && !options?.force) {
+    const requestSeq = ++slotRequestSeqRef.current;
+
+    // Tier 1: Instant 0ms render from localStorage/memory cache if available
+    if (cached && Array.isArray(cached.slots)) {
       setSlots(cached.slots);
-      setAvailableSlotsCount(cached.count);
-      setIsFastFill(cached.isFastFill);
+      setAvailableSlotsCount(cached.available_slots_count || 0);
+      setIsFastFill(Boolean(cached.is_fast_fill));
+      setLoadingSlots(false);
 
-      // Auto select slot from query if requested
       if (querySlot) {
         const match = cached.slots.find(
           (s: TimeSlot) => String(s.id) === String(querySlot) && (s.is_available || s.status === "AVAILABLE")
@@ -256,34 +276,41 @@ export const HomePage: React.FC = () => {
           setSelectedSlotIds([match.id]);
         }
       }
-
-      // If cached data is fresh (< 25s), avoid background re-fetch and skip loading spinner
-      if (now - cached.timestamp < 25000) {
-        setLoadingSlots(false);
-        return;
-      }
     } else {
+      // First-ever visit for this turf/date: show clean skeleton loader
       setLoadingSlots(true);
     }
 
+    setIsSyncingLive(true);
     setLockError("");
 
-    const url = options?.force
-      ? `/turfs/${turfId}/availability/?date=${date}&_t=${Date.now()}`
-      : `/turfs/${turfId}/availability/?date=${date}`;
+    interface TurfAvailabilityPayload {
+      slots?: TimeSlot[];
+      available_slots_count?: number;
+      is_fast_fill?: boolean;
+    }
 
-    api
-      .get(url)
-      .then((res) => {
-        const loadedSlots: TimeSlot[] = res.data.slots || [];
-        const count = res.data.available_slots_count || 0;
-        const fastFill = res.data.is_fast_fill || false;
+    // Tier 2: Parallel sync from Cloudflare Worker edge proxy
+    fetchEdgeJson<TurfAvailabilityPayload>(`/turfs/${turfId}/availability/?date=${date}`, {
+      bypassCache: Boolean(options?.force),
+    })
+      .then(({ data }) => {
+        if (requestSeq !== slotRequestSeqRef.current) return;
+
+        const loadedSlots: TimeSlot[] = Array.isArray(data.slots) ? data.slots : [];
+        const count = data.available_slots_count ?? 0;
+        const fastFill = Boolean(data.is_fast_fill);
 
         slotsCacheRef.current.set(cacheKey, {
           slots: loadedSlots,
           count,
           isFastFill: fastFill,
           timestamp: Date.now(),
+        });
+        writeCachedTurfSlots(date, turfId, {
+          slots: loadedSlots,
+          available_slots_count: count,
+          is_fast_fill: fastFill,
         });
 
         setSlots(loadedSlots);
@@ -293,11 +320,10 @@ export const HomePage: React.FC = () => {
         // Prune any selected slots that are no longer available in the fresh data
         setSelectedSlotIds((prevSelected) => {
           if (!prevSelected.length) return prevSelected;
-          const stillValid = prevSelected.filter((id) => {
+          return prevSelected.filter((id) => {
             const found = loadedSlots.find((s) => String(s.id) === String(id));
             return found && isSlotSelectable(found);
           });
-          return stillValid;
         });
 
         // Auto select slot from query if requested
@@ -311,13 +337,19 @@ export const HomePage: React.FC = () => {
         }
       })
       .catch((err) => {
+        if (requestSeq !== slotRequestSeqRef.current) return;
         console.error("Failed to load slot availability:", err);
         if (!cached) {
           setSlots([]);
           setLockError("Could not fetch slots for this date. Please try again.");
         }
       })
-      .finally(() => setLoadingSlots(false));
+      .finally(() => {
+        if (requestSeq === slotRequestSeqRef.current) {
+          setLoadingSlots(false);
+          setIsSyncingLive(false);
+        }
+      });
   };
 
   // Re-fetch slots when activeTurf or selectedDate changes
@@ -342,27 +374,33 @@ export const HomePage: React.FC = () => {
     }
   });
 
-  // Query schedule across all turfs for active date to populate pitch availability badges
+  // Query schedule across all turfs for active date via localStorage + Cloudflare Worker edge cache
   useEffect(() => {
-    const cachedSchedule = scheduleCacheRef.current.get(selectedDate);
-    const now = Date.now();
-    if (cachedSchedule && now - cachedSchedule.timestamp < 30000) {
-      setPitchOpenCounts(cachedSchedule.countMap);
-      return;
+    const requestSeq = ++scheduleRequestSeqRef.current;
+    const cachedMem = scheduleCacheRef.current.get(selectedDate);
+    const cachedLocal = readCachedSchedule(selectedDate);
+
+    if (cachedMem) {
+      setPitchOpenCounts(cachedMem.countMap);
+    } else if (cachedLocal?.countMap) {
+      setPitchOpenCounts(cachedLocal.countMap);
     }
 
-    api
-      .get(`/turfs/schedule/?date=${selectedDate}`)
-      .then((res) => {
-        const list = res.data.turfs || [];
+    fetchEdgeJson<{ turfs?: Array<{ id: string | number; available_slots_count?: number } & Record<string, any>> }>(
+      `/turfs/schedule/?date=${selectedDate}`
+    )
+      .then(({ data }) => {
+        if (requestSeq !== scheduleRequestSeqRef.current) return;
+        const list = Array.isArray(data.turfs) ? data.turfs : [];
         const countMap: Record<string, number> = {};
-        list.forEach((item: any) => {
+        list.forEach((item) => {
           countMap[String(item.id)] = item.available_slots_count ?? 0;
         });
         scheduleCacheRef.current.set(selectedDate, {
           countMap,
           timestamp: Date.now(),
         });
+        writeCachedSchedule(selectedDate, list as any[], countMap);
         setPitchOpenCounts(countMap);
       })
       .catch(() => {});
@@ -827,6 +865,7 @@ export const HomePage: React.FC = () => {
       });
     } catch (err: any) {
       const errorMsg =
+        err.response?.data?.message ||
         err.response?.data?.error ||
         (typeof err.response?.data === "string" ? err.response?.data : null) ||
         err.response?.data?.non_field_errors?.[0] ||
@@ -1391,13 +1430,23 @@ export const HomePage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 {/* Step 3 Title & Live Available Counter */}
                 <div className="flex items-center justify-between sm:justify-start gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">
                       3. Select Time Slot
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 whitespace-nowrap shrink-0">
                       {availableSlotsCount} Open
                     </span>
+                    {isSyncingLive && (
+                      <span
+                        role="status"
+                        aria-live="polite"
+                        className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80 whitespace-nowrap shrink-0"
+                      >
+                        <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                        <span>Syncing live availability...</span>
+                      </span>
+                    )}
                   </div>
 
                   {/* Mobile Ended Slots Toggle */}
@@ -1767,7 +1816,12 @@ export const HomePage: React.FC = () => {
 
                 <button
                   type="button"
-                  disabled={selectedSlotIds.length === 0 || lockLoading || durationMinutes < (bookingRules?.minDurationMinutes || 60)}
+                  disabled={
+                    selectedSlotIds.length === 0 ||
+                    lockLoading ||
+                    isSyncingLive ||
+                    durationMinutes < (bookingRules?.minDurationMinutes || 60)
+                  }
                   onClick={handleProceedToLock}
                   className="w-full md:w-auto px-5 py-3 sm:px-7 sm:py-3.5 rounded-xl sm:rounded-2xl bg-[#059669] hover:bg-[#047857] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-emerald-glow transition-all active:scale-95 cursor-pointer"
                 >
@@ -1775,6 +1829,11 @@ export const HomePage: React.FC = () => {
                     <span className="flex items-center space-x-2">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       <span>Reserving Slot Lock...</span>
+                    </span>
+                  ) : isSyncingLive ? (
+                    <span className="flex items-center space-x-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Verifying slot...</span>
                     </span>
                   ) : durationMinutes > 0 && durationMinutes < (bookingRules?.minDurationMinutes || 60) ? (
                     <span>Min 1 Hr Required</span>
@@ -2038,12 +2097,18 @@ export const HomePage: React.FC = () => {
 
               <button
                 type="button"
-                disabled={lockLoading || durationMinutes < (bookingRules?.minDurationMinutes || 60)}
+                disabled={
+                  lockLoading ||
+                  isSyncingLive ||
+                  durationMinutes < (bookingRules?.minDurationMinutes || 60)
+                }
                 onClick={handleProceedToLock}
                 className="px-3.5 py-2 rounded-lg bg-[#059669] hover:bg-[#047857] disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-black text-xs flex items-center space-x-1.5 shadow-md shadow-emerald-600/40 active:scale-95 transition-all cursor-pointer"
               >
                 {lockLoading ? (
                   <span>Locking...</span>
+                ) : isSyncingLive ? (
+                  <span>Verifying slot...</span>
                 ) : durationMinutes > 0 && durationMinutes < (bookingRules?.minDurationMinutes || 60) ? (
                   <span>Min 1 Hr</span>
                 ) : (

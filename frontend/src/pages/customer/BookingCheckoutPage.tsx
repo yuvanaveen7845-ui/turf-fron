@@ -289,9 +289,13 @@ export const BookingCheckoutPage: React.FC = () => {
         setStatusMessage("");
         setPaymentAttemptFailed(true);
         setErrorMessage(
-          wErr.response?.data?.error ||
+          wErr.response?.data?.message ||
+            wErr.response?.data?.error ||
             "Wallet payment could not be processed. Please check your balance."
         );
+        if (wErr.response?.status === 409) {
+          setTimeLeftSeconds(0);
+        }
       }
       return;
     }
@@ -431,7 +435,8 @@ export const BookingCheckoutPage: React.FC = () => {
         setTimeLeftSeconds(0);
       }
       setErrorMessage(
-        resData?.error ||
+        resData?.message ||
+          resData?.error ||
           resData?.detail ||
           err.message ||
           "Failed to initialize payment gateway."
@@ -471,7 +476,8 @@ export const BookingCheckoutPage: React.FC = () => {
       setTimeout(() => setStatusMessage(""), 3500);
     } catch (err: any) {
       setErrorMessage(
-        err.response?.data?.error ||
+        err.response?.data?.message ||
+          err.response?.data?.error ||
           "Could not renew slot hold. The slot may have been reserved by another customer."
       );
     } finally {

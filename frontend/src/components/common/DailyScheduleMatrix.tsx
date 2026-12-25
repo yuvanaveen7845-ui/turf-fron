@@ -14,8 +14,13 @@ import {
   Phone,
   X,
   Info,
+  RefreshCw,
 } from "lucide-react";
-import api from "../../services/api";
+import {
+  fetchEdgeJson,
+  readCachedSchedule,
+  writeCachedSchedule,
+} from "../../services/edgeApi";
 import { useSlotRealtime } from "../../hooks/useRealtime";
 import { useBusinessSettings } from "../../hooks/useBusinessSettings";
 import { saveBookingIntent } from "../../utils/bookingIntent";
@@ -66,7 +71,9 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
   );
   const [scheduleTurfs, setScheduleTurfs] = useState<ScheduleTurf[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isSyncingLive, setIsSyncingLive] = useState(false);
   const [selectedTimeFilter, setSelectedTimeFilter] = useState<string>("ALL");
+  const requestSeqRef = React.useRef(0);
   const [blockedSlotNotice, setBlockedSlotNotice] = useState<{
     slot: ScheduleSlot;
     turfName: string;
@@ -78,31 +85,56 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStr = tomorrow.toISOString().split("T")[0];
 
-  const fetchSchedule = () => {
+  const fetchSchedule = (options?: { force?: boolean }) => {
+    const requestSeq = ++requestSeqRef.current;
     const sportParam = selectedSport && selectedSport !== "ALL" ? `&sport_type=${selectedSport}` : "";
-    api
-      .get(`/turfs/schedule/?date=${selectedDate}${sportParam}`)
-      .then((res) => {
-        setScheduleTurfs(res.data.turfs || []);
+    const cached = !options?.force && (!selectedSport || selectedSport === "ALL")
+      ? readCachedSchedule(selectedDate)
+      : null;
+
+    if (cached && cached.turfs.length > 0) {
+      setScheduleTurfs(cached.turfs as unknown as ScheduleTurf[]);
+      setLoading(false);
+    } else if (!options?.force) {
+      setLoading(true);
+    }
+
+    setIsSyncingLive(true);
+
+    fetchEdgeJson<{ turfs?: ScheduleTurf[] }>(`/turfs/schedule/?date=${selectedDate}${sportParam}`, {
+      bypassCache: Boolean(options?.force),
+    })
+      .then(({ data }) => {
+        if (requestSeq !== requestSeqRef.current) return;
+        const list = Array.isArray(data.turfs) ? data.turfs : [];
+        setScheduleTurfs(list);
+        if (!selectedSport || selectedSport === "ALL") {
+          const countMap: Record<string, number> = {};
+          list.forEach((item) => {
+            countMap[String(item.id)] = item.available_slots_count ?? 0;
+          });
+          writeCachedSchedule(selectedDate, list as any[], countMap);
+        }
       })
-      .catch((err) => console.error("Failed to load schedule matrix:", err));
+      .catch((err) => {
+        if (requestSeq !== requestSeqRef.current) return;
+        console.error("Failed to load schedule matrix:", err);
+      })
+      .finally(() => {
+        if (requestSeq === requestSeqRef.current) {
+          setLoading(false);
+          setIsSyncingLive(false);
+        }
+      });
   };
 
   useEffect(() => {
-    setLoading(true);
-    const sportParam = selectedSport && selectedSport !== "ALL" ? `&sport_type=${selectedSport}` : "";
-    api
-      .get(`/turfs/schedule/?date=${selectedDate}${sportParam}`)
-      .then((res) => {
-        setScheduleTurfs(res.data.turfs || []);
-      })
-      .catch((err) => console.error("Failed to load schedule matrix:", err))
-      .finally(() => setLoading(false));
+    fetchSchedule();
   }, [selectedDate, selectedSport]);
 
   // Live Realtime Synchronization for Daily Matrix
   useSlotRealtime(undefined, selectedDate, () => {
-    fetchSchedule();
+    fetchSchedule({ force: true });
   });
 
   const filterSlotsByTime = (slots?: ScheduleSlot[]) => {
@@ -132,9 +164,21 @@ export const DailyScheduleMatrix: React.FC<DailyScheduleMatrixProps> = ({
       {/* 1. Header with Title & Date Switcher */}
       <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#F8FAFC]/50">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Live Ground Schedule</span>
+          <div className="inline-flex items-center flex-wrap gap-2">
+            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#059669]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Live Ground Schedule</span>
+            </div>
+            {isSyncingLive && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80"
+              >
+                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                <span>Syncing live availability...</span>
+              </span>
+            )}
           </div>
           <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
             Today & Upcoming Pitch Availability

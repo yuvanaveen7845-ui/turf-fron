@@ -1,5 +1,6 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { wakeBackendSilently } from "./services/edgeApi";
 import { AuthProvider } from "./context/AuthContext";
 import { PermissionProvider } from "./context/PermissionContext";
 import { RealtimeProvider } from "./context/RealtimeContext";
@@ -166,6 +167,11 @@ import { PwaInstallPrompt } from "./components/common/PwaInstallPrompt";
 const PageSuspenseFallback = () => <FriendsTurfLoadingScreen />;
 
 export const App: React.FC = () => {
+  // Immediately start waking Render's free-tier container silently on first mount
+  useEffect(() => {
+    wakeBackendSilently();
+  }, []);
+
   return (
     <BrowserRouter>
       <ScrollToTop />

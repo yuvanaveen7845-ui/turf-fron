@@ -116,12 +116,17 @@ export const initiateRazorpayCheckout = async (
   try {
     let rzpInstance: any = null;
 
-    // Derive the backend API base URL. In production (Cloudflare Pages), VITE_API_URL
-    // is set to the Render backend origin (e.g. https://turf-bac.onrender.com).
+    // Derive the backend origin safely whether VITE_API_URL includes `/api` or not.
     // In local dev, Vite proxies /api → localhost:8001, so we use window.location.origin.
-    const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
-    const isAbsoluteBackend = apiBase.startsWith("http");
-    const backendOrigin = isAbsoluteBackend ? apiBase : window.location.origin;
+    const apiBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+    let backendOrigin = window.location.origin;
+    if (/^https?:\/\//i.test(apiBase)) {
+      try {
+        backendOrigin = new URL(apiBase).origin;
+      } catch {
+        backendOrigin = window.location.origin;
+      }
+    }
     const defaultCallbackUrl = `${backendOrigin}/api/payments/razorpay/callback/`;
     // Consume authoritative callback_url from backend order creation, or fallback to default
     const callbackUrl = (orderData as any).callback_url || defaultCallbackUrl;
